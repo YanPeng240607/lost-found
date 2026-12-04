@@ -1,0 +1,116 @@
+# 04 状态口径与流转约定
+
+> 本章是前后端联调的唯一状态字典。中文名、英文枚举值、流转方向三者以本表为准，其他文档、代码、测试用例引用状态时不得另起叫法。
+> 依据：《规格》§4.4、§4.5、§5.3.2。物品状态与申请状态**分开存储、分开流转**，不得合并成一条状态链。
+
+## 1. 物品状态（`items.item_status`）
+
+| 中文名 | 枚举值 | 含义 | 是否终态 | 大厅可见 |
+| --- | --- | --- | --- | --- |
+| 待审核 | `PENDING_AUDIT` | 已提交，管理员未通过或退回 | 否 | 否 |
+| 已退回 | `SENT_BACK` | 管理员退回，等发布者修改后重新提交 | 否 | 否 |
+| 待认领 | `AVAILABLE` | 审核通过，可接受新的认领申请 | 否 | 是 |
+| 认领处理中 | `CLAIMING` | 已选定一名认领者，暂停新申请 | 否 | 可展示，但不接受申请 |
+| 待交接 | `PENDING_HANDOVER` | 预约已被接受，等待现场核销 | 否 | 可展示，但不接受申请 |
+| 已归还 | `RETURNED` | 交接码核销成功，平台核销完成 | 是 | 否（可查历史） |
+| 已关闭 | `CLOSED` | 发布者关闭或管理员下架，须有原因 | 是 | 否 |
+| 异常关闭 | `CLOSED_ABNORMAL` | 可能已交出且证据不足，管理员保留的处理结果 | 是 | 否 |
+
+## 2. 物品状态流转白名单
+
+只允许下表列出的边；未列出的转换一律在前端禁用按钮、在服务端返回 `10002`。
+一行 = 规格 §4.4 的一条箭头，共 12 行（终态指向 `[*]` 的 3 条不占行，见 §1「是否终态」列）。
+
+| 起点 | 终点 | 触发操作 | 操作人 | 附加条件 |
+| --- | --- | --- | --- | --- |
+| `PENDING_AUDIT` | `AVAILABLE` | 审核通过 | 管理员 | 无 |
+| `PENDING_AUDIT` | `SENT_BACK` | 退回 | 管理员 | 必须写 `send_back_reason` |
+| `SENT_BACK` | `PENDING_AUDIT` | 修改后重新提交 | 发布者 | 必须已修改内容 |
+| `AVAILABLE` | `CLAIMING` | 通过一份认领申请 | 发布者 | 事务内同时置该申请 `SELECTED`、其余有效申请 `SUSPENDED` |
+| `CLAIMING` | `PENDING_HANDOVER` | 对方接受预约 | 双方 | 预约状态必须为「已生效」 |
+| `PENDING_HANDOVER` | `RETURNED` | 交接码核销成功 | 寻找者 | 码有效、未核销、幂等 |
+| `CLAIMING` | `AVAILABLE` | 取消本次认领 | 发布者/寻找者 | **必须** `custody_confirmed = true` 且无未决争议，否则返回 `30006` |
+| `AVAILABLE` | `CLOSED` | 发布者关闭或管理员下架 | 发布者/管理员 | 必须写 `close_reason`，并通知相关申请人 |
+| `CLAIMING` | `CLOSED` | 发布者关闭或管理员下架 | 发布者/管理员 | 同上 |
+| `PENDING_HANDOVER` | `CLOSED` | 发布者关闭或管理员下架 | 发布者/管理员 | 同上；已确认预约需同时作废 |
+| `CLAIMING` | `CLOSED_ABNORMAL` | 异常关闭 | 管理员 | 必须写原因；不得判为已归还 |
+| `PENDING_HANDOVER` | `CLOSED_ABNORMAL` | 异常关闭 | 管理员 | 必须写原因；不得判为已归还 |
+
+终态 `RETURNED` / `CLOSED` / `CLOSED_ABNORMAL` 不再流转，只允许追加申诉与管理员更正记录。
+
+## 3. 申请状态（`claims.claim_status`）
+
+| 中文名 | 枚举值 | 含义 | 是否终态 | 计入「有效申请」 |
+| --- | --- | --- | --- | --- |
+| 待核验 | `PENDING_VERIFY` | 已提交，等发布者处理 | 否 | 是 |
+| 待补充 | `PENDING_SUPPLEMENT` | 发布者要求补充材料 | 否 | 是 |
+| 已选定 | `SELECTED` | 发布者已通过，进入预约环节 | 否 | 是 |
+| 暂挂 | `SUSPENDED` | 同物品另一份被通过，暂不处理 | 否 | 是 |
+| 已拒绝 | `REJECTED` | 发布者拒绝，须给不泄露隐藏特征的原因 | 否（可复核） | 否 |
+| 复核中 | `UNDER_REVIEW` | 已拒绝后申请管理员复核 | 否 | 是 |
+| 已完成 | `COMPLETED` | 与物品 `RETURNED` 同时成立 | 是 | 否 |
+| 已结束 | `ENDED` | 放弃、取消或物品已关闭，须写 `end_reason` | 是 | 否 |
+
+## 4. 申请状态流转白名单
+
+> 一行 = 规格 §4.5 的一条箭头，共 13 行。合并写法（「A / B → C」）会让审阅者数不清，一律拆开写。
+
+| 起点 | 终点 | 触发操作 | 操作人 | 附加条件 |
+| --- | --- | --- | --- | --- |
+| `PENDING_VERIFY` | `PENDING_SUPPLEMENT` | 要求补充 | 发布者 | 物品仍为 `AVAILABLE` |
+| `PENDING_SUPPLEMENT` | `PENDING_VERIFY` | 在原申请内补充材料 | 申请人 | **不新建申请** |
+| `PENDING_VERIFY` | `SELECTED` | 通过该申请 | 发布者 | 物品 `AVAILABLE`，事务内改物品与其他申请 |
+| `PENDING_VERIFY` | `REJECTED` | 拒绝 | 发布者 | 必须写原因，且原因不得含隐藏核验信息 |
+| `PENDING_SUPPLEMENT` | `REJECTED` | 拒绝 | 发布者 | 同上；补充未满足可直接拒绝 |
+| `PENDING_VERIFY` | `SUSPENDED` | 同物品另份申请被通过 | 系统 | 不写「冒领」「审核失败」 |
+| `PENDING_SUPPLEMENT` | `SUSPENDED` | 同物品另份申请被通过 | 系统 | 同上 |
+| `SUSPENDED` | `PENDING_VERIFY` | 取消本次认领后恢复核验 | 系统/发布者 | 必须 `custody_confirmed = true` 且无未决争议 |
+| `REJECTED` | `UNDER_REVIEW` | 申请复核 | 申请人 | 不开启「重复申请」通道 |
+| `SELECTED` | `COMPLETED` | 交接码核销成功 | 寻找者 | 与物品 `RETURNED` 同事务 |
+| `SELECTED` | `ENDED` | 放弃或取消本次认领 | 双方 | 必须写 `end_reason` |
+| `SUSPENDED` | `ENDED` | 物品已归还或其他关闭原因 | 系统 | `end_reason` 固定为「物品已归还」或关闭原因 |
+| `REJECTED` | `ENDED` | 复核维持拒绝或物品已结束 | 管理员/系统 | 必须写原因 |
+
+**不存在**的边：`PENDING_SUPPLEMENT → SELECTED`（必须先补充回到待核验再通过）、`PENDING_SUPPLEMENT → COMPLETED`、`UNDER_REVIEW → ENDED`（复核结论未知，不得跨过 `REJECTED`）。
+
+`UNDER_REVIEW` 的复核结论原文未细列，实现只允许两种落地：维持拒绝（`UNDER_REVIEW → REJECTED → ENDED`），或经管理员明确裁定后回到 `PENDING_VERIFY`（属规格外裁定，必须记入 `operation_logs` 并标注依据）。**不得**用复核开通无限次提交。
+
+## 5. 禁止的状态操作（评审红线）
+
+| 禁止 | 原因 |
+| --- | --- |
+| `PENDING_AUDIT → AVAILABLE` 由发布者触发 | 绕过审核（§5.2.2） |
+| `PENDING_HANDOVER → RETURNED` 不经核销（含「到点自动归还」） | §5.1.9、§5.1.10 |
+| 任一状态直接 `→ 待认领`，未经保管确认 | §5.3.3 |
+| `SUSPENDED → REJECTED`（判定冒领） | 暂挂不是冒领结论（§4.5） |
+| 同一物品同时存在 2 条 `SELECTED` | §5.1.7 |
+| 新建第 2 条申请替代「补充材料」 | §5.1.5 |
+| 用申请状态覆盖物品的保管状态 | §5.3.2 |
+| 物理删除 `operation_logs` 或改写历史结论 | §5.2.3 |
+
+## 6. 一致性不变量（后端事务必须保证）
+
+1. 同一物品最多 1 条 `SELECTED`；同一物品同时最多 1 条「待回复」预约方案。
+2. 同一 `(item_id, user_id)` 只允许存在 1 条申请记录（唯一索引 `uk_claims_item_user`），补充、复核、放弃都在原记录上完成。
+3. 物品 `RETURNED` ⇒ 对应申请 `COMPLETED`，两者同事务写入，且记录双方与完成时间。
+4. 物品 `RETURNED` 时，其余 `SUSPENDED` 申请一律转 `ENDED`，`end_reason = 物品已归还`。
+5. 物品 `AVAILABLE` 时不存在 `SELECTED` 申请；物品 `CLAIMING` 时必须有且仅有 1 条 `SELECTED`。
+6. `custody_confirmed = false` 或存在未决 `reports` 时，禁止任何「恢复待认领 / 恢复其他申请核验」的流转。
+7. 状态每变更一次，向 `operation_logs` 追加一条：`from_status`、`to_status`、`operator_id`、`reason`、`created_at`。记录只增不改。
+
+## 7. 字段口径
+
+| 字段 | 所在表 | 说明 |
+| --- | --- | --- |
+| `item_status` | `items` | 只能取 §1 的枚举值 |
+| `claim_status` | `claims` | 只能取 §3 的枚举值 |
+| `custody_confirmed` | `items` | 是否已确认物品在发布者手中；取消认领、恢复核验的前置条件 |
+| `publisher_declared_returned` | `items` | 「线下已归还（发布者声明）」，**不得**与 `RETURNED` 混写 |
+| `send_back_reason` | `items` | 管理员退回原因，必填 |
+| `close_reason` | `items` | 关闭/下架原因，必填 |
+| `reject_reason` | `claims` | 拒绝原因，必填，禁止包含隐藏核验信息 |
+| `end_reason` | `claims` | 结束原因，必填 |
+| `completed_at` | `claims` | 核销完成时间 |
+| `redeemed_at` | `handovers` | 核销时间，成功时写入一次 |
+
+状态中文名只用于展示层，由前端常量模块 `status` 统一映射；后端与数据库只认枚举值。

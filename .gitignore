@@ -1,0 +1,38 @@
+# 本地工作副本，不入库
+.workbuddy/
+
+# 仅供组内自查的审阅材料，不随仓库分发（本地保留）
+docs/conventions/REVIEW-CHECKLIST.md
+docs/conventions/REVIEW-GUIDE-小白版.md
+
+# 依赖与构建产物
+node_modules/
+dist/
+build/
+target/
+out/
+__pycache__/
+*.pyc
+*.class
+
+# 环境变量与密钥
+.env
+.env.*
+!.env.example
+
+# 日志与临时文件
+*.log
+logs/
+tmp/
+*.tmp
+
+# 运行时上传目录（只入库原始需求的说明与演示数据，不入库运行期图片）
+uploads/
+tmp_uploads/
+
+# 编辑器与系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
