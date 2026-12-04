@@ -1,0 +1,57 @@
+/**
+ * 拾物信息与大厅接口（03-api.md §3.2）
+ *
+ * 页面只能调这里的函数，禁止直接写 axios、禁止在页面里拼 '/items' 之类的地址。
+ * 每个函数返回的已经是 data（request.ts 已拆包），失败会抛 ApiError 并已提示。
+ */
+import { http } from '@/utils/request'
+import type {
+  CreateItemPayload,
+  ItemDetail,
+  ItemListQuery,
+  ItemSummary,
+  PageResult,
+  UpdateItemPayload,
+} from './types'
+
+/** 大厅列表，仅返回公开字段；筛选只支持 category / keyword / pickupDateFrom / pickupDateTo */
+export function fetchItemList(query: ItemListQuery = {}): Promise<PageResult<ItemSummary>> {
+  return http.get<PageResult<ItemSummary>>('/items', query)
+}
+
+/** 物品详情。view='publisher' 时后端按归属人返回隐藏核验信息 */
+export function fetchItemDetail(
+  id: number | string,
+  view?: 'publisher',
+): Promise<ItemDetail> {
+  return http.get<ItemDetail>(`/items/${id}`, view ? { view } : undefined)
+}
+
+/** 提交拾物信息，成功后进入 PENDING_AUDIT */
+export function createItem(payload: CreateItemPayload): Promise<ItemSummary> {
+  return http.post<ItemSummary>('/items', payload)
+}
+
+/** 修改被退回的发布（仅 SENT_BACK 状态可改） */
+export function updateItem(id: number | string, payload: UpdateItemPayload): Promise<ItemDetail> {
+  return http.patch<ItemDetail>(`/items/${id}`, payload)
+}
+
+/** 修改后重新提交，回到 PENDING_AUDIT */
+export function resubmitItem(id: number | string): Promise<ItemSummary> {
+  return http.post<ItemSummary>(`/items/${id}/resubmit`)
+}
+
+/** 关闭发布，原因必填 */
+export function closeItem(id: number | string, reason: string): Promise<ItemSummary> {
+  return http.post<ItemSummary>(`/items/${id}/close`, { reason })
+}
+
+/** 上传处理后的图片（原图禁止上传） */
+export function uploadItemImage(id: number | string, file: File): Promise<{ url: string }> {
+  const form = new FormData()
+  form.append('file', file)
+  return http.post<{ url: string }>(`/items/${id}/images`, form, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  })
+}

@@ -26,11 +26,15 @@
 ```
 frontend/
 ├── pages/          页面级，一个页面一个目录：hall/、item-detail/、publish/、mask-editor/、
-│                   my-items/、my-claims/、appointment/、handover/、admin/
+│                   item-edit/、my-items/、my-claims/、appointment/、handover/、admin/、
+│                   not-found/（未匹配路由兜底）
 ├── components/     可复用块：ItemCard、StatusTag、ClaimList、AuditPanel
-├── api/            一个后端资源一个文件：items、claims、appointments、handovers、reports
-├── constants/      messages（固定原文）、status（状态与中文标签）、enums
-├── utils/          request（统一请求与错误提示）、idempotency、time
+├── api/            一个后端资源一个文件：items、claims、appointments、handovers、reports、
+│                   auth、admin；另有 types（接口类型）与 mock/（模拟数据）
+├── constants/      messages（固定原文）、status（状态与中文标签）、enums、config（暂定值）、
+│                   error-code（错误码与兜底文案）
+├── utils/          request（统一请求与错误提示）、idempotency（幂等键）、time（时间格式化）、
+│                   session（登录态）、toast（轻提示）
 └── styles/         全局样式与变量
 ```
 
@@ -40,6 +44,18 @@ frontend/
 | --- | --- | --- | --- |
 | 单页框架 | 目录 + 页面主文件 | `ItemCard` + 框架扩展名 | `items` + 脚本扩展名 |
 | 原生多页 | `hall.html` 等直接入口 | 无构建时用 `item-card` 自定义元素，或省略该层 | `items` + 脚本扩展名 |
+
+**本项目选定（LF-020 起执行）：**
+
+- 技术栈：**Vue 3 + Vite + TypeScript + axios + vue-router 4**，落法取上表「单页框架」。
+- `pages/` 下一层为页面目录 + 主文件 `index.vue`（如 `pages/hall/index.vue`）；`admin/` 作为一个页面目录，其下直接放 `login.vue`、`items.vue`、`reports.vue`，不再向下套页面目录。
+- `pages/mask-editor/`（照片涂抹，需求 §5.1.4）**暂无独立 URL**：需求原文未裁定，当前不注册路由，作为 `/publish` 流程内的步骤视图；若日后裁定独立地址，先改本节与 §6 路由表，再改代码。
+- `components/` 文件名用大驼峰 + `.vue`（`ItemCard.vue`、`StatusTag.vue`）。
+- `api/` 文件名用资源名 + `.ts`（`items.ts`、`claims.ts`）；mock 统一放 `api/mock/`，返回体与后端同构。
+- 请求方法只用 `GET / POST / PATCH / DELETE`（`03-api.md §1`），不提供 `PUT`；写操作一律经 `api/` 层，禁止页面拼地址。
+- 请求封装唯一入口 `utils/request.ts`：页面与组件**禁止**直接 `import axios`、禁止写死接口地址、禁止写死假数据。
+- 状态枚举与中文映射唯一来源 `constants/status.ts`；固定文案唯一来源 `constants/messages.ts`。
+
 
 不允许：页面目录里再套页面、接口请求散落在页面代码里、`components/` 里混入整页布局。
 
@@ -112,8 +128,14 @@ frontend/
 | 预约单 | `/appointments/:id` |
 | 现场交接 | `/handovers/:id` |
 | 管理员登录 / 审核 / 举报 | `/admin/login`、`/admin/items`、`/admin/reports` |
+| 未匹配兜底 | `/:pathMatch(.*)*`（框架级 404，不白屏、不吞登录态） |
 
 路由路径与接口路径是两套，不要互相照抄。
+
+**两处待裁定（实现前先补本节，禁止先写代码后补文档）：**
+
+1. **学生登录页暂无独立路由。** 需求 §5.1.1 要求「学生登录前台，管理员登录后台」，但本节只裁定 `/admin/login`。当前实现将未登录用户统一送往 `/admin/login`（常量 `LOGIN_ROUTE`），并在守卫中**放行学生访问该地址**（登录入口必须可达，属规则②的显式例外）。若确需独立学生入口（如 `/login`），先在此表登记，再改 `constants/config.ts` 与守卫，不允许页面里各自跳转。
+2. **照片涂抹页无独立 URL。** 见 §2 `pages/mask-editor/` 说明，暂作 `/publish` 内步骤。
 
 ## 7. 禁止事项
 
