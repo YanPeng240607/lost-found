@@ -2,17 +2,23 @@
  * 路由配置（vue-router 4）
  *
  * 路径口径：docs/conventions/02-naming.md §6，与接口路径是两套，不要互相照抄。
- * 本阶段只注册路由 + 空页面组件，不实现任何页面业务逻辑。
  *
- * 守卫两条硬性规则：
- * ① 需要登录的页面未登录 → 跳登录页，并带 redirect 便于登录后回跳；
- * ② 普通学生访问 /admin 开头的地址 → 直接拦截，禁止进入后台管理页面。
+ * 守卫三条规则：
+ * ① 需要登录的页面未登录 → 按目标区域跳对应登录入口，并带 redirect 便于登录后回跳；
+ * ② 已登录访问登录页 → 按角色回各自首页，不在登录页打转；
+ * ③ 普通学生访问 /admin 开头的地址 → 直接拦截，禁止进入后台管理页面。
  */
 import { createRouter, createWebHistory } from 'vue-router'
 import type { RouteLocationNormalized, RouteLocationRaw, RouteRecordRaw } from 'vue-router'
-import { ADMIN_HOME_ROUTE, HALL_ROUTE, LOGIN_ROUTE } from '@/constants/config'
+import { HALL_ROUTE } from '@/constants/config'
 import { MESSAGES } from '@/constants/messages'
-import { isAdmin, isLoggedIn } from '@/utils/session'
+import {
+  isAdminArea,
+  isLoginPath,
+  resolveHomeRoute,
+  resolveLoginRoute,
+} from '@/utils/auth-route'
+import { getRole, isAdmin, isLoggedIn } from '@/utils/session'
 import { toast } from '@/utils/toast'
 
 declare module 'vue-router' {
@@ -76,6 +82,12 @@ const routes: RouteRecordRaw[] = [
     meta: { title: '交接码确认', requiresAuth: true },
   },
   {
+    path: '/login',
+    name: 'student-login',
+    component: () => import('@/pages/login/index.vue'),
+    meta: { title: '学生登录' },
+  },
+  {
     path: '/admin/login',
     name: 'admin-login',
     component: () => import('@/pages/admin/login.vue'),
@@ -108,14 +120,15 @@ const router = createRouter({
   scrollBehavior: () => ({ top: 0 }),
 })
 
-/** 是否属于后台管理区域（用路径前缀判断，避免漏加 meta 导致学生直入后台） */
-function isAdminArea(path: string): boolean {
-  return path === '/admin' || path.startsWith('/admin/')
+/** 是否需要登录（meta 双保险：requiresAdmin 必然也要登录） */
+function needLogin(to: RouteLocationNormalized): boolean {
+  return Boolean(to.meta.requiresAuth || to.meta.requiresAdmin)
 }
 
+/** 未登录跳对应入口：学生页 → /login，后台 → /admin/login */
 function toLogin(to: RouteLocationNormalized): RouteLocationRaw {
   return {
-    path: LOGIN_ROUTE,
+    path: resolveLoginRoute(to.path),
     query: { redirect: to.fullPath },
   }
 }
@@ -123,20 +136,20 @@ function toLogin(to: RouteLocationNormalized): RouteLocationRaw {
 router.beforeEach((to) => {
   const loggedIn = isLoggedIn()
 
-  // ① 需要登录的页面：未登录跳登录页并记住来路
-  if ((to.meta.requiresAuth || to.meta.requiresAdmin) && !loggedIn) {
+  // ① 需要登录的页面：未登录按区域跳登录入口，并记住来路
+  if (needLogin(to) && !loggedIn) {
     return toLogin(to)
   }
 
-  // ② 后台区域：仅管理员可进；普通学生（含误拼的 /admin/xxx）一律拦回大厅
-  if (isAdminArea(to.path) && to.path !== LOGIN_ROUTE && !isAdmin()) {
-    toast.error(MESSAGES.ADMIN_ONLY)
-    return { path: HALL_ROUTE }
+  // ② 登录页：已登录不再停留，按角色回各自首页；未登录放行（登录入口必须可达）
+  if (isLoginPath(to.path)) {
+    return loggedIn ? { path: resolveHomeRoute(getRole()) } : true
   }
 
-  // 已登录管理员不必再看管理员登录页
-  if (to.path === LOGIN_ROUTE && isAdmin()) {
-    return { path: ADMIN_HOME_ROUTE }
+  // ③ 后台区域：仅管理员可进；普通学生（含误拼的 /admin/xxx）一律拦回大厅
+  if (isAdminArea(to.path) && !isAdmin()) {
+    toast.error(MESSAGES.ADMIN_ONLY)
+    return { path: HALL_ROUTE }
   }
 
   return true

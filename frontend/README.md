@@ -1,6 +1,6 @@
-# 前端工程（LF-020 脚手架）
+# 前端工程（LF-020 脚手架 + LF-021 登录）
 
-技术栈：Vue 3 + Vite + TypeScript + axios + vue-router 4。当前只有工程骨架与空页面，**不含任何业务逻辑**。
+技术栈：Vue 3 + Vite + TypeScript + axios + vue-router 4。已完成工程骨架与两个登录入口，其余业务页面仍是空壳。
 
 ## 命令
 
@@ -22,6 +22,25 @@ npm run type-check # 只做类型检查
 | `src/utils` | `request.ts`、会话、提示 | 业务规则 |
 | `src/styles` | 全局样式与变量 | 页面私有样式 |
 | `src/router` | 路由表与守卫 | 业务请求 |
+
+## 登录入口（LF-021）
+
+两入口分离，不做同一页面上的身份切换（《规格》§5.1.1「学生登录前台，管理员登录后台」）。
+
+| 入口 | 路径 | 只接受 |
+| --- | --- | --- |
+| 学生登录 | `/login` | `STUDENT` |
+| 管理员登录 | `/admin/login` | `ADMIN` |
+
+守卫行为（`src/utils/auth-route.ts` + `src/router/index.ts`）：
+
+- 未登录访问需登录页 → 学生页去 `/login?redirect=…`，`/admin/**` 去 `/admin/login?redirect=…`
+- 已登录学生访问 `/admin/**` → 拦回 `/`，提示「后台管理页面仅管理员可访问」
+- 已登录访问任一登录页 → 学生回 `/`，管理员回 `/admin/items`
+- `redirect` 只接受站内路径（拒 `//evil.com`、`http://…`、含反斜杠），学生不会被回跳到后台
+- 角色与入口不符（如学生在 `/login` 用管理员账号）→ 清会话并提示从另一入口登录
+
+登录失败统一展示后端 `message`（登录接口传 `silent: true`，由表单内联显示，不重复弹提示）；登录页不提供注册入口，注册细则《规格》未裁定。
 
 ## mock 开关
 

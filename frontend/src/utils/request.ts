@@ -15,11 +15,12 @@ import axios from 'axios'
 import type { AxiosError, AxiosInstance, AxiosRequestConfig, AxiosResponse } from 'axios'
 import type { ApiResponse } from '@/api/types'
 import { runMock } from '@/api/mock'
-import { LOGIN_ROUTE, REQUEST_TIMEOUT_MS } from '@/constants/config'
+import { REQUEST_TIMEOUT_MS } from '@/constants/config'
 import { AUTH_ERROR_CODES, ERROR_CODE_FALLBACK_MESSAGE, ErrorCode } from '@/constants/error-code'
 import { MESSAGES } from '@/constants/messages'
 import { clearSession, getToken } from '@/utils/session'
 import { toast } from '@/utils/toast'
+import { isLoginPath, resolveLoginRoute } from '@/utils/auth-route'
 
 /** 业务/网络异常统一类型：页面需要区分时可以 catch 后看 code */
 export class ApiError extends Error {
@@ -89,9 +90,11 @@ function handleSessionExpired(message: string, silent: boolean): void {
   if (unauthorizedHandler) {
     unauthorizedHandler()
   } else {
+    // 未注入路由时退化为整页跳转：后台目标走管理员入口，其余走学生入口
     const current = `${window.location.pathname}${window.location.search}`
-    if (window.location.pathname !== LOGIN_ROUTE) {
-      window.location.assign(`${LOGIN_ROUTE}?redirect=${encodeURIComponent(current)}`)
+    if (!isLoginPath(window.location.pathname)) {
+      const loginPath = resolveLoginRoute(window.location.pathname)
+      window.location.assign(`${loginPath}?redirect=${encodeURIComponent(current)}`)
     }
   }
   window.setTimeout(() => {

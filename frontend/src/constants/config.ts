@@ -7,8 +7,9 @@
  * 交接码时长/尝试次数需与后端同源（后端下发或构建期注入），联调后改为接口下发。
  */
 
-/** 路由与鉴权相关 */
-export const LOGIN_ROUTE = '/admin/login'
+/** 路由与鉴权相关（两入口分离，02-naming.md §6） */
+export const STUDENT_LOGIN_ROUTE = '/login'
+export const ADMIN_LOGIN_ROUTE = '/admin/login'
 export const ADMIN_HOME_ROUTE = '/admin/items'
 export const HALL_ROUTE = '/'
 
