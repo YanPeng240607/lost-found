@@ -11,6 +11,27 @@ export const MESSAGES = {
   /** 寻找者确认已领取前展示：结尾有句号 */
   CLAIM_RECEIVE_CONFIRM: '确认表示你已实际收到物品，请勿提前操作。',
 
+  /* ---------- 登录页文案（非固定原文，可自拟；页面只引用 key） ---------- */
+  LOGIN_STUDENT_TITLE: '学生登录',
+  LOGIN_STUDENT_DESC: '登录后可发布拾物、提交认领申请、查看自己的发布与申请',
+  LOGIN_ADMIN_TITLE: '管理员登录',
+  LOGIN_ADMIN_DESC: '仅管理员可进入后台，用于审核发布内容与处理争议',
+  LOGIN_ACCOUNT_LABEL: '学号或账号',
+  LOGIN_ACCOUNT_LABEL_ADMIN: '管理员账号',
+  LOGIN_ACCOUNT_PLACEHOLDER: '请输入账号',
+  LOGIN_PASSWORD_LABEL: '密码',
+  LOGIN_PASSWORD_PLACEHOLDER: '请输入密码',
+  LOGIN_SUBMIT: '登录',
+  LOGIN_SUBMITTING: '登录中…',
+  LOGIN_ACCOUNT_REQUIRED: '请输入账号',
+  LOGIN_PASSWORD_REQUIRED: '请输入密码',
+  LOGIN_SUCCESS: '登录成功',
+  /** 角色与入口不符：mock/后端都不会按入口区分角色，由前端把学生挡在后台外 */
+  LOGIN_ADMIN_ACCOUNT_HERE: '该账号为管理员账号，请从管理员入口登录',
+  LOGIN_STUDENT_ACCOUNT_HERE: '该账号为学生账号，请从学生入口登录',
+  LOGIN_SWITCH_TO_ADMIN: '管理员入口',
+  LOGIN_SWITCH_TO_STUDENT: '学生入口',
+
   /* ---------- 请求层通用提示 ---------- */
   /** 网络不可用 */
   NETWORK_ERROR: '网络连接异常，请检查网络后重试',

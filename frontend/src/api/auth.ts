@@ -1,12 +1,15 @@
 /**
  * 认证接口（03-api.md §3.1）
- * 脚手架阶段只提供封装，不写登录页逻辑（LF-020 硬性约束）。
+ *
+ * 登录失败由页面内联展示后端 message，故调用方传 `silent: true`，
+ * 避免「请求层弹一次、表单里再显示一次」的双重提示。
  */
 import { http } from '@/utils/request'
+import type { RequestOptions } from '@/utils/request'
 import type { LoginPayload, LoginResult, UserProfile } from './types'
 
-export function login(payload: LoginPayload): Promise<LoginResult> {
-  return http.post<LoginResult>('/auth/login', payload)
+export function login(payload: LoginPayload, options: RequestOptions = {}): Promise<LoginResult> {
+  return http.post<LoginResult>('/auth/login', payload, options)
 }
 
 export function logout(): Promise<null> {
