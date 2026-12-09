@@ -1,0 +1,50 @@
+/**
+ * 后台管理接口（03-api.md §3.6）
+ * 全部走 requireAdmin，服务端二次校验角色；前端路由守卫只是体验层拦截。
+ */
+import { http } from '@/utils/request'
+import type { HandleReportPayload, ItemDetail, PageResult, Report } from './types'
+
+/** 待审核与全部物品（含隐藏核验信息） */
+export function fetchAdminItems(
+  query: { itemStatus?: string; page?: number; size?: number } = {},
+): Promise<PageResult<ItemDetail>> {
+  return http.get<PageResult<ItemDetail>>('/admin/items', query)
+}
+
+/** 审核通过：PENDING_AUDIT → AVAILABLE */
+export function approveItem(itemId: number | string): Promise<ItemDetail> {
+  return http.post<ItemDetail>(`/admin/items/${itemId}/approve`)
+}
+
+/** 退回并给出原因：PENDING_AUDIT → SENT_BACK */
+export function sendBackItem(itemId: number | string, reason: string): Promise<ItemDetail> {
+  return http.post<ItemDetail>(`/admin/items/${itemId}/send-back`, { reason })
+}
+
+/** 下架：→ CLOSED，原因必填 */
+export function takedownItem(itemId: number | string, reason: string): Promise<ItemDetail> {
+  return http.post<ItemDetail>(`/admin/items/${itemId}/takedown`, { reason })
+}
+
+/** 异常关闭：→ CLOSED_ABNORMAL，不得判为已归还 */
+export function closeItemAbnormally(itemId: number | string, reason: string): Promise<ItemDetail> {
+  return http.post<ItemDetail>(`/admin/items/${itemId}/close-abnormal`, { reason })
+}
+
+/** 举报/复核/异常列表 */
+export function fetchAdminReports(
+  query: { handled?: boolean; page?: number; size?: number } = {},
+): Promise<PageResult<Report>> {
+  return http.get<PageResult<Report>>('/admin/reports', query)
+}
+
+/** 处理举报：冻结、标记争议、更正结果、限制账号 */
+export function handleReport(reportId: number | string, payload: HandleReportPayload): Promise<Report> {
+  return http.post<Report>(`/admin/reports/${reportId}/handle`, payload)
+}
+
+/** 操作记录（只读，禁止前端改写历史结论） */
+export function fetchItemLogs(itemId: number | string): Promise<unknown[]> {
+  return http.get<unknown[]>(`/admin/items/${itemId}/logs`)
+}

@@ -1,0 +1,202 @@
+/**
+ * 接口数据类型（唯一口径：docs/conventions/03-api.md）
+ *
+ * 约定：
+ * 1. JSON 字段小驼峰；时间 ISO 8601 带偏移；日期型字段 `YYYY-MM-DD`。
+ * 2. 页面不允许自己声明接口返回结构，全部从这里引。
+ * 3. 字段变更当天同步 03-api.md，前后端同改。
+ */
+import type { ClaimStatus, ItemStatus } from '@/constants/status'
+import type { ReportType, UserRole } from '@/constants/enums'
+
+/**
+ * 后端统一响应体（03-api.md §2）
+ * 成功 code=0，data 为业务数据；失败 code≠0，data 为 null，message 必须是可读原因。
+ */
+export interface ApiResponse<T> {
+  code: number
+  message: string
+  data: T
+  traceId: string
+}
+
+/** 分页入参：page 从 1 开始，size 默认 12，上限 50 */
+export interface PageQuery {
+  page?: number
+  size?: number
+}
+
+/** 分页响应体（03-api.md §5） */
+export interface PageResult<T> {
+  list: T[]
+  total: number
+  page: number
+  size: number
+}
+
+/** 当前登录用户 */
+export interface UserProfile {
+  id: number
+  name: string
+  role: UserRole
+  studentNo?: string
+  college?: string
+}
+
+/** 登录入参/出参 */
+export interface LoginPayload {
+  account: string
+  password: string
+}
+
+export interface LoginResult {
+  token: string
+  user: UserProfile
+}
+
+/** 物品（大厅/列表可见字段，03-api.md §3.2：不含隐藏核验信息） */
+export interface ItemSummary {
+  id: number
+  title: string
+  category: string
+  pickupPlace: string
+  /** YYYY-MM-DD，不参与时区换算 */
+  pickupDate: string
+  itemStatus: ItemStatus
+  coverImageUrl: string | null
+  createdAt: string
+}
+
+/** 物品详情：发布者/管理员额外带隐藏核验信息，普通学生拿不到 */
+export interface ItemDetail extends ItemSummary {
+  description: string
+  publisherId: number
+  /** 隐藏核验信息，仅发布者/管理员可见 */
+  hiddenFeature?: string
+  sendBackReason?: string | null
+  closeReason?: string | null
+  custodyConfirmed?: boolean
+  publisherDeclaredReturned?: boolean
+}
+
+/** 大厅列表查询：只允许 category / keyword / pickupDateFrom / pickupDateTo */
+export interface ItemListQuery extends PageQuery {
+  category?: string
+  keyword?: string
+  pickupDateFrom?: string
+  pickupDateTo?: string
+}
+
+/** 认领申请 */
+export interface Claim {
+  id: number
+  itemId: number
+  applicantId: number
+  applicantName?: string
+  claimStatus: ClaimStatus
+  createdAt: string
+  rejectReason?: string | null
+  endReason?: string | null
+}
+
+/** 预约方案 */
+export interface Appointment {
+  id: number
+  itemId: number
+  claimId: number
+  place: string
+  startAt: string
+  endAt: string
+  /** 待回复 / 已生效 / 已失效 / 已取消，取值随后端接口细化后同步 04-status.md */
+  appointmentStatus: string
+  createdAt: string
+}
+
+/** 交接单 */
+export interface Handover {
+  id: number
+  itemId: number
+  claimId: number
+  /** 交接码明文只对发布者返回，列表/详情不得带出 */
+  code?: string
+  /** 交接码失效时间 */
+  codeExpiresAt?: string
+  redeemedAt?: string | null
+}
+
+/** 举报/复核/异常 */
+export interface Report {
+  id: number
+  reportType: ReportType
+  itemId?: number
+  claimId?: number
+  description: string
+  createdAt: string
+  /**
+   * 是否已处理。
+   * 注：`02-naming.md §1` 要求布尔用 is/has 前缀，但字段名须与后端 JSON 一致；
+   * 03-api §3.6 未定义 reports 字段，故暂时保留 `handled`。后端若改为 `isHandled`，
+   * 此处与 `api/admin.ts` 的查询参数同日同步。
+   */
+  handled: boolean
+}
+
+/* ------------------------------------------------------------------ */
+/* 请求体（写接口入参），字段口径与 03-api.md §3 一致                     */
+/* ------------------------------------------------------------------ */
+
+/** 提交拾物信息；须带涂抹确认标志，否则服务端拒绝 */
+export interface CreateItemPayload {
+  title: string
+  category: string
+  pickupPlace: string
+  pickupDate: string
+  description: string
+  /** 隐藏核验信息，仅发布者与管理员可见 */
+  hiddenFeature: string
+  images: string[]
+  /** 对应 PHOTO_MASK_CONFIRM 勾选项，必须为 true */
+  photoMaskConfirmed: boolean
+}
+
+/** 修改被退回的发布（仅 SENT_BACK 可改） */
+export type UpdateItemPayload = Partial<Omit<CreateItemPayload, 'photoMaskConfirmed'>>
+
+/** 提交认领申请 */
+export interface CreateClaimPayload {
+  /** 认领说明与证明材料（图片地址） */
+  description: string
+  proofImages?: string[]
+}
+
+/** 要求补充材料 / 拒绝 / 结束，原因必填 */
+export interface ClaimReasonPayload {
+  reason: string
+}
+
+/** 预约方案 */
+export interface CreateAppointmentPayload {
+  place: string
+  startAt: string
+  endAt: string
+}
+
+/** 举报/异常/复核 */
+export interface CreateReportPayload {
+  reportType: ReportType
+  itemId?: number
+  claimId?: number
+  description: string
+}
+
+/** 交接码核销 */
+export interface RedeemPayload {
+  code: string
+}
+
+/** 管理员处理举报：冻结、标记争议、更正结果、限制账号 */
+export interface HandleReportPayload {
+  action: string
+  reason: string
+}
+
