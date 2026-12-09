@@ -64,12 +64,16 @@ export interface ItemSummary {
   pickupDate: string
   itemStatus: ItemStatus
   coverImageUrl: string | null
+  /**
+   * 简要描述（《规格》§5.1.2 公开字段之一）。
+   * 列表与详情同名字段：大厅卡片要展示摘要，不能只给标题。
+   */
+  description: string
   createdAt: string
 }
 
 /** 物品详情：发布者/管理员额外带隐藏核验信息，普通学生拿不到 */
 export interface ItemDetail extends ItemSummary {
-  description: string
   publisherId: number
   /** 隐藏核验信息，仅发布者/管理员可见 */
   hiddenFeature?: string
@@ -95,6 +99,11 @@ export interface Claim {
   applicantName?: string
   claimStatus: ClaimStatus
   createdAt: string
+  /**
+   * 完成时间（claims.completed_at，04-status.md §7）：
+   * 仅 COMPLETED 有值，与物品 RETURNED 同时成立。
+   */
+  completedAt?: string | null
   rejectReason?: string | null
   endReason?: string | null
 }
@@ -154,7 +163,12 @@ export interface CreateItemPayload {
   description: string
   /** 隐藏核验信息，仅发布者与管理员可见 */
   hiddenFeature: string
-  images: string[]
+  /**
+   * 图片相对路径。
+   * 图片挂在物品 id 上（`POST /items/:id/images` 需要 id），所以建单时没有图可传：
+   * 先 `POST /items` 拿 id，再逐张上传，用 `PATCH /items/:id` 回填路径。
+   */
+  images?: string[]
   /** 对应 PHOTO_MASK_CONFIRM 勾选项，必须为 true */
   photoMaskConfirmed: boolean
 }

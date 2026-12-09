@@ -32,6 +32,54 @@ export const MESSAGES = {
   LOGIN_SWITCH_TO_ADMIN: '管理员入口',
   LOGIN_SWITCH_TO_STUDENT: '学生入口',
 
+  /* ---------- 大厅与详情（非固定原文，可自拟） ---------- */
+  HALL_TITLE: '失物大厅',
+  HALL_LOGIN_TIP: '登录后可发布拾物、申请认领并查看自己的记录',
+  LOGIN_GO: '去登录',
+  HALL_SEARCH_PLACEHOLDER: '搜索标题或简要描述',
+  HALL_SEARCH: '筛选',
+  HALL_RESET: '重置',
+  HALL_CATEGORY_ALL: '全部类别',
+  HALL_DATE_FROM: '拾得日期从',
+  HALL_DATE_TO: '至',
+  HALL_EMPTY_TITLE: '暂无拾物信息',
+  HALL_EMPTY_DESC: '当前筛选条件下没有审核通过的拾物，换个条件再看',
+  HALL_LOAD_FAILED: '大厅加载失败，请重试',
+  HALL_RETRY: '重新加载',
+  HALL_PREV: '上一页',
+  HALL_NEXT: '下一页',
+  HALL_CLAIM_PAUSED: '暂不接受申请',
+  DETAIL_BACK: '返回失物大厅',
+  DETAIL_LOAD_FAILED: '详情加载失败，请重试',
+  DETAIL_LOADING: '正在加载物品详情…',
+  DETAIL_NOT_FOUND: '该物品不存在或已被发布者关闭',
+  DETAIL_NO_IMAGE: '暂无图片',
+  DETAIL_HIDDEN_TITLE: '隐藏核验信息（仅发布者可见）',
+  DETAIL_HIDDEN_HINT: '核验时用于确认归属，请勿在公开场合透露',
+  DETAIL_PUBLISHER_TIP: '这是你发布的物品',
+  DETAIL_MY_ITEMS: '前往我的发布',
+  DETAIL_CAN_CLAIM: '该物品可申请认领',
+  DETAIL_CLAIM_PAUSED: '该物品正在认领处理中，暂停接受新的申请',
+  DETAIL_HANDOVER_PAUSED: '该物品已进入交接环节，暂停接受新的申请',
+  DETAIL_LOGIN_TO_CLAIM: '登录后可申请认领',
+  DETAIL_SENT_BACK_REASON: '退回原因',
+  DETAIL_CLOSE_REASON: '关闭原因',
+  DETAIL_CUSTODY_CONFIRMED: '发布者已确认目前保管着该物品',
+  DETAIL_PENDING_AUDIT_TIP: '已提交，等待管理员审核，当前仅发布者可见',
+  DETAIL_SENT_BACK_TIP: '发布已被退回，请按退回原因修改后重新提交',
+  DETAIL_RETURNED_TIP: '该物品已归还，流程已结束',
+  DETAIL_CLOSED_TIP: '该物品已关闭，不再接受申请',
+  DETAIL_ABNORMAL_TIP: '该物品因争议异常关闭，仍可提交申诉',
+  DETAIL_NO_CLAIM_TIP: '该物品当前不接受新的认领申请',
+
+  /* 字段标签：页面只引用 key，不写裸字符串 */
+  FIELD_CATEGORY: '类别',
+  FIELD_PLACE: '拾得地点',
+  FIELD_PICKUP_DATE: '拾得日期',
+  FIELD_STATUS: '状态',
+  FIELD_DESCRIPTION: '简要描述',
+  FIELD_CREATED_AT: '发布时间',
+
   /* ---------- 请求层通用提示 ---------- */
   /** 网络不可用 */
   NETWORK_ERROR: '网络连接异常，请检查网络后重试',
@@ -59,3 +107,13 @@ export const MESSAGES = {
 } as const
 
 export type MessageKey = keyof typeof MESSAGES
+
+/** 带数量的文案：集中在此，避免各页面自己拼「共 N 件」 */
+export function formatHallTotal(total: number): string {
+  return `共 ${total} 件`
+}
+
+/** 分页信息：第 x / y 页 */
+export function formatPageInfo(page: number, pageCount: number): string {
+  return `第 ${page} / ${pageCount} 页`
+}
