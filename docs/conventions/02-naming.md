@@ -25,16 +25,16 @@
 
 ```
 frontend/
-├── pages/          页面级，一个页面一个目录：hall/、item-detail/、publish/、mask-editor/、
+├── pages/          页面级，一个页面一个目录：login/、hall/、item-detail/、publish/、mask-editor/、
 │                   item-edit/、my-items/、my-claims/、appointment/、handover/、admin/、
 │                   not-found/（未匹配路由兜底）
-├── components/     可复用块：ItemCard、StatusTag、ClaimList、AuditPanel
+├── components/     可复用块：LoginForm、ItemCard、StatusTag、ClaimList、AuditPanel
 ├── api/            一个后端资源一个文件：items、claims、appointments、handovers、reports、
 │                   auth、admin；另有 types（接口类型）与 mock/（模拟数据）
 ├── constants/      messages（固定原文）、status（状态与中文标签）、enums、config（暂定值）、
 │                   error-code（错误码与兜底文案）
-├── utils/          request（统一请求与错误提示）、idempotency（幂等键）、time（时间格式化）、
-│                   session（登录态）、toast（轻提示）
+├── utils/          request（统一请求与错误提示）、auth-route（登录落点与回跳校验）、
+│                   idempotency（幂等键）、time（时间格式化）、session（登录态）、toast（轻提示）
 └── styles/         全局样式与变量
 ```
 
@@ -127,15 +127,29 @@ frontend/
 | 我的发布 / 我的申请 | `/my/items`、`/my/claims` |
 | 预约单 | `/appointments/:id` |
 | 现场交接 | `/handovers/:id` |
-| 管理员登录 / 审核 / 举报 | `/admin/login`、`/admin/items`、`/admin/reports` |
+| 学生登录 | `/login` |
+| 管理员登录 | `/admin/login` |
+| 管理员审核 / 举报 | `/admin/items`、`/admin/reports` |
 | 未匹配兜底 | `/:pathMatch(.*)*`（框架级 404，不白屏、不吞登录态） |
+
+两个登录入口**职责分离**（《规格》§5.1.1「学生登录前台，管理员登录后台」）：`/login` 只接受学生账号，`/admin/login` 只接受管理员账号。不做同一页面上的身份切换下拉，也不把「发布者 / 寻找者」做成互斥账号类型。常量名 `STUDENT_LOGIN_ROUTE` / `ADMIN_LOGIN_ROUTE`，不再共用单个 `LOGIN_ROUTE`。
+
+守卫跳转口径：
+
+| 场景 | 落点 |
+| --- | --- |
+| 未登录访问需登录的学生页 | `/login?redirect=<fullPath>` |
+| 未登录访问 `/admin/**` | `/admin/login?redirect=<fullPath>` |
+| 已登录学生访问 `/admin/**` | 拦回 `/`，提示「后台管理页面仅管理员可访问」 |
+| 已登录访问任一登录页 | 学生回 `/`，管理员回 `/admin/items` |
+| 登录成功 | `redirect` 为站内合法路径则回跳；否则学生 `/`、管理员 `/admin/items` |
+| 角色与入口不符 | 清会话，留在原登录页并提示从另一入口登录 |
+
+登录页不提供注册入口：注册字段细则原文未裁定（§5.1.1 第 2 条），真实账号来源待裁定，当前用 mock 账号验证。
 
 路由路径与接口路径是两套，不要互相照抄。
 
-**两处待裁定（实现前先补本节，禁止先写代码后补文档）：**
-
-1. **学生登录页暂无独立路由。** 需求 §5.1.1 要求「学生登录前台，管理员登录后台」，但本节只裁定 `/admin/login`。当前实现将未登录用户统一送往 `/admin/login`（常量 `LOGIN_ROUTE`），并在守卫中**放行学生访问该地址**（登录入口必须可达，属规则②的显式例外）。若确需独立学生入口（如 `/login`），先在此表登记，再改 `constants/config.ts` 与守卫，不允许页面里各自跳转。
-2. **照片涂抹页无独立 URL。** 见 §2 `pages/mask-editor/` 说明，暂作 `/publish` 内步骤。
+**剩余待裁定：照片涂抹页无独立 URL。** 见 §2 `pages/mask-editor/` 说明，暂作 `/publish` 内步骤。
 
 ## 7. 禁止事项
 
