@@ -1,13 +1,17 @@
 /**
- * 登录相关 mock：用于验证「路由守卫 + 401 拦截」两条链路，不实现任何页面逻辑。
+ * 登录相关 mock：验证「登录 → 会话 → 路由守卫 / 401 拦截」链路。
  *
  * 测试账号（仅 mock 生效，真实后端以数据库为准）：
  * - 学生：student / 12345678
  * - 管理员：admin / 12345678
+ *
+ * `/auth/me` 按本地会话里的 token 反查用户，token 失配或无会话时返回 20001，
+ * 与真实后端「未登录/会话失效」行为一致，避免刷新页面把已登录用户踢掉。
  */
 import type { LoginPayload, LoginResult, UserProfile } from '@/api/types'
 import { UserRole } from '@/constants/enums'
 import { ErrorCode } from '@/constants/error-code'
+import { getSession } from '@/utils/session'
 import { fail, ok, type MockRoute } from './index'
 
 const accounts: Record<string, { password: string; user: UserProfile }> = {
@@ -19,6 +23,11 @@ const accounts: Record<string, { password: string; user: UserProfile }> = {
     password: '12345678',
     user: { id: 9001, name: '管理员', role: UserRole.ADMIN },
   },
+}
+
+/** 与 login 下发的 token 同一规则，供 /auth/me 反查 */
+function tokenOf(user: UserProfile): string {
+  return `mock-token-${user.id}`
 }
 
 function readLoginPayload(body: unknown): LoginPayload | null {
@@ -45,7 +54,7 @@ export const authMockRoutes: MockRoute[] = [
         return fail(ErrorCode.INVALID_PARAM, '账号或密码错误，请重新输入')
       }
 
-      const result: LoginResult = { token: `mock-token-${record.user.id}`, user: record.user }
+      const result: LoginResult = { token: tokenOf(record.user), user: record.user }
       return ok(result, '登录成功')
     },
   },
@@ -61,6 +70,18 @@ export const authMockRoutes: MockRoute[] = [
     method: 'GET',
     path: '/auth/me',
     description: '当前身份：GET /api/v1/auth/me',
-    handler: () => fail(ErrorCode.UNAUTHORIZED, '登录状态已失效，请重新登录'),
+    handler: () => {
+      const session = getSession()
+      if (!session) {
+        return fail(ErrorCode.UNAUTHORIZED, '登录状态已失效，请重新登录')
+      }
+
+      const record = Object.values(accounts).find((item) => tokenOf(item.user) === session.token)
+      if (!record) {
+        return fail(ErrorCode.UNAUTHORIZED, '登录状态已失效，请重新登录')
+      }
+
+      return ok(record.user)
+    },
   },
 ]

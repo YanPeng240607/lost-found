@@ -5,6 +5,7 @@
  * 每个函数返回的已经是 data（request.ts 已拆包），失败会抛 ApiError 并已提示。
  */
 import { http } from '@/utils/request'
+import type { RequestOptions } from '@/utils/request'
 import type {
   CreateItemPayload,
   ItemDetail,
@@ -15,16 +16,20 @@ import type {
 } from './types'
 
 /** 大厅列表，仅返回公开字段；筛选只支持 category / keyword / pickupDateFrom / pickupDateTo */
-export function fetchItemList(query: ItemListQuery = {}): Promise<PageResult<ItemSummary>> {
-  return http.get<PageResult<ItemSummary>>('/items', query)
+export function fetchItemList(
+  query: ItemListQuery = {},
+  options: RequestOptions = {},
+): Promise<PageResult<ItemSummary>> {
+  return http.get<PageResult<ItemSummary>>('/items', query, options)
 }
 
 /** 物品详情。view='publisher' 时后端按归属人返回隐藏核验信息 */
 export function fetchItemDetail(
   id: number | string,
   view?: 'publisher',
+  options: RequestOptions = {},
 ): Promise<ItemDetail> {
-  return http.get<ItemDetail>(`/items/${id}`, view ? { view } : undefined)
+  return http.get<ItemDetail>(`/items/${id}`, view ? { view } : undefined, options)
 }
 
 /** 提交拾物信息，成功后进入 PENDING_AUDIT */

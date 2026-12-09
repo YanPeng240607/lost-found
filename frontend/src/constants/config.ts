@@ -12,6 +12,7 @@ export const STUDENT_LOGIN_ROUTE = '/login'
 export const ADMIN_LOGIN_ROUTE = '/admin/login'
 export const ADMIN_HOME_ROUTE = '/admin/items'
 export const HALL_ROUTE = '/'
+export const MY_ITEMS_ROUTE = '/my/items'
 
 /** 分页（03-api.md §5） */
 export const PAGE_SIZE_DEFAULT = 12

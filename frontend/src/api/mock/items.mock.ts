@@ -1,73 +1,320 @@
 /**
- * 大厅 / 物品接口的 mock 示例
+ * 大厅 / 物品接口的 mock
  *
- * 这是「api 层 mock」的标准写法，其他资源照抄即可：
- * 1. 数据结构直接从 @/api/types 取，和后端 JSON 同构，不另造一套字段名。
- * 2. 成功用 ok()，失败用 fail()，都返回统一响应体，交给 request.ts 统一拆包。
- * 3. 页面永远拿不到裸响应体，只能拿到 data —— 和真实接口行为一致。
+ * 口径（docs/conventions/03-api.md §3.2 + 04-status.md §1）：
+ * 1. 列表只返回公开字段，且只含「大厅可见」状态（AVAILABLE / CLAIMING / PENDING_HANDOVER）；
+ * 2. 详情按归属裁剪：隐藏核验信息、退回原因、关闭原因只给发布者与管理员；
+ *    非可见状态对旁观者一律按 30001 处理，避免用 id 猜状态；
+ * 3. 失败也用统一响应体，`message` 是可读原因，由 request.ts 展示。
  *
- * 联调真实后端时：把 mock/index.ts 里 MODULE_SWITCH.items 置 false（或设
- * VITE_USE_MOCK=false），api/items.ts 一行都不用改。
+ * mock 是「后端行为的模拟」，不是假数据兜底：切真实后端时把 mock/index.ts 的
+ * MODULE_SWITCH.items 置 false（或 VITE_USE_MOCK=false），api/ 与页面零改动。
  */
 import type { ItemDetail, ItemSummary, PageResult } from '@/api/types'
-import { ItemStatus } from '@/constants/status'
+import { ITEM_STATUS_VISIBLE_IN_HALL, ItemStatus } from '@/constants/status'
 import { ErrorCode } from '@/constants/error-code'
 import { PAGE_SIZE_DEFAULT, PAGE_SIZE_MAX } from '@/constants/config'
+import { UserRole } from '@/constants/enums'
+import { getSession } from '@/utils/session'
 import { fail, ok, type MockRoute } from './index'
 
-/** 演示数据：字段与后端 items 表对齐（隐藏核验信息只在详情里、且按角色裁剪） */
-const items: ItemDetail[] = [
+/** 种子数据：公共字段 + 归属人；其余字段由默认值补齐 */
+type SeedItem = ItemSummary & {
+  publisherId: number
+  hiddenFeature?: string
+  sendBackReason?: string | null
+  closeReason?: string | null
+}
+
+const seeds: SeedItem[] = [
+  {
+    id: 4,
+    title: '三教捡到一本《数据结构》习题册',
+    category: '书籍资料',
+    pickupPlace: '第三教学楼 302 教室',
+    pickupDate: '2026-12-08',
+    itemStatus: ItemStatus.PENDING_AUDIT,
+    coverImageUrl: '/uploads/items/4_20261208190000.png',
+    description: '扉页有姓名首字母，内页有大量铅笔批注，待管理员审核。',
+    createdAt: '2026-12-08T19:00:00+08:00',
+    publisherId: 1001,
+    hiddenFeature: '扉页右下角写着「王」字，第 42 页夹了一张蓝色便签',
+  },
+  {
+    id: 5,
+    title: '体育馆捡到灰色连帽外套',
+    category: '衣物',
+    pickupPlace: '体育馆一楼更衣室外长椅',
+    pickupDate: '2026-12-07',
+    itemStatus: ItemStatus.SENT_BACK,
+    coverImageUrl: null,
+    description: '袖口有磨损，口袋内有一张超市小票，已被退回待修改。',
+    createdAt: '2026-12-07T21:10:00+08:00',
+    publisherId: 1001,
+    hiddenFeature: '内衬领口缝有姓名布标',
+    sendBackReason: '图片中姓名未涂抹干净，请处理后重新提交',
+  },
   {
     id: 1,
     title: '图书馆三楼捡到黑色无线耳机',
     category: '数码产品',
     pickupPlace: '图书馆三楼自习区 A12 座位',
-    pickupDate: '2026-12-01',
+    pickupDate: '2026-12-07',
     itemStatus: ItemStatus.AVAILABLE,
-    coverImageUrl: '/uploads/items/1_20261201103000.png',
-    createdAt: '2026-12-01T10:30:00+08:00',
+    coverImageUrl: '/uploads/items/1_20261207103000.png',
     description: '耳机盒有一道划痕，已充电，电量为满。',
-    publisherId: 1001,
+    createdAt: '2026-12-07T10:30:00+08:00',
+    publisherId: 1002,
     hiddenFeature: '耳机盒内侧刻有姓名字母',
-    sendBackReason: null,
-    closeReason: null,
-    custodyConfirmed: true,
-    publisherDeclaredReturned: false,
   },
   {
     id: 2,
     title: '一食堂捡到校园卡一张',
     category: '证件卡片',
     pickupPlace: '第一食堂二楼收餐处',
-    pickupDate: '2026-12-02',
+    pickupDate: '2026-12-06',
     itemStatus: ItemStatus.CLAIMING,
-    coverImageUrl: '/uploads/items/2_20261202121000.png',
-    createdAt: '2026-12-02T12:10:00+08:00',
+    coverImageUrl: '/uploads/items/2_20261206121000.png',
     description: '卡面已做涂抹处理，请描述卡号后四位与姓名。',
+    createdAt: '2026-12-06T12:10:00+08:00',
     publisherId: 1002,
-    custodyConfirmed: true,
-    publisherDeclaredReturned: false,
+    hiddenFeature: '卡号后四位为 6621，姓名末字为「婷」',
   },
   {
     id: 3,
     title: '操场看台捡到蓝色保温杯',
     category: '生活用品',
     pickupPlace: '东操场看台第三排',
-    pickupDate: '2026-11-28',
+    pickupDate: '2026-12-05',
     itemStatus: ItemStatus.PENDING_HANDOVER,
     coverImageUrl: null,
-    createdAt: '2026-11-28T18:05:00+08:00',
     description: '杯身有贴纸，已约定交接时间。',
+    createdAt: '2026-12-05T18:05:00+08:00',
     publisherId: 1003,
-    custodyConfirmed: true,
-    publisherDeclaredReturned: false,
+    hiddenFeature: '杯底贴纸写有宿舍号',
+  },
+  {
+    id: 6,
+    title: '图书馆捡到白色充电宝',
+    category: '数码产品',
+    pickupPlace: '图书馆二楼自助借还机旁',
+    pickupDate: '2026-12-04',
+    itemStatus: ItemStatus.AVAILABLE,
+    coverImageUrl: '/uploads/items/6_20261204153000.png',
+    description: '20000mAh，外壳有卡通贴纸，接口为 Type-C。',
+    createdAt: '2026-12-04T15:30:00+08:00',
+    publisherId: 1003,
+    hiddenFeature: '背面贴纸下方有手写英文名',
+  },
+  {
+    id: 7,
+    title: '二教捡到红色雨伞',
+    category: '生活用品',
+    pickupPlace: '第二教学楼门厅伞架',
+    pickupDate: '2026-12-03',
+    itemStatus: ItemStatus.AVAILABLE,
+    coverImageUrl: null,
+    description: '长柄自动伞，伞骨有一处轻微变形。',
+    createdAt: '2026-12-03T09:20:00+08:00',
+    publisherId: 1004,
+    hiddenFeature: '伞柄内侧贴有一张快递标签',
+  },
+  {
+    id: 8,
+    title: '宿舍楼下捡到一串钥匙',
+    category: '其他',
+    pickupPlace: '7 号宿舍楼下快递柜旁',
+    pickupDate: '2026-12-02',
+    itemStatus: ItemStatus.AVAILABLE,
+    coverImageUrl: null,
+    description: '三把钥匙，带一个蓝色钥匙扣。',
+    createdAt: '2026-12-02T20:45:00+08:00',
+    publisherId: 1005,
+    hiddenFeature: '钥匙扣背面刻有门牌号',
+  },
+  {
+    id: 9,
+    title: '计算中心捡到 U 盘一个',
+    category: '数码产品',
+    pickupPlace: '计算中心 A 区 12 号机位',
+    pickupDate: '2026-12-01',
+    itemStatus: ItemStatus.AVAILABLE,
+    coverImageUrl: '/uploads/items/9_20261201161500.png',
+    description: '银色金属外壳，容量 64G，接口为 USB-A。',
+    createdAt: '2026-12-01T16:15:00+08:00',
+    publisherId: 1002,
+    hiddenFeature: 'U 盘内根目录有一个以姓名命名的文件夹',
+  },
+  {
+    id: 10,
+    title: '一食堂捡到黑色围巾',
+    category: '衣物',
+    pickupPlace: '第一食堂一楼靠窗座位',
+    pickupDate: '2026-11-30',
+    itemStatus: ItemStatus.AVAILABLE,
+    coverImageUrl: null,
+    description: '针织材质，末端有流苏，已清洗晾干。',
+    createdAt: '2026-11-30T13:05:00+08:00',
+    publisherId: 1003,
+    hiddenFeature: '围巾内侧缝有洗衣标签，写有姓氏',
+  },
+  {
+    id: 11,
+    title: '图书馆捡到学生证一本',
+    category: '证件卡片',
+    pickupPlace: '图书馆一楼大厅还书处',
+    pickupDate: '2026-11-29',
+    itemStatus: ItemStatus.AVAILABLE,
+    coverImageUrl: '/uploads/items/11_20261129103000.png',
+    description: '证件照已涂抹，请描述学院与学号后四位。',
+    createdAt: '2026-11-29T10:30:00+08:00',
+    publisherId: 1004,
+    hiddenFeature: '学号后四位 6637，学院为计算机学院',
+  },
+  {
+    id: 12,
+    title: '东操场捡到运动水壶',
+    category: '生活用品',
+    pickupPlace: '东操场篮球场边',
+    pickupDate: '2026-11-28',
+    itemStatus: ItemStatus.AVAILABLE,
+    coverImageUrl: null,
+    description: '透明塑料水壶，容量 750ml，壶盖为黑色。',
+    createdAt: '2026-11-28T17:40:00+08:00',
+    publisherId: 1005,
+    hiddenFeature: '壶身贴纸写有姓名缩写',
+  },
+  {
+    id: 13,
+    title: '二教捡到机械键盘一个',
+    category: '数码产品',
+    pickupPlace: '第二教学楼 105 教室',
+    pickupDate: '2026-11-27',
+    itemStatus: ItemStatus.AVAILABLE,
+    coverImageUrl: '/uploads/items/13_20261127210000.png',
+    description: '87 键，黑色键帽，数据线可拆卸。',
+    createdAt: '2026-11-27T21:00:00+08:00',
+    publisherId: 1002,
+    hiddenFeature: '键盘背面贴有购买日期标签',
+  },
+  {
+    id: 14,
+    title: '食堂捡到眼镜一副',
+    category: '其他',
+    pickupPlace: '第二食堂一楼取餐口',
+    pickupDate: '2026-11-26',
+    itemStatus: ItemStatus.AVAILABLE,
+    coverImageUrl: null,
+    description: '黑框近视镜，镜片有轻微划痕。',
+    createdAt: '2026-11-26T12:25:00+08:00',
+    publisherId: 1003,
+    hiddenFeature: '镜腿内侧刻有度数',
+  },
+  {
+    id: 15,
+    title: '自习室捡到笔记本一本',
+    category: '书籍资料',
+    pickupPlace: '图书馆四楼自习室 B 区',
+    pickupDate: '2026-11-25',
+    itemStatus: ItemStatus.AVAILABLE,
+    coverImageUrl: null,
+    description: 'A5 线圈本，封面为深蓝色，内含课程笔记。',
+    createdAt: '2026-11-25T22:10:00+08:00',
+    publisherId: 1004,
+    hiddenFeature: '第 3 页写有姓名与班级',
+  },
+  {
+    id: 16,
+    title: '教学楼捡到充电线一根',
+    category: '数码产品',
+    pickupPlace: '第一教学楼 201 教室讲台',
+    pickupDate: '2026-11-24',
+    itemStatus: ItemStatus.AVAILABLE,
+    coverImageUrl: null,
+    description: 'Type-C 编织线，长度约 1 米，接口有磨损。',
+    createdAt: '2026-11-24T14:00:00+08:00',
+    publisherId: 1005,
+    hiddenFeature: '线身贴有白色号码贴',
+  },
+  {
+    id: 17,
+    title: '球场捡到护腕一只',
+    category: '衣物',
+    pickupPlace: '西操场羽毛球场',
+    pickupDate: '2026-11-23',
+    itemStatus: ItemStatus.CLAIMING,
+    coverImageUrl: null,
+    description: '黑色毛巾护腕，已清洗。',
+    createdAt: '2026-11-23T19:30:00+08:00',
+    publisherId: 1002,
+    hiddenFeature: '内侧绣有姓氏首字母',
+  },
+  {
+    id: 18,
+    title: '图书馆捡到保温饭盒',
+    category: '生活用品',
+    pickupPlace: '图书馆一楼休息区',
+    pickupDate: '2026-11-22',
+    itemStatus: ItemStatus.AVAILABLE,
+    coverImageUrl: null,
+    description: '双层不锈钢饭盒，外层有卡通图案。',
+    createdAt: '2026-11-22T11:45:00+08:00',
+    publisherId: 1003,
+    hiddenFeature: '饭盒底部贴有姓名贴',
+  },
+  {
+    id: 19,
+    title: '体育馆捡到篮球一个',
+    category: '其他',
+    pickupPlace: '体育馆室内篮球场',
+    pickupDate: '2026-11-20',
+    itemStatus: ItemStatus.RETURNED,
+    coverImageUrl: null,
+    description: '标准 7 号球，已归还失主。',
+    createdAt: '2026-11-20T16:20:00+08:00',
+    publisherId: 1003,
+  },
+  {
+    id: 20,
+    title: '一食堂捡到校园卡一张（已关闭）',
+    category: '证件卡片',
+    pickupPlace: '第一食堂一楼收银台',
+    pickupDate: '2026-11-18',
+    itemStatus: ItemStatus.CLOSED,
+    coverImageUrl: null,
+    description: '发布者已与失主当面确认并关闭发布。',
+    createdAt: '2026-11-18T12:00:00+08:00',
+    publisherId: 1002,
+    closeReason: '已由失主当场认领，发布者关闭',
+  },
+  {
+    id: 21,
+    title: '东操场捡到蓝牙音箱（异常关闭）',
+    category: '数码产品',
+    pickupPlace: '东操场看台后排',
+    pickupDate: '2026-11-15',
+    itemStatus: ItemStatus.CLOSED_ABNORMAL,
+    coverImageUrl: null,
+    description: '双方就交接是否完成存在争议，证据不足，保留申诉入口。',
+    createdAt: '2026-11-15T18:50:00+08:00',
+    publisherId: 1004,
+    closeReason: '证据不足，双方说法不一致',
   },
 ]
 
-/** 列表卡片只需要公开字段，避免把隐藏核验信息带到大厅 */
+/** 补齐未在种子里写的字段，避免每处重复 */
+const items: ItemDetail[] = seeds.map((seed) => ({
+  custodyConfirmed: true,
+  publisherDeclaredReturned: false,
+  sendBackReason: null,
+  closeReason: null,
+  ...seed,
+}))
+
+/** 列表卡片只带公开字段，避免把隐藏核验信息带到大厅 */
 function toSummary(item: ItemDetail): ItemSummary {
-  const { id, title, category, pickupPlace, pickupDate, itemStatus, coverImageUrl, createdAt } = item
-  return { id, title, category, pickupPlace, pickupDate, itemStatus, coverImageUrl, createdAt }
+  const { id, title, category, pickupPlace, pickupDate, itemStatus, coverImageUrl, description, createdAt } = item
+  return { id, title, category, pickupPlace, pickupDate, itemStatus, coverImageUrl, description, createdAt }
 }
 
 function readString(value: string | undefined): string {
@@ -79,19 +326,26 @@ function parsePositiveInt(value: string | undefined, fallback: number): number {
   return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback
 }
 
+function isHallVisible(status: ItemStatus): boolean {
+  return ITEM_STATUS_VISIBLE_IN_HALL.includes(status)
+}
+
 function listItems(ctx: { query: Record<string, string> }) {
   const category = readString(ctx.query.category)
   const keyword = readString(ctx.query.keyword)
   const pickupDateFrom = readString(ctx.query.pickupDateFrom)
   const pickupDateTo = readString(ctx.query.pickupDateTo)
 
-  const filtered = items.filter((item) => {
-    if (category && item.category !== category) return false
-    if (keyword && !`${item.title}${item.description}`.includes(keyword)) return false
-    if (pickupDateFrom && item.pickupDate < pickupDateFrom) return false
-    if (pickupDateTo && item.pickupDate > pickupDateTo) return false
-    return true
-  })
+  const filtered = items
+    .filter((item) => isHallVisible(item.itemStatus))
+    .filter((item) => {
+      if (category && item.category !== category) return false
+      if (keyword && !`${item.title}${item.description}`.includes(keyword)) return false
+      if (pickupDateFrom && item.pickupDate < pickupDateFrom) return false
+      if (pickupDateTo && item.pickupDate > pickupDateTo) return false
+      return true
+    })
+    .sort((a, b) => (a.pickupDate === b.pickupDate ? b.id - a.id : b.pickupDate.localeCompare(a.pickupDate)))
 
   const page = parsePositiveInt(ctx.query.page, 1)
   const size = Math.min(parsePositiveInt(ctx.query.size, PAGE_SIZE_DEFAULT), PAGE_SIZE_MAX)
@@ -106,21 +360,33 @@ function listItems(ctx: { query: Record<string, string> }) {
   return ok(result)
 }
 
-function getItemDetail(ctx: { params: Record<string, string>; query: Record<string, string> }) {
+/** 旁观者可见的字段：去掉隐藏核验信息与处理原因 */
+function toPublicDetail(item: ItemDetail): ItemDetail {
+  const detail: ItemDetail = { ...item }
+  delete detail.hiddenFeature
+  delete detail.sendBackReason
+  delete detail.closeReason
+  delete detail.publisherDeclaredReturned
+  return detail
+}
+
+function getItemDetail(ctx: { params: Record<string, string> }) {
   const id = Number.parseInt(ctx.params.id ?? '', 10)
   const item = items.find((candidate) => candidate.id === id)
   if (!item) {
-    // 失败也走统一响应体，前端提示直接展示这句 message
     return fail(ErrorCode.NOT_FOUND, '该物品不存在或已被发布者关闭')
   }
 
-  // 后端按角色裁剪字段，mock 用 query.view 模拟：view=publisher 才返回隐藏核验信息
-  const isPublisherView = ctx.query.view === 'publisher'
-  const detail: ItemDetail = { ...item }
-  if (!isPublisherView) {
-    delete detail.hiddenFeature
+  const viewer = getSession()?.user
+  const isOwner = viewer?.id === item.publisherId
+  const isAdmin = viewer?.role === UserRole.ADMIN
+
+  // 非公开状态的物品，旁观者连存在性都不该确认：按 30001 处理，不返回状态
+  if (!isHallVisible(item.itemStatus) && !isOwner && !isAdmin) {
+    return fail(ErrorCode.NOT_FOUND, '该物品不存在或已被发布者关闭')
   }
-  return ok(detail)
+
+  return ok(isOwner || isAdmin ? item : toPublicDetail(item))
 }
 
 export const itemMockRoutes: MockRoute[] = [
@@ -135,27 +401,37 @@ export const itemMockRoutes: MockRoute[] = [
     module: 'items',
     method: 'GET',
     path: '/items/:id',
-    description: '物品详情：GET /api/v1/items/:id',
+    description: '物品详情：GET /api/v1/items/:id（按归属裁剪）',
     handler: getItemDetail,
   },
   {
     module: 'items',
     method: 'POST',
     path: '/items',
-    description: '提交拾物信息：POST /api/v1/items（进入 PENDING_AUDIT）',
-    handler: () => {
-      // 脚手架阶段只演示「写操作如何返回」，不实现提交校验
-      const created: ItemSummary = {
-        id: items.length + 1,
-        title: '待审核的拾物信息',
-        category: '其他',
-        pickupPlace: '待填写',
-        pickupDate: new Date().toISOString().slice(0, 10),
+    description: '提交拾物信息：POST /api/v1/items（进入 PENDING_AUDIT，图片先建单后上传）',
+    handler: (ctx) => {
+      // 只演示写接口如何返回；必填校验、涂抹确认校验由后端负责
+      const payload = (ctx.body ?? {}) as Partial<ItemSummary & { hiddenFeature?: string }>
+      const owner = getSession()?.user.id ?? 1001
+      const created: ItemDetail = {
+        id: Math.max(...items.map((item) => item.id)) + 1,
+        title: payload.title ?? '待填写标题',
+        category: payload.category ?? '其他',
+        pickupPlace: payload.pickupPlace ?? '待填写',
+        pickupDate: payload.pickupDate ?? new Date().toISOString().slice(0, 10),
         itemStatus: ItemStatus.PENDING_AUDIT,
         coverImageUrl: null,
+        description: payload.description ?? '',
         createdAt: new Date().toISOString(),
+        publisherId: owner,
+        hiddenFeature: payload.hiddenFeature,
+        custodyConfirmed: true,
+        publisherDeclaredReturned: false,
+        sendBackReason: null,
+        closeReason: null,
       }
-      return ok(created, '已提交，等待管理员审核')
+      items.push(created)
+      return ok(toSummary(created), '已提交，等待管理员审核')
     },
   },
 ]
