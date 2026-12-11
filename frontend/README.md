@@ -1,6 +1,22 @@
-# 前端工程（LF-020 脚手架 + LF-021 登录 + LF-022 大厅/详情）
+# 前端工程（LF-020 脚手架 + LF-021 登录 + LF-022 大厅/详情 + LF-024 涂抹）
 
-技术栈：Vue 3 + Vite + TypeScript + axios + vue-router 4。已完成工程骨架、两个登录入口、失物大厅与物品详情；其余业务页面仍是空壳。
+技术栈：Vue 3 + Vite + TypeScript + axios + vue-router 4。已完成工程骨架、两个登录入口、失物大厅、物品详情、照片涂抹；其余业务页面仍是空壳。
+
+## 照片涂抹（LF-024）
+
+| 内容 | 落点 |
+| --- | --- |
+| 画布与导出 | `src/components/PhotoMaskEditor.vue` |
+| 选图与产物展示 | `src/pages/mask-editor/index.vue` |
+| 接入位置 | `src/pages/publish/index.vue`（`/publish` 内步骤，**不新增 URL**） |
+
+- 只做实心涂抹，不提供马赛克与轻度模糊，无 OCR / 人脸识别（`05 §3` 红线）。
+- 原图走 `ObjectURL` 内存态，不上传、不写 `localStorage`，组件卸载即 revoke；导出为处理后 JPEG，EXIF 不保留。
+- 画笔粗细按 CSS 显示像素解释，落笔时换算成画布线宽；撤销按笔画快照回滚（上限 `MASK_HISTORY_LIMIT`），重置可再撤销。
+- 预览为只读视图；未勾选 `PHOTO_MASK_CONFIRM` 不产出文件，勾选在换图后自动重置。
+- 画布内部分辨率取原图等比缩到最长边 `MASK_EXPORT_MAX_EDGE`，顺带满足单图大小上限。
+- 交互统一 `Pointer Events` + `touch-action: none`，手机手指可涂抹，多点触控只认第一根。
+- 上传要求涂抹标志：`uploadItemImage(id, photo, photoMaskConfirmed)` 会带 `photoMaskConfirmed` 表单字段；建单与多图调度留给 LF-023。
 
 ## 大厅与详情（LF-022）
 

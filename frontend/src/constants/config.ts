@@ -22,9 +22,19 @@ export const PAGE_SIZE_MAX = 50
 export const UPLOAD_MAX_COUNT = 3
 export const UPLOAD_MAX_MB = 5
 
-/** 涂抹画笔粗细范围（px，暂定值） */
+/** 涂抹画笔粗细范围（暂定值，按 CSS 显示像素解释，落笔时换算成画布线宽） */
 export const MASK_BRUSH_MIN = 10
 export const MASK_BRUSH_MAX = 60
+/** 涂抹撤销栈上限（笔数，暂定值） */
+export const MASK_HISTORY_LIMIT = 50
+/** 处理后图片的最长边（px，暂定值）：超出等比缩小，顺带压住手机大图内存 */
+export const MASK_EXPORT_MAX_EDGE = 2048
+/** 处理后图片的 JPEG 质量（0~1，暂定值）；导出即丢弃 EXIF */
+export const MASK_EXPORT_QUALITY = 0.9
+/** 涂抹色：不透明深色，固定不提供调色（需求只要求遮挡，不要求配色） */
+export const MASK_BRUSH_COLOR = '#1f2933'
+/** 画布底色：铺白底，避免带透明的 PNG 导出 JPEG 后变黑 */
+export const MASK_CANVAS_BG_COLOR = '#ffffff'
 
 /** 交接码与预约（暂定值） */
 export const HANDOVER_CODE_TTL_MINUTES = 15

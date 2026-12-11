@@ -7,3 +7,6 @@
 #
 # LoginForm.vue：学生 / 管理员登录共用块，由 role prop 决定文案、校验角色与落点；
 # 页面 pages/login/、pages/admin/login.vue 只传 role，不重复写登录逻辑。
+#
+# PhotoMaskEditor.vue：照片涂抹画布（需求 §5.1.4）。只做实心涂抹，图片走 ObjectURL 内存态，
+# 原图不上传；导出处理后 JPEG 经 masked 事件抛出。选图与产物展示在 pages/mask-editor/。

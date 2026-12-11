@@ -11,6 +11,7 @@ import type {
   ItemDetail,
   ItemListQuery,
   ItemSummary,
+  MaskedPhoto,
   PageResult,
   UpdateItemPayload,
 } from './types'
@@ -52,10 +53,20 @@ export function closeItem(id: number | string, reason: string): Promise<ItemSumm
   return http.post<ItemSummary>(`/items/${id}/close`, { reason })
 }
 
-/** 上传处理后的图片（原图禁止上传） */
-export function uploadItemImage(id: number | string, file: File): Promise<{ url: string }> {
+/**
+ * 上传处理后的图片。
+ *
+ * 只接收画布导出的处理图，原图不得上传（05-security-privacy §3）。
+ * 服务端会再校验 `photoMaskConfirmed`，未置位直接拒绝，前端勾选不是唯一关口。
+ */
+export function uploadItemImage(
+  id: number | string,
+  photo: MaskedPhoto,
+  photoMaskConfirmed: boolean,
+): Promise<{ url: string }> {
   const form = new FormData()
-  form.append('file', file)
+  form.append('file', photo.blob, photo.fileName)
+  form.append('photoMaskConfirmed', String(photoMaskConfirmed))
   return http.post<{ url: string }>(`/items/${id}/images`, form, {
     headers: { 'Content-Type': 'multipart/form-data' },
   })
