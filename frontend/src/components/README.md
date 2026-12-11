@@ -10,3 +10,8 @@
 #
 # PhotoMaskEditor.vue：照片涂抹画布（需求 §5.1.4）。只做实心涂抹，图片走 ObjectURL 内存态，
 # 原图不上传；导出处理后 JPEG 经 masked 事件抛出。选图与产物展示在 pages/mask-editor/。
+# 多图流程传 show-confirm=false，确认勾选收到表单层统一做一次。
+#
+# ItemFormFields.vue：拾物信息表单字段（公开信息 + 隐藏核验信息），pages/publish/ 与
+# pages/item-edit/ 共用；公开与隐藏之间留默认插槽给「图片」区，顺序对齐 W01。
+# 只做字段与计数，校验口径在 utils/item-form.ts，不发请求。

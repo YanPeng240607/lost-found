@@ -77,6 +77,11 @@ export interface ItemDetail extends ItemSummary {
   publisherId: number
   /** 隐藏核验信息，仅发布者/管理员可见 */
   hiddenFeature?: string
+  /**
+   * 已上传的图片相对路径（图片挂在物品 id 上，03-api §3.2）。
+   * 编辑页需要它来展示已上传的图并支持删除；大厅只用 coverImageUrl。
+   */
+  images?: string[]
   sendBackReason?: string | null
   closeReason?: string | null
   custodyConfirmed?: boolean
@@ -184,6 +189,32 @@ export interface MaskedPhoto {
   blob: Blob
   fileName: string
   mimeType: string
+}
+
+/**
+ * 发布/编辑表单的字段集合（公开信息 + 隐藏核验信息）。
+ * 与 CreateItemPayload 的字段一致，去掉图片与涂抹标志，便于两个页面共用一块表单。
+ */
+export interface ItemFormFields {
+  title: string
+  category: string
+  pickupPlace: string
+  pickupDate: string
+  description: string
+  hiddenFeature: string
+}
+
+/**
+ * 涂抹步骤的本地草稿（前端内存态，不入库、不上传原图）。
+ *
+ * 保留 `original` 是为了「重新涂抹」能拿到原图重开画布；`masked` 为空表示还没涂完。
+ * 原图以 File 引用存在内存里，不转 base64、不写 localStorage。
+ */
+export interface PhotoDraft {
+  /** 本地唯一 id，仅用于列表 key 与定位编辑对象，与后端无关 */
+  id: string
+  original: File
+  masked: MaskedPhoto | null
 }
 
 /** 提交认领申请 */

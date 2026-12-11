@@ -22,6 +22,12 @@ export const PAGE_SIZE_MAX = 50
 export const UPLOAD_MAX_COUNT = 3
 export const UPLOAD_MAX_MB = 5
 
+/** 发布表单字符上限（暂定值，06 §3）：需求只要求必填，未规定长度 */
+export const ITEM_TITLE_MAX = 40
+export const ITEM_PLACE_MAX = 30
+export const ITEM_DESCRIPTION_MAX = 200
+export const ITEM_HIDDEN_FEATURE_MAX = 300
+
 /** 涂抹画笔粗细范围（暂定值，按 CSS 显示像素解释，落笔时换算成画布线宽） */
 export const MASK_BRUSH_MIN = 10
 export const MASK_BRUSH_MAX = 60

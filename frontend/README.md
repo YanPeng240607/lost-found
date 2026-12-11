@@ -1,6 +1,20 @@
-# 前端工程（LF-020 脚手架 + LF-021 登录 + LF-022 大厅/详情 + LF-024 涂抹）
+# 前端工程（LF-020 脚手架 + LF-021 登录 + LF-022 大厅/详情 + LF-024 涂抹 + LF-023 发布/修改）
 
-技术栈：Vue 3 + Vite + TypeScript + axios + vue-router 4。已完成工程骨架、两个登录入口、失物大厅、物品详情、照片涂抹；其余业务页面仍是空壳。
+技术栈：Vue 3 + Vite + TypeScript + axios + vue-router 4。已完成工程骨架、两个登录入口、失物大厅、物品详情、照片涂抹、发布拾物与退回后修改；其余业务页面仍是空壳。
+
+## 发布与退回后修改（LF-023）
+
+| 页面 | 路径 | 状态门槛 |
+| --- | --- | --- |
+| 发布拾物 | `/publish` | 登录即可；提交后进入 `PENDING_AUDIT` |
+| 修改发布 | `/items/:id/edit` | 仅归属人 + `SENT_BACK`，其它状态给出口返回详情 |
+
+- 提交时序（A3 裁定「先建单后传图」）：`POST /items`（不带图）→ 逐张 `POST /items/:id/images` → `PATCH /items/:id` 回填 `images`。
+  建单成功但传图失败时保留 `itemId`，按钮变「重试上传」，只补图不重复建单。
+- 图片最多 `UPLOAD_MAX_COUNT` 张，每张都要过画布；涂抹确认按**每条发布勾一次**，勾选框在表单底部，`PhotoMaskEditor` 传 `show-confirm=false`。
+- 修改页：只改文字不要求重新勾选；本次有新增/替换图片才要求重新勾选（换了图就可能带上新的姓名、学号、电话）。
+- 字段与校验口径集中在 `src/utils/item-form.ts`，标签/提示语集中在 `src/constants/messages.ts`，字符上限取自 `config.ts`（`ITEM_*_MAX`）。
+- 表单字段组件 `src/components/ItemFormFields.vue` 由两页共用，中间留插槽放「图片」区，顺序对齐 W01。
 
 ## 照片涂抹（LF-024）
 
@@ -82,5 +96,7 @@ mock 返回体与后端完全一致（`{code,message,data,traceId}`），并走 
 
 | 账号 | 密码 | 角色 |
 | --- | --- | --- |
-| `student` | `12345678` | STUDENT |
-| `admin` | `12345678` | ADMIN |
+| `student` | `12345678` | STUDENT（id 1001） |
+| `admin` | `12345678` | ADMIN（id 9001） |
+
+说明：拾物 mock 里 4、5 号物品归属 id 1001，用 `student` 登录即可练习「退回后修改」；隐藏核验字段只有归属人可见。

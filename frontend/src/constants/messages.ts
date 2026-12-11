@@ -49,14 +49,60 @@ export const MESSAGES = {
   MASK_DONE: '完成涂抹',
   MASK_EXPORTING: '处理中…',
   MASK_CONFIRM_HINT: '未勾选不得提交',
+  /** 多图流程：确认勾选收在表单底部统一做一次 */
+  MASK_DONE_NO_CONFIRM_HINT: '涂完点「完成涂抹」返回表单，最后统一勾选确认',
   MASK_RESULT_TITLE: '处理后的照片（仅本机预览，未上传）',
   MASK_IMAGE_ALT: '待涂抹的照片',
   MASK_LOAD_FAILED: '照片加载失败，请换一张试试',
   MASK_UNSUPPORTED_TYPE: '请选择图片文件',
   MASK_TOO_LARGE_AFTER_MASK: '处理后的图片仍超过大小限制，请换一张分辨率更低的照片',
   MASK_EXPORT_FAILED: '照片处理失败，请重试',
-  MASK_PUBLISH_PLACEHOLDER: '类别、拾得地点与日期、简述、隐藏核验信息等字段由 LF-023 补齐；当前接入涂抹步骤。',
 
+  /* ---------- 发布拾物表单（需求 §5.1.3、W01；非固定原文，可自拟） ---------- */
+  PUBLISH_TITLE: '发布拾物信息',
+  PUBLISH_DESC: '填写拾得的时间地点与公开描述；隐藏核验信息只对管理员展示，不进入大厅。',
+  PUBLISH_SECTION_PUBLIC: '公开信息',
+  PUBLISH_SECTION_IMAGE: '图片',
+  PUBLISH_SECTION_HIDDEN: '隐藏核验信息',
+  PUBLISH_PICKUP_TIP: '填写拾得的时间地点，不是之后归还的时间地点',
+  PUBLISH_IMAGE_TIP: '选完照片后进入涂抹；只上传处理后的图，原图不出本机',
+  PUBLISH_SUBMIT: '提交',
+  PUBLISH_SUBMITTING: '提交中…',
+  PUBLISH_SUBMIT_HINT: '提交后进入待审核，不直接进入大厅',
+  PUBLISH_SUCCESS: '已提交，等待管理员审核',
+  /** 建单成功但图片没传完：单据已存在，只补传图，不重复建单 */
+  PUBLISH_UPLOAD_FAILED: '物品已创建，但图片未全部上传成功，请重试上传',
+  PUBLISH_UPLOAD_RETRY: '重试上传',
+  PUBLISH_CATEGORY_REQUIRED: '请选择物品类别',
+  PUBLISH_TITLE_REQUIRED: '请填写物品名称',
+  PUBLISH_PLACE_REQUIRED: '请填写拾得地点',
+  PUBLISH_DATE_REQUIRED: '请选择拾得日期',
+  PUBLISH_DATE_INVALID: '拾得日期不能晚于今天',
+  PUBLISH_DESC_REQUIRED: '请填写简要描述',
+  PUBLISH_HIDDEN_REQUIRED: '请填写隐藏核验信息',
+  PUBLISH_IMAGE_REQUIRED: '至少要有一张涂抹完成的照片',
+  PUBLISH_IMAGE_INCOMPLETE: '还有照片没完成涂抹',
+  PUBLISH_MASK_CONFIRM_REQUIRED: '请先勾选涂抹确认',
+  PUBLISH_IMAGE_PENDING: '待涂抹',
+  PUBLISH_IMAGE_MASKED: '已涂抹',
+  PUBLISH_IMAGE_MASK: '涂抹',
+  PUBLISH_IMAGE_REMASK: '重新涂抹',
+  PUBLISH_IMAGE_DELETE: '删除',
+  PUBLISH_IMAGE_ADD: '选择照片',
+  PUBLISH_IMAGE_COUNT: '图片数量',
+
+  /* ---------- 退回后修改（需求 §5.1.3、V01；非固定原文，可自拟） ---------- */
+  EDIT_TITLE: '修改发布',
+  EDIT_SAVE: '保存修改',
+  EDIT_SAVING: '保存中…',
+  EDIT_RESUBMIT: '保存并重新提交',
+  EDIT_SAVED: '已保存修改',
+  EDIT_RESUBMITTED: '已重新提交，等待管理员审核',
+  EDIT_NOT_ALLOWED: '只有被退回的发布可以修改；其它状态请从详情页查看',
+  EDIT_IMAGE_TIP: '新增或替换照片必须重新涂抹并勾选确认；只是改文字无需重新勾选',
+  EDIT_EXISTING_IMAGE: '已上传的图片',
+  EDIT_BACK_DETAIL: '返回物品详情',
+  EDIT_RECHECK_REQUIRED: '本次有新增或替换的图片，请勾选涂抹确认',
 
   HALL_TITLE: '失物大厅',
   HALL_LOGIN_TIP: '登录后可发布拾物、申请认领并查看自己的记录',
@@ -98,12 +144,20 @@ export const MESSAGES = {
   DETAIL_NO_CLAIM_TIP: '该物品当前不接受新的认领申请',
 
   /* 字段标签：页面只引用 key，不写裸字符串 */
+  FIELD_TITLE: '物品名称',
   FIELD_CATEGORY: '类别',
   FIELD_PLACE: '拾得地点',
   FIELD_PICKUP_DATE: '拾得日期',
   FIELD_STATUS: '状态',
   FIELD_DESCRIPTION: '简要描述',
+  FIELD_HIDDEN_FEATURE: '刻字 / 包内物品 / 特殊损坏等',
   FIELD_CREATED_AT: '发布时间',
+
+  /* 输入框占位，同样只引用 key */
+  PLACEHOLDER_TITLE: '如「蓝色保温杯」，10～40 字说明清楚即可',
+  PLACEHOLDER_PLACE: '如「东操场看台第三排」',
+  PLACEHOLDER_DESCRIPTION: '只写公开可见的特征，不要写姓名、学号、电话',
+  PLACEHOLDER_HIDDEN_FEATURE: '只给认领者核对用的细节，如刻字、包内物品、特殊损坏',
 
   /* ---------- 请求层通用提示 ---------- */
   /** 网络不可用 */
@@ -146,4 +200,14 @@ export function formatPageInfo(page: number, pageCount: number): string {
 /** 未勾选涂抹确认时的提示：引用原文 key，不复制字符串 */
 export function formatMaskConfirmRequired(): string {
   return `请先勾选「${MESSAGES.PHOTO_MASK_CONFIRM}」`
+}
+
+/** 字符计数：页面只拼数字，文案在常量里 */
+export function formatCharCount(current: number, max: number): string {
+  return `${current} / ${max}`
+}
+
+/** 图片数量提示：上限取自 UPLOAD_MAX_COUNT，避免页面写死 3 */
+export function formatImageLimit(max: number): string {
+  return `最多 ${max} 张照片`
 }
