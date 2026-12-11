@@ -28,13 +28,15 @@ frontend/
 ├── pages/          页面级，一个页面一个目录：login/、hall/、item-detail/、publish/、mask-editor/、
 │                   item-edit/、my-items/、my-claims/、appointment/、handover/、admin/、
 │                   not-found/（未匹配路由兜底）
-├── components/     可复用块：LoginForm、ItemCard、StatusTag、PhotoMaskEditor、ClaimList、AuditPanel
+├── components/     可复用块：LoginForm、ItemCard、StatusTag、PhotoMaskEditor、ItemFormFields、
+│                   ClaimList、AuditPanel
 ├── api/            一个后端资源一个文件：items、claims、appointments、handovers、reports、
 │                   auth、admin；另有 types（接口类型）与 mock/（模拟数据）
 ├── constants/      messages（固定原文）、status（状态与中文标签）、enums、config（暂定值）、
 │                   categories（物品类别，暂定）、error-code（错误码与兜底文案）
 ├── utils/          request（统一请求与错误提示）、auth-route（登录落点与回跳校验）、
-│                   idempotency（幂等键）、time（时间格式化）、session（登录态）、toast（轻提示）
+│                   item-form（表单字段与校验口径，发布/编辑共用）、idempotency（幂等键）、
+│                   time（时间格式化）、session（登录态）、toast（轻提示）
 └── styles/         全局样式与变量
 ```
 

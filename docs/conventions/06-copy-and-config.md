@@ -47,6 +47,10 @@
 | `MASK_EXPORT_MAX_EDGE` | 2048 | 处理后图片的最长边（超出等比缩小） | §5.1.3：图片尺寸未规定，仅防大图与内存 |
 | `MASK_EXPORT_QUALITY` | 0.9 | 处理后图片的 JPEG 质量 | 同上 |
 | `COLLEGE_TIMEZONE` | `+08:00` | 时间展示偏移 | 与《规格》文档时区一致 |
+| `ITEM_TITLE_MAX` | 40 | 物品名称长度上限 | §5.1.3 只要求必填，长度未裁定 |
+| `ITEM_PLACE_MAX` | 30 | 拾得地点长度上限 | 同上 |
+| `ITEM_DESCRIPTION_MAX` | 200 | 简要描述长度上限 | 同上 |
+| `ITEM_HIDDEN_FEATURE_MAX` | 300 | 隐藏核验信息长度上限 | 同上 |
 
 配置以「key → 值」形式集中定义在前端与后端各自的配置模块中（脚本栈为配置对象，JVM 栈为 `application.yml`），两侧 key 名必须一致。
 
