@@ -32,7 +32,32 @@ export const MESSAGES = {
   LOGIN_SWITCH_TO_ADMIN: '管理员入口',
   LOGIN_SWITCH_TO_STUDENT: '学生入口',
 
-  /* ---------- 大厅与详情（非固定原文，可自拟） ---------- */
+  /* ---------- 照片涂抹（需求 §5.1.4；仅上面的勾选项为逐字原文，其余自拟） ---------- */
+  MASK_TITLE: '涂抹照片中的隐私信息',
+  MASK_DESC: '涂掉照片里的姓名、学号、电话。涂抹在本机浏览器完成，原图不会上传。',
+  MASK_PICK_TITLE: '发布拾物：先处理照片',
+  MASK_PICK: '选择照片',
+  MASK_PICK_HINT: '支持 jpg、png 等常见图片；在本机处理，不上传原图',
+  MASK_REPLACE: '换一张',
+  MASK_LOADING: '正在读取照片…',
+  MASK_BRUSH_LABEL: '画笔粗细',
+  MASK_UNDO: '撤销',
+  MASK_RESET: '重置',
+  MASK_PREVIEW: '预览公开效果',
+  MASK_BACK_TO_EDIT: '继续涂抹',
+  MASK_PREVIEW_TIP: '下面是他人看到的效果，确认无误再提交',
+  MASK_DONE: '完成涂抹',
+  MASK_EXPORTING: '处理中…',
+  MASK_CONFIRM_HINT: '未勾选不得提交',
+  MASK_RESULT_TITLE: '处理后的照片（仅本机预览，未上传）',
+  MASK_IMAGE_ALT: '待涂抹的照片',
+  MASK_LOAD_FAILED: '照片加载失败，请换一张试试',
+  MASK_UNSUPPORTED_TYPE: '请选择图片文件',
+  MASK_TOO_LARGE_AFTER_MASK: '处理后的图片仍超过大小限制，请换一张分辨率更低的照片',
+  MASK_EXPORT_FAILED: '照片处理失败，请重试',
+  MASK_PUBLISH_PLACEHOLDER: '类别、拾得地点与日期、简述、隐藏核验信息等字段由 LF-023 补齐；当前接入涂抹步骤。',
+
+
   HALL_TITLE: '失物大厅',
   HALL_LOGIN_TIP: '登录后可发布拾物、申请认领并查看自己的记录',
   LOGIN_GO: '去登录',
@@ -116,4 +141,9 @@ export function formatHallTotal(total: number): string {
 /** 分页信息：第 x / y 页 */
 export function formatPageInfo(page: number, pageCount: number): string {
   return `第 ${page} / ${pageCount} 页`
+}
+
+/** 未勾选涂抹确认时的提示：引用原文 key，不复制字符串 */
+export function formatMaskConfirmRequired(): string {
+  return `请先勾选「${MESSAGES.PHOTO_MASK_CONFIRM}」`
 }

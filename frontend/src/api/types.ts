@@ -176,6 +176,16 @@ export interface CreateItemPayload {
 /** 修改被退回的发布（仅 SENT_BACK 可改） */
 export type UpdateItemPayload = Partial<Omit<CreateItemPayload, 'photoMaskConfirmed'>>
 
+/**
+ * 涂抹后待上传的图片产物（前端本地生成）。
+ * 原图不进网络：画布导出的是处理后的 JPEG，文件名带 `-masked` 后缀便于排查。
+ */
+export interface MaskedPhoto {
+  blob: Blob
+  fileName: string
+  mimeType: string
+}
+
 /** 提交认领申请 */
 export interface CreateClaimPayload {
   /** 认领说明与证明材料（图片地址） */
