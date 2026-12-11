@@ -42,7 +42,10 @@
 | `PAGE_SIZE_MAX` | 50 | 列表最大条数 | 同上 |
 | `UPLOAD_MAX_COUNT` | 3 | 单条发布的图片张数 | §5.1.3：张数未规定，不设强上限，仅防滥用 |
 | `UPLOAD_MAX_MB` | 5 | 单张图片大小 | 同上 |
-| `MASK_BRUSH_MIN` / `MASK_BRUSH_MAX` | 10 / 60 | 画笔粗细范围（px） | §5.1.4：只要求可调 |
+| `MASK_BRUSH_MIN` / `MASK_BRUSH_MAX` | 10 / 60 | 画笔粗细范围（按 CSS 显示像素解释，落笔时换算画布线宽） | §5.1.4：只要求可调 |
+| `MASK_HISTORY_LIMIT` | 50 | 涂抹撤销步数上限 | §5.1.4：只要求支持撤销，步数未裁定 |
+| `MASK_EXPORT_MAX_EDGE` | 2048 | 处理后图片的最长边（超出等比缩小） | §5.1.3：图片尺寸未规定，仅防大图与内存 |
+| `MASK_EXPORT_QUALITY` | 0.9 | 处理后图片的 JPEG 质量 | 同上 |
 | `COLLEGE_TIMEZONE` | `+08:00` | 时间展示偏移 | 与《规格》文档时区一致 |
 
 配置以「key → 值」形式集中定义在前端与后端各自的配置模块中（脚本栈为配置对象，JVM 栈为 `application.yml`），两侧 key 名必须一致。

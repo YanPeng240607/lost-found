@@ -28,7 +28,7 @@ frontend/
 ├── pages/          页面级，一个页面一个目录：login/、hall/、item-detail/、publish/、mask-editor/、
 │                   item-edit/、my-items/、my-claims/、appointment/、handover/、admin/、
 │                   not-found/（未匹配路由兜底）
-├── components/     可复用块：LoginForm、ItemCard、StatusTag、ClaimList、AuditPanel
+├── components/     可复用块：LoginForm、ItemCard、StatusTag、PhotoMaskEditor、ClaimList、AuditPanel
 ├── api/            一个后端资源一个文件：items、claims、appointments、handovers、reports、
 │                   auth、admin；另有 types（接口类型）与 mock/（模拟数据）
 ├── constants/      messages（固定原文）、status（状态与中文标签）、enums、config（暂定值）、
@@ -49,7 +49,7 @@ frontend/
 
 - 技术栈：**Vue 3 + Vite + TypeScript + axios + vue-router 4**，落法取上表「单页框架」。
 - `pages/` 下一层为页面目录 + 主文件 `index.vue`（如 `pages/hall/index.vue`）；`admin/` 作为一个页面目录，其下直接放 `login.vue`、`items.vue`、`reports.vue`，不再向下套页面目录。
-- `pages/mask-editor/`（照片涂抹，需求 §5.1.4）**暂无独立 URL**：需求原文未裁定，当前不注册路由，作为 `/publish` 流程内的步骤视图；若日后裁定独立地址，先改本节与 §6 路由表，再改代码。
+- `pages/mask-editor/`（照片涂抹，需求 §5.1.4）**暂无独立 URL**：需求原文未裁定，当前不注册路由，作为 `/publish` 流程内的步骤视图；若日后裁定独立地址，先改本节与 §6 路由表，再改代码。画布能力在 `components/PhotoMaskEditor.vue`（实心涂抹、撤销/重置/预览、导出处理后 JPEG），`pages/mask-editor/index.vue` 只做选图与产物展示，`pages/publish/index.vue` 引用它。
 - `components/` 文件名用大驼峰 + `.vue`（`ItemCard.vue`、`StatusTag.vue`）。
 - `api/` 文件名用资源名 + `.ts`（`items.ts`、`claims.ts`）；mock 统一放 `api/mock/`，返回体与后端同构。
 - 请求方法只用 `GET / POST / PATCH / DELETE`（`03-api.md §1`），不提供 `PUT`；写操作一律经 `api/` 层，禁止页面拼地址。
