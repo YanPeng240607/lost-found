@@ -34,10 +34,10 @@ export interface PageResult<T> {
   size: number
 }
 
-/** 当前登录用户 */
+/** 当前登录用户（只展示昵称，不收集真实姓名） */
 export interface UserProfile {
   id: number
-  name: string
+  nickname: string
   role: UserRole
   studentNo?: string
   college?: string
@@ -53,6 +53,20 @@ export interface LoginResult {
   token: string
   user: UserProfile
 }
+
+/**
+ * 注册入参（03-api.md §3.1）
+ * 字段取最简可运行方案：学号是唯一的登录凭据（登录页只填学号）；昵称只用于站内展示，平台不收集真实姓名。
+ * 角色固定为 STUDENT，注册接口不接受 role，管理员账号不走自助注册。
+ */
+export interface RegisterPayload {
+  account: string
+  nickname: string
+  password: string
+}
+
+/** 注册出参：与登录同构，成功后直接下发会话，前端不必再登一次 */
+export type RegisterResult = LoginResult
 
 /** 物品（大厅/列表可见字段，03-api.md §3.2：不含隐藏核验信息） */
 export interface ItemSummary {
@@ -86,6 +100,11 @@ export interface ItemDetail extends ItemSummary {
   closeReason?: string | null
   custodyConfirmed?: boolean
   publisherDeclaredReturned?: boolean
+  /**
+   * 当前登录人在这件物品上的有效申请（详情按角色裁剪，03-api §3.2）：
+   * 只有非发布者才可能带；用于详情页直接显示「已申请」而不是再给一次申请入口。
+   */
+  myClaim?: { id: number; claimStatus: ClaimStatus } | null
 }
 
 /** 大厅列表查询：只允许 category / keyword / pickupDateFrom / pickupDateTo */
@@ -111,6 +130,20 @@ export interface Claim {
   completedAt?: string | null
   rejectReason?: string | null
   endReason?: string | null
+  /** 发布者要求补充时的原因，只给申请人看 */
+  supplementReason?: string | null
+  /** 遗失日期（申请时填写，补充时可修改） */
+  lostDate?: string
+  /** 遗失地点 */
+  lostPlace?: string
+  /** 未公开特征说明：只有失主知道的细节，不对外公开 */
+  description?: string
+  /**
+   * 物品标题与封面：列表接口 join 后返回，避免前端逐条拉详情（03-api §3.3）。
+   * 单条申请（提交/补充的返回值）可不带。
+   */
+  itemTitle?: string
+  itemCoverImageUrl?: string | null
 }
 
 /** 预约方案 */
@@ -217,11 +250,18 @@ export interface PhotoDraft {
   masked: MaskedPhoto | null
 }
 
-/** 提交认领申请 */
+/**
+ * 提交认领申请 / 在原申请内补充材料（同一结构，03-api §3.3）
+ * 三项都必填：发布者据此核验，缺项无法判断是不是失主。
+ * 材料图片（proofImages）本轮不做，接口另议。
+ */
 export interface CreateClaimPayload {
-  /** 认领说明与证明材料（图片地址） */
+  /** 遗失日期，YYYY-MM-DD */
+  lostDate: string
+  /** 遗失地点，简述即可，不要求与拾得地点一致 */
+  lostPlace: string
+  /** 未公开特征说明：只有失主才知道的细节 */
   description: string
-  proofImages?: string[]
 }
 
 /** 要求补充材料 / 拒绝 / 结束，原因必填 */

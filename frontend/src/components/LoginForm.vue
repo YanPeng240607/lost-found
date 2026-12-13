@@ -21,7 +21,8 @@
             type="text"
             name="account"
             autocomplete="username"
-            :placeholder="MESSAGES.LOGIN_ACCOUNT_PLACEHOLDER"
+            :inputmode="isAdminEntry ? 'text' : 'numeric'"
+            :placeholder="copy.accountPlaceholder"
             :disabled="submitting"
           />
         </div>
@@ -48,6 +49,14 @@
       </form>
 
       <footer class="login__foot">
+        <!-- 注册入口只在学生入口露出；管理员账号不走自助注册 -->
+        <RouterLink
+          v-if="!isAdminEntry"
+          class="login__register"
+          :to="STUDENT_REGISTER_ROUTE"
+        >
+          {{ MESSAGES.LOGIN_GO_REGISTER }}
+        </RouterLink>
         <RouterLink class="login__switch" :to="copy.switchTo">{{ copy.switchText }}</RouterLink>
       </footer>
     </section>
@@ -63,8 +72,9 @@ import { UserRole } from '@/constants/enums'
 import { ApiError } from '@/utils/request'
 import { clearSession, setSession } from '@/utils/session'
 import { toast } from '@/utils/toast'
-import { ADMIN_LOGIN_ROUTE, HALL_ROUTE, STUDENT_LOGIN_ROUTE } from '@/constants/config'
+import { ADMIN_LOGIN_ROUTE, HALL_ROUTE, STUDENT_LOGIN_ROUTE, STUDENT_REGISTER_ROUTE } from '@/constants/config'
 import { getSafeRedirect, isAdminArea, pathOnly, resolveHomeRoute } from '@/utils/auth-route'
+import { normalizeAccount } from '@/utils/account-rules'
 
 const props = defineProps<{
   /** 本入口允许的角色；角色不符直接拦下，不建立会话 */
@@ -84,6 +94,8 @@ const copy = computed(() =>
         title: MESSAGES.LOGIN_ADMIN_TITLE,
         desc: MESSAGES.LOGIN_ADMIN_DESC,
         accountLabel: MESSAGES.LOGIN_ACCOUNT_LABEL_ADMIN,
+        accountPlaceholder: MESSAGES.LOGIN_ACCOUNT_PLACEHOLDER_ADMIN,
+        accountRequired: MESSAGES.LOGIN_ACCOUNT_REQUIRED_ADMIN,
         switchTo: STUDENT_LOGIN_ROUTE,
         switchText: MESSAGES.LOGIN_SWITCH_TO_STUDENT,
         roleMismatch: MESSAGES.LOGIN_STUDENT_ACCOUNT_HERE,
@@ -92,6 +104,8 @@ const copy = computed(() =>
         title: MESSAGES.LOGIN_STUDENT_TITLE,
         desc: MESSAGES.LOGIN_STUDENT_DESC,
         accountLabel: MESSAGES.LOGIN_ACCOUNT_LABEL,
+        accountPlaceholder: MESSAGES.LOGIN_ACCOUNT_PLACEHOLDER,
+        accountRequired: MESSAGES.LOGIN_ACCOUNT_REQUIRED,
         switchTo: ADMIN_LOGIN_ROUTE,
         switchText: MESSAGES.LOGIN_SWITCH_TO_ADMIN,
         roleMismatch: MESSAGES.LOGIN_ADMIN_ACCOUNT_HERE,
@@ -116,9 +130,10 @@ function resolveTarget(): string {
 async function onSubmit(): Promise<void> {
   if (submitting.value) return
 
-  const trimmedAccount = account.value.trim()
+  // 与注册同一口径：全角数字转半角，避免同一个学号两种写法登不上
+  const trimmedAccount = normalizeAccount(account.value)
   if (!trimmedAccount) {
-    errorText.value = MESSAGES.LOGIN_ACCOUNT_REQUIRED
+    errorText.value = copy.value.accountRequired
     return
   }
   if (!password.value) {
@@ -132,7 +147,7 @@ async function onSubmit(): Promise<void> {
   try {
     const result = await login({ account: trimmedAccount, password: password.value }, { silent: true })
 
-    // 后端只按账号密码发凭据，入口角色由前端把关，否则学生可从后台入口进管理页
+    // 后端只按学号+密码发凭据，入口角色由前端把关，否则学生可从后台入口进管理页
     if (result.user.role !== props.role) {
       clearSession()
       errorText.value = copy.value.roleMismatch
@@ -255,8 +270,20 @@ async function onSubmit(): Promise<void> {
 }
 
 .login__foot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lf-spacing-xs);
   margin-top: var(--lf-spacing-md);
   text-align: center;
   font-size: var(--lf-font-size-sm);
+}
+
+.login__register {
+  color: var(--lf-color-primary);
+  text-decoration: none;
+}
+
+.login__register:hover {
+  text-decoration: underline;
 }
 </style>

@@ -16,6 +16,7 @@ import { ErrorCode } from '@/constants/error-code'
 import { PAGE_SIZE_DEFAULT, PAGE_SIZE_MAX } from '@/constants/config'
 import { UserRole } from '@/constants/enums'
 import { getSession } from '@/utils/session'
+import { findEffectiveClaim } from './claims.data'
 import { fail, ok, type MockRoute } from './index'
 
 /** 种子数据：公共字段 + 归属人；其余字段由默认值补齐 */
@@ -318,6 +319,14 @@ function toSummary(item: ItemDetail): ItemSummary {
   return { id, title, category, pickupPlace, pickupDate, itemStatus, coverImageUrl, description, createdAt }
 }
 
+/**
+ * 供 claims.mock 复用：认领申请要按 itemId 校验物品状态与发布者，还要带标题给列表。
+ * 不导出整个数组，避免别的模块直接改状态绕过接口。
+ */
+export function findMockItem(id: number): ItemDetail | undefined {
+  return items.find((item) => item.id === id)
+}
+
 function readString(value: string | undefined): string {
   return (value ?? '').trim()
 }
@@ -368,6 +377,7 @@ function toPublicDetail(item: ItemDetail): ItemDetail {
   delete detail.sendBackReason
   delete detail.closeReason
   delete detail.publisherDeclaredReturned
+  delete detail.myClaim
   return detail
 }
 
@@ -387,7 +397,15 @@ function getItemDetail(ctx: { params: Record<string, string> }) {
     return fail(ErrorCode.NOT_FOUND, '该物品不存在或已被发布者关闭')
   }
 
-  return ok(isOwner || isAdmin ? item : toPublicDetail(item))
+  if (isOwner || isAdmin) return ok(item)
+
+  const publicDetail = toPublicDetail(item)
+  // 只有登录人自己的申请才回带：详情页据此显示「已申请」而不是再给一次申请入口
+  if (viewer) {
+    const mine = findEffectiveClaim(item.id, viewer.id)
+    publicDetail.myClaim = mine ? { id: mine.id, claimStatus: mine.claimStatus } : null
+  }
+  return ok(publicDetail)
 }
 
 /**

@@ -89,14 +89,92 @@
           {{ MESSAGES.DETAIL_CUSTODY_CONFIRMED }}
         </p>
 
+        <!--
+          申请认领：内联展开，不跳页（LF-025）。
+          只收遗失日期、遗失地点、未公开特征三项，发布者据此核验；材料图片本轮不做。
+        -->
+        <section v-if="formOpen" class="detail__claim">
+          <header class="detail__claim-head">
+            <h2 class="detail__section-title">{{ MESSAGES.CLAIM_FORM_TITLE }}</h2>
+            <p class="detail__hint">{{ MESSAGES.CLAIM_FORM_DESC }}</p>
+          </header>
+
+          <div class="detail__claim-field">
+            <label class="detail__claim-label" for="claim-lost-date">
+              {{ MESSAGES.CLAIM_LOST_DATE_LABEL }}
+            </label>
+            <input
+              id="claim-lost-date"
+              v-model="form.lostDate"
+              class="detail__claim-input"
+              type="date"
+              :max="maxDate"
+              :disabled="submitting"
+            />
+          </div>
+
+          <div class="detail__claim-field">
+            <label class="detail__claim-label" for="claim-lost-place">
+              {{ MESSAGES.CLAIM_LOST_PLACE_LABEL }}
+            </label>
+            <input
+              id="claim-lost-place"
+              v-model="form.lostPlace"
+              class="detail__claim-input"
+              type="text"
+              :maxlength="CLAIM_LOST_PLACE_MAX"
+              :placeholder="MESSAGES.CLAIM_LOST_PLACE_PLACEHOLDER"
+              :disabled="submitting"
+            />
+          </div>
+
+          <div class="detail__claim-field">
+            <label class="detail__claim-label" for="claim-description">
+              {{ MESSAGES.CLAIM_DESCRIPTION_LABEL }}
+            </label>
+            <textarea
+              id="claim-description"
+              v-model="form.description"
+              class="detail__claim-input detail__claim-textarea"
+              rows="4"
+              :maxlength="CLAIM_DESCRIPTION_MAX"
+              :placeholder="MESSAGES.CLAIM_DESCRIPTION_PLACEHOLDER"
+              :disabled="submitting"
+            />
+            <span class="detail__hint">{{ MESSAGES.CLAIM_FORM_DESC_PRIVATE }}</span>
+          </div>
+
+          <p v-if="formError" class="detail__claim-error" role="alert">{{ formError }}</p>
+
+          <div class="detail__claim-actions">
+            <button
+              class="detail__btn detail__btn--primary"
+              type="button"
+              :disabled="submitting"
+              @click="onSubmit"
+            >
+              {{ submitting ? MESSAGES.CLAIM_SUBMITTING : MESSAGES.CLAIM_SUBMIT }}
+            </button>
+            <button class="detail__btn" type="button" :disabled="submitting" @click="closeForm">
+              {{ MESSAGES.CLAIM_CANCEL }}
+            </button>
+          </div>
+        </section>
+
         <!-- 可申请性：只有 AVAILABLE 接受新申请；处理中/待交接可展示但暂停，且不透露预约信息 -->
         <footer class="detail__foot">
-          <p class="detail__claim-hint" :class="{ 'detail__claim-hint--paused': !canClaim }">
+          <p class="detail__claim-hint" :class="{ 'detail__claim-hint--paused': !canClaim && !myClaim }">
             {{ claimHint }}
           </p>
           <RouterLink v-if="isPublisher" class="detail__btn" :to="MY_ITEMS_ROUTE">
             {{ MESSAGES.DETAIL_MY_ITEMS }}
           </RouterLink>
+
+          <!-- 已有有效申请：不再给第二个入口，只指路我的认领 -->
+          <RouterLink v-else-if="myClaim" class="detail__btn" :to="MY_CLAIMS_ROUTE">
+            {{ MESSAGES.CLAIM_APPLIED_GO }}
+          </RouterLink>
+
           <RouterLink
             v-else-if="canClaim && !loggedIn"
             class="detail__btn detail__btn--primary"
@@ -104,6 +182,16 @@
           >
             {{ MESSAGES.DETAIL_LOGIN_TO_CLAIM }}
           </RouterLink>
+
+          <!-- 表单已展开时由表单内的「提交/收起」负责，footer 不再重复给一个按钮 -->
+          <button
+            v-else-if="canClaim && !formOpen"
+            class="detail__btn detail__btn--primary"
+            type="button"
+            @click="toggleForm"
+          >
+            {{ MESSAGES.CLAIM_ENTRY }}
+          </button>
         </footer>
       </div>
     </article>
@@ -111,18 +199,34 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import StatusTag from '@/components/StatusTag.vue'
 import { fetchItemDetail } from '@/api/items'
+import { submitClaim } from '@/api/claims'
 import type { ItemDetail } from '@/api/types'
-import { HALL_ROUTE, MY_ITEMS_ROUTE, STUDENT_LOGIN_ROUTE } from '@/constants/config'
+import {
+  CLAIM_DESCRIPTION_MAX,
+  CLAIM_LOST_PLACE_MAX,
+  HALL_ROUTE,
+  MY_CLAIMS_ROUTE,
+  MY_ITEMS_ROUTE,
+  STUDENT_LOGIN_ROUTE,
+} from '@/constants/config'
 import { MESSAGES } from '@/constants/messages'
 import { ErrorCode } from '@/constants/error-code'
 import { ItemStatus, canSubmitClaim } from '@/constants/status'
-import { getSession, isLoggedIn } from '@/utils/session'
+import { getSession, sessionState } from '@/utils/session'
 import { ApiError } from '@/utils/request'
+import { toast } from '@/utils/toast'
 import { formatDate, formatDateTime } from '@/utils/time'
+import {
+  emptyClaimForm,
+  toClaimPayload,
+  todayString,
+  validateClaimForm,
+  type ClaimFormValues,
+} from '@/utils/claim-form'
 
 const route = useRoute()
 /** 路由参数可能是 string[]（重复段），统一收敛成单值 */
@@ -135,17 +239,69 @@ const loading = ref(false)
 const errorText = ref('')
 const notFound = ref(false)
 const imageFailed = ref(false)
-const loggedIn = isLoggedIn()
+/** 登录态读响应式镜像：从详情页登录回来时「申请认领」按钮立即出现，不用刷新 */
+const loggedIn = computed(() => sessionState.value !== null)
 
 const isPublisher = computed(() => {
-  const session = getSession()
+  const session = sessionState.value
   return Boolean(session && detail.value && session.user.id === detail.value.publisherId)
 })
 
 const canClaim = computed(() => (detail.value ? canSubmitClaim(detail.value.itemStatus) : false))
 
+/** 当前登录人在这件物品上的有效申请：有则不重复给申请入口 */
+const myClaim = computed(() => detail.value?.myClaim ?? null)
+
+/* ---------- 申请表单 ---------- */
+const formOpen = ref(false)
+const form = reactive<ClaimFormValues>(emptyClaimForm())
+const formError = ref('')
+const submitting = ref(false)
+/** 遗失日期不能晚于今天，与校验口径一致 */
+const maxDate = todayString()
+
+function toggleForm(): void {
+  formOpen.value = !formOpen.value
+  if (!formOpen.value) return
+  formError.value = ''
+}
+
+function closeForm(): void {
+  formOpen.value = false
+  formError.value = ''
+}
+
+async function onSubmit(): Promise<void> {
+  if (submitting.value) return
+
+  const invalid = validateClaimForm(form)
+  if (invalid) {
+    formError.value = invalid
+    return
+  }
+
+  formError.value = ''
+  submitting.value = true
+  try {
+    await submitClaim(itemId.value, toClaimPayload(form), { silent: true })
+    toast.success(MESSAGES.CLAIM_SUBMITTED)
+    formOpen.value = false
+    Object.assign(form, emptyClaimForm())
+    // 重新取详情，带回 myClaim，页面原地变成「已申请」
+    await load()
+  } catch (error) {
+    // 业务错误（重复申请、物品已不可申请等）直接展示后端 message
+    formError.value = error instanceof ApiError ? error.message : MESSAGES.UNKNOWN_ERROR
+  } finally {
+    submitting.value = false
+  }
+}
+
 /** 按状态给出可申请性说明，禁止页面出现「操作失败」这类笼统文案 */
 const claimHint = computed(() => {
+  // 已有申请时先说自己的申请，避免「该物品可申请」造成误导
+  if (myClaim.value) return MESSAGES.CLAIM_APPLIED_TIP
+
   const status = detail.value?.itemStatus
   switch (status) {
     case ItemStatus.AVAILABLE:
@@ -387,6 +543,82 @@ onMounted(() => {
   margin: 0;
   color: var(--lf-color-text-muted);
   font-size: var(--lf-font-size-sm);
+}
+
+/* ---------- 内联认领申请表单 ---------- */
+.detail__claim {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lf-spacing-md);
+  padding: var(--lf-spacing-md);
+  border: 1px solid var(--lf-color-border);
+  border-radius: var(--lf-radius-md);
+  background: var(--lf-color-bg);
+}
+
+.detail__claim-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lf-spacing-xs);
+}
+
+.detail__claim-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lf-spacing-xs);
+}
+
+.detail__claim-label {
+  color: var(--lf-color-text-secondary);
+  font-size: var(--lf-font-size-sm);
+}
+
+.detail__claim-input {
+  width: 100%;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--lf-color-border);
+  border-radius: var(--lf-radius-sm);
+  background: var(--lf-color-surface);
+  color: var(--lf-color-text);
+  font: inherit;
+}
+
+.detail__claim-input:focus {
+  border-color: var(--lf-color-primary);
+  outline: 2px solid rgb(37 99 235 / 18%);
+}
+
+.detail__claim-input:disabled {
+  background: var(--lf-color-bg);
+  color: var(--lf-color-text-muted);
+}
+
+.detail__claim-textarea {
+  height: auto;
+  padding: 8px 10px;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+.detail__claim-error {
+  margin: 0;
+  padding: var(--lf-spacing-sm) 10px;
+  border: 1px solid var(--lf-color-danger-border);
+  border-radius: var(--lf-radius-sm);
+  color: var(--lf-color-danger);
+  font-size: var(--lf-font-size-sm);
+  line-height: 1.5;
+}
+
+.detail__claim-actions {
+  display: flex;
+  gap: var(--lf-spacing-sm);
+}
+
+.detail__claim-actions .detail__btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .detail__foot {

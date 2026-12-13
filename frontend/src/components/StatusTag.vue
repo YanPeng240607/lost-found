@@ -1,18 +1,31 @@
-<!-- 物品状态标签：中文名来自 04-status.md 映射，禁止页面自己拼状态字符串 -->
+<!--
+  状态标签：中文名一律来自 04-status.md 映射，禁止页面自己拼状态字符串。
+  kind 决定查物品状态表还是申请状态表——两套枚举互不重叠，但中文名各有出处。
+-->
 <template>
   <span class="status-tag" :class="`status-tag--${tone}`">{{ label }}</span>
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { ItemStatus, getItemStatusLabel } from '@/constants/status'
+import {
+  ClaimStatus,
+  ItemStatus,
+  getClaimStatusLabel,
+  getItemStatusLabel,
+} from '@/constants/status'
 
-const props = defineProps<{
-  status: ItemStatus | string
-}>()
+const props = withDefaults(
+  defineProps<{
+    status: ItemStatus | ClaimStatus | string
+    /** item：物品状态（默认）；claim：认领申请状态 */
+    kind?: 'item' | 'claim'
+  }>(),
+  { kind: 'item' },
+)
 
-/** 只决定配色，不改文案；状态名一律取 04-status.md 的中文名 */
-const TONE: Record<ItemStatus, string> = {
+/** 只决定配色，不改文案 */
+const TONE: Record<string, string> = {
   [ItemStatus.PENDING_AUDIT]: 'pending',
   [ItemStatus.SENT_BACK]: 'warning',
   [ItemStatus.AVAILABLE]: 'success',
@@ -21,10 +34,20 @@ const TONE: Record<ItemStatus, string> = {
   [ItemStatus.RETURNED]: 'done',
   [ItemStatus.CLOSED]: 'muted',
   [ItemStatus.CLOSED_ABNORMAL]: 'danger',
+  [ClaimStatus.PENDING_VERIFY]: 'pending',
+  [ClaimStatus.PENDING_SUPPLEMENT]: 'warning',
+  [ClaimStatus.SELECTED]: 'info',
+  [ClaimStatus.SUSPENDED]: 'muted',
+  [ClaimStatus.REJECTED]: 'danger',
+  [ClaimStatus.UNDER_REVIEW]: 'info',
+  [ClaimStatus.COMPLETED]: 'done',
+  [ClaimStatus.ENDED]: 'muted',
 }
 
-const label = computed(() => getItemStatusLabel(props.status))
-const tone = computed(() => TONE[props.status as ItemStatus] ?? 'muted')
+const label = computed(() =>
+  props.kind === 'claim' ? getClaimStatusLabel(props.status) : getItemStatusLabel(props.status),
+)
+const tone = computed(() => TONE[props.status] ?? 'muted')
 </script>
 
 <style scoped>

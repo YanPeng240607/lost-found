@@ -9,10 +9,12 @@
 
 /** 路由与鉴权相关（两入口分离，02-naming.md §6） */
 export const STUDENT_LOGIN_ROUTE = '/login'
+export const STUDENT_REGISTER_ROUTE = '/register'
 export const ADMIN_LOGIN_ROUTE = '/admin/login'
 export const ADMIN_HOME_ROUTE = '/admin/items'
 export const HALL_ROUTE = '/'
 export const MY_ITEMS_ROUTE = '/my/items'
+export const MY_CLAIMS_ROUTE = '/my/claims'
 
 /** 分页（03-api.md §5） */
 export const PAGE_SIZE_DEFAULT = 12
@@ -49,11 +51,25 @@ export const APPOINTMENT_REPLY_HOURS = 24
 
 /** 会话（暂定值） */
 export const SESSION_TTL_HOURS = 24
-/** 注册密码最短长度（暂定值；06 §3 表要求与后端同名同值） */
+
+/** 账号规则（暂定值；06 §3 表要求与后端同名同值） */
+/** 学号：固定 10 位纯数字 */
+export const ACCOUNT_LENGTH = 10
+/** 昵称长度范围：按 Unicode 字符计，不是字节 */
+export const NICKNAME_MIN_LENGTH = 2
+export const NICKNAME_MAX_LENGTH = 8
+/** 密码：8~64 位 ASCII 可见字符（bcrypt 只认前 72 字节，中文密码会超，故限 ASCII） */
 export const PASSWORD_MIN_LENGTH = 8
+export const PASSWORD_MAX_LENGTH = 64
 
 /** 时区展示偏移，与《规格》一致 */
 export const COLLEGE_TIMEZONE = '+08:00'
+
+/** 认领申请（暂定值；06 §3 表要求与后端同名同值） */
+/** 遗失地点上限：只防超长输入，不限制格式 */
+export const CLAIM_LOST_PLACE_MAX = 30
+/** 未公开特征说明上限：够写清标记与内容物即可 */
+export const CLAIM_DESCRIPTION_MAX = 200
 
 /** 请求层默认值 */
 export const REQUEST_TIMEOUT_MS = 15_000

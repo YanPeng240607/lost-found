@@ -36,7 +36,8 @@
 
 | 方法 | 路径 | 说明 | 校验 |
 | --- | --- | --- | --- |
-| POST | `/auth/login` | 登录，返回角色与学生/管理员身份 | 区分 `STUDENT` / `ADMIN` |
+| POST | `/auth/login` | 登录，返回角色与学生/管理员身份 | 区分 `STUDENT` / `ADMIN`；学生 `account` 传 10 位学号，管理员传账号名（如 `admin`），两者不通用 |
+| POST | `/auth/register` | 学生注册，成功即下发会话（与登录出参同构） | 学号 10 位纯数字且唯一；昵称 2～8 字符、禁止纯数字、允许重名；密码 8～64 位 ASCII 且含字母+数字、不等于学号；只产生 `STUDENT`，拒绝 `role` 入参 |
 | POST | `/auth/logout` | 退出 | 登录态 |
 | GET | `/auth/me` | 当前身份与角色 | 登录态 |
 
@@ -64,16 +65,28 @@
 
 | 方法 | 路径 | 说明 | 校验 |
 | --- | --- | --- | --- |
-| POST | `/items/:id/claims` | 提交认领申请 | 登录 + 非发布者 + 物品 `AVAILABLE` + 无有效申请 |
+| POST | `/items/:id/claims` | 提交认领申请 | 登录 + 非发布者 + 物品 `AVAILABLE` + 无有效申请；`lostDate`、`lostPlace`、`description` 三项必填 |
 | GET | `/items/:id/claims` | 发布者查看收到的申请 | 仅该物品发布者/管理员 |
-| GET | `/claims/mine` | 我的申请 | 仅本人 |
-| PATCH | `/claims/:id` | 在原申请内补充材料 | 申请人 + 状态 `PENDING_SUPPLEMENT` |
+| GET | `/claims/mine` | 我的申请 | 仅本人；带 `itemTitle`/`itemCoverImageUrl`，按 `createdAt` 倒序，分页 |
+| PATCH | `/claims/:id` | 在原申请内补充材料 | 申请人 + 状态 `PENDING_SUPPLEMENT`；入参与提交申请同构，不新建申请 |
 | POST | `/claims/:id/request-supplement` | 要求补充 | 发布者 + 状态 `PENDING_VERIFY` |
 | POST | `/claims/:id/approve` | 通过该申请 | 发布者 + 物品 `AVAILABLE`，事务内改物品与其余申请状态 |
 | POST | `/claims/:id/reject` | 拒绝，需不泄露隐藏特征的原因 | 发布者 + 原因必填 |
 | POST | `/claims/:id/appeal` | 申请管理员复核 | 申请人 + 状态 `REJECTED` |
 
 通过操作必须在**同一事务**内完成：物品 `AVAILABLE → CLAIMING`、该申请 `→ SELECTED`、其余有效申请 `→ SUSPENDED`、后续暂停新申请。
+
+申请字段（LF-025，三项都必填，缺项无法核验）：
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `lostDate` | string | 遗失日期 `YYYY-MM-DD`，不得晚于提交当天 |
+| `lostPlace` | string | 遗失地点，≤ `CLAIM_LOST_PLACE_MAX` |
+| `description` | string | 未公开特征说明，≤ `CLAIM_DESCRIPTION_MAX` |
+
+这三项只给发布者与管理员看，**不出现在大厅与公开详情**；材料图片（`proofImages`）本轮不做，接口另议。
+
+详情接口 `GET /items/:id` 对非发布者额外返回 `myClaim: { id, claimStatus } | null`，只用于「已申请」按钮态，**不代替申请列表**（列表仍走 `/claims/mine`，避免详情接口返回他人材料）。
 
 ### 3.4 预约
 
@@ -138,6 +151,7 @@
 | `30005` | 交接码已核销，不重复核销 | 200 |
 | `30006` | 存在未决争议或可能已交出，禁止恢复待认领 | 200 |
 | `30007` | 已有待回复方案，不能新增第二份 | 200 |
+| `30008` | 注册时学号已被占用 | 200 |
 | `50000` | 服务端异常 | 500 |
 
 ## 5. 分页、筛选与时间

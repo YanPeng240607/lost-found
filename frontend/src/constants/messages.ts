@@ -16,21 +16,52 @@ export const MESSAGES = {
   LOGIN_STUDENT_DESC: '登录后可发布拾物、提交认领申请、查看自己的发布与申请',
   LOGIN_ADMIN_TITLE: '管理员登录',
   LOGIN_ADMIN_DESC: '仅管理员可进入后台，用于审核发布内容与处理争议',
-  LOGIN_ACCOUNT_LABEL: '学号或账号',
+  /** 学生入口只认学号，不再写「账号」这一说法 */
+  LOGIN_ACCOUNT_LABEL: '学号',
+  LOGIN_ACCOUNT_PLACEHOLDER: '请输入学号',
+  LOGIN_ACCOUNT_REQUIRED: '请输入学号',
   LOGIN_ACCOUNT_LABEL_ADMIN: '管理员账号',
-  LOGIN_ACCOUNT_PLACEHOLDER: '请输入账号',
+  LOGIN_ACCOUNT_PLACEHOLDER_ADMIN: '请输入管理员账号',
+  LOGIN_ACCOUNT_REQUIRED_ADMIN: '请输入管理员账号',
   LOGIN_PASSWORD_LABEL: '密码',
   LOGIN_PASSWORD_PLACEHOLDER: '请输入密码',
   LOGIN_SUBMIT: '登录',
   LOGIN_SUBMITTING: '登录中…',
-  LOGIN_ACCOUNT_REQUIRED: '请输入账号',
   LOGIN_PASSWORD_REQUIRED: '请输入密码',
   LOGIN_SUCCESS: '登录成功',
   /** 角色与入口不符：mock/后端都不会按入口区分角色，由前端把学生挡在后台外 */
-  LOGIN_ADMIN_ACCOUNT_HERE: '该账号为管理员账号，请从管理员入口登录',
-  LOGIN_STUDENT_ACCOUNT_HERE: '该账号为学生账号，请从学生入口登录',
+  LOGIN_ADMIN_ACCOUNT_HERE: '管理员请从管理员入口登录',
+  LOGIN_STUDENT_ACCOUNT_HERE: '学生请从学生入口用学号登录',
   LOGIN_SWITCH_TO_ADMIN: '管理员入口',
   LOGIN_SWITCH_TO_STUDENT: '学生入口',
+  /** 学生入口底部：注册页的反向入口（管理员入口不显示） */
+  LOGIN_GO_REGISTER: '还没注册？去注册',
+
+  /* ---------- 学生注册（需求 §5.1.1 第 2 条：字段沿用最简可运行方案；文案自拟） ---------- */
+  REGISTER_TITLE: '学生注册',
+  REGISTER_DESC: '用学号注册，填一个昵称就行；注册后自动登录，即可发布拾物与申请认领',
+  REGISTER_ACCOUNT_LABEL: '学号',
+  REGISTER_ACCOUNT_PLACEHOLDER: '请输入 10 位学号，登录时也用它',
+  REGISTER_NICKNAME_LABEL: '昵称',
+  REGISTER_NICKNAME_PLACEHOLDER: '2～8 位，可用中英文、数字、下划线、连字符',
+  REGISTER_PASSWORD_LABEL: '密码',
+  REGISTER_PASSWORD_PLACEHOLDER: '8～64 位，需含字母和数字',
+  REGISTER_CONFIRM_LABEL: '确认密码',
+  REGISTER_CONFIRM_PLACEHOLDER: '再次输入密码',
+  REGISTER_SUBMIT: '注册并登录',
+  REGISTER_SUBMITTING: '注册中…',
+  REGISTER_SUCCESS: '注册成功，已自动登录',
+  REGISTER_ACCOUNT_REQUIRED: '请输入学号',
+  REGISTER_ACCOUNT_INVALID: '学号应为 10 位数字',
+  REGISTER_NICKNAME_REQUIRED: '请输入昵称',
+  REGISTER_NICKNAME_CHARSET: '昵称只能用中英文、数字、下划线、连字符和单个空格',
+  REGISTER_NICKNAME_ALL_DIGITS: '昵称不能全是数字，避免与学号混淆',
+  REGISTER_PASSWORD_REQUIRED: '请设置密码',
+  REGISTER_PASSWORD_CHARSET: '密码只能用字母、数字和常见符号，不能含空格或中文',
+  REGISTER_PASSWORD_SAME_AS_ACCOUNT: '密码不能与学号相同',
+  REGISTER_PASSWORD_MISMATCH: '两次输入的密码不一致',
+  REGISTER_HAS_ACCOUNT: '已注册过？',
+  REGISTER_GO_LOGIN: '去登录',
 
   /* ---------- 照片涂抹（需求 §5.1.4；仅上面的勾选项为逐字原文，其余自拟） ---------- */
   MASK_TITLE: '涂抹照片中的隐私信息',
@@ -106,7 +137,14 @@ export const MESSAGES = {
 
   HALL_TITLE: '失物大厅',
   HALL_LOGIN_TIP: '登录后可发布拾物、申请认领并查看自己的记录',
-  LOGIN_GO: '去登录',
+  /** 大厅右上角：未登录时的两个入口 */
+  HALL_LOGIN: '登录',
+  HALL_REGISTER: '注册',
+  /** 大厅右上角：已登录后的入口 */
+  HALL_MY_ITEMS: '我的发布',
+  HALL_MY_CLAIMS: '我的认领',
+  HALL_LOGOUT: '退出登录',
+  HALL_LOGOUT_SUCCESS: '已退出登录',
   HALL_SEARCH_PLACEHOLDER: '搜索标题或简要描述',
   HALL_SEARCH: '筛选',
   HALL_RESET: '重置',
@@ -142,6 +180,52 @@ export const MESSAGES = {
   DETAIL_CLOSED_TIP: '该物品已关闭，不再接受申请',
   DETAIL_ABNORMAL_TIP: '该物品因争议异常关闭，仍可提交申诉',
   DETAIL_NO_CLAIM_TIP: '该物品当前不接受新的认领申请',
+
+  /* ---------- 认领申请（LF-025，03-api §3.3） ---------- */
+  CLAIM_ENTRY: '申请认领',
+  CLAIM_FORM_TITLE: '申请认领',
+  CLAIM_FORM_DESC: '填写遗失情况供发布者核验，内容只给发布者和管理员看，不会出现在大厅',
+  CLAIM_FORM_DESC_PRIVATE: '这段说明只给发布者看，不会出现在大厅与公开详情',
+  CLAIM_LOST_DATE_LABEL: '遗失日期',
+  CLAIM_LOST_PLACE_LABEL: '遗失地点',
+  CLAIM_DESCRIPTION_LABEL: '未公开特征说明',
+  CLAIM_LOST_PLACE_PLACEHOLDER: '如「图书馆三楼自习区」',
+  CLAIM_DESCRIPTION_PLACEHOLDER: '写只有失主才知道的细节，如刻字、包内物品、磨损位置',
+  CLAIM_SUBMIT: '提交申请',
+  CLAIM_SUBMITTING: '提交中…',
+  CLAIM_CANCEL: '收起',
+  CLAIM_SUBMITTED: '已提交申请，等待发布者核验',
+  CLAIM_APPLIED_TIP: '你已申请这件物品，发布者核验前不再重复提交',
+  CLAIM_APPLIED_GO: '查看我的认领',
+  CLAIM_NEED_LOGIN: '登录后可申请认领',
+  CLAIM_LOST_DATE_REQUIRED: '请选择遗失日期',
+  CLAIM_LOST_PLACE_REQUIRED: '请填写遗失地点',
+  CLAIM_LOST_PLACE_TOO_LONG: '遗失地点过长，请精简',
+  CLAIM_DESCRIPTION_REQUIRED: '请填写未公开特征说明',
+  CLAIM_DESCRIPTION_TOO_LONG: '说明过长，请精简',
+  CLAIM_LOST_DATE_INVALID: '遗失日期不能晚于今天',
+  /** 发布者看到自己的物品时不该出现申请入口，这里是兜底提示 */
+  CLAIM_SELF_FORBIDDEN: '不能认领自己发布的物品',
+
+  /* ---------- 我的认领（/my/claims） ---------- */
+  MY_CLAIMS_TITLE: '我的认领',
+  MY_CLAIMS_DESC: '提交过的认领申请都在这里；发布者要求补充时，直接在原申请内补充',
+  MY_CLAIMS_EMPTY: '还没有提交过认领申请',
+  MY_CLAIMS_EMPTY_GO: '去大厅看看',
+  MY_CLAIMS_LOAD_FAILED: '我的认领加载失败，请重试',
+  MY_CLAIMS_LOADING: '正在加载我的认领…',
+  MY_CLAIMS_ITEM_GONE: '该物品已不可查看',
+  MY_CLAIMS_SUPPLEMENT_ASK: '发布者要求补充材料',
+  MY_CLAIMS_REJECT_REASON: '拒绝原因',
+  MY_CLAIMS_END_REASON: '结束原因',
+  MY_CLAIMS_SUPPLEMENT_ENTRY: '补充材料',
+  MY_CLAIMS_SUPPLEMENT_TITLE: '补充材料',
+  MY_CLAIMS_SUPPLEMENT_SUBMIT: '提交补充',
+  MY_CLAIMS_SUPPLEMENT_SUBMITTING: '提交中…',
+  MY_CLAIMS_SUPPLEMENT_DONE: '已提交补充，等待发布者重新核验',
+  MY_CLAIMS_SUPPLEMENT_CANCEL: '取消',
+  /** 单页展示上限：本人申请有限，不做翻页 */
+  MY_CLAIMS_LIMIT_TIP: '只展示最近 50 条申请',
 
   /* 字段标签：页面只引用 key，不写裸字符串 */
   FIELD_TITLE: '物品名称',
@@ -197,6 +281,11 @@ export function formatPageInfo(page: number, pageCount: number): string {
   return `第 ${page} / ${pageCount} 页`
 }
 
+/** 大厅已登录时的问候：不再重复「登录后可…」 */
+export function formatHallGreeting(name: string): string {
+  return `${name}，你好`
+}
+
 /** 未勾选涂抹确认时的提示：引用原文 key，不复制字符串 */
 export function formatMaskConfirmRequired(): string {
   return `请先勾选「${MESSAGES.PHOTO_MASK_CONFIRM}」`
@@ -210,4 +299,14 @@ export function formatCharCount(current: number, max: number): string {
 /** 图片数量提示：上限取自 UPLOAD_MAX_COUNT，避免页面写死 3 */
 export function formatImageLimit(max: number): string {
   return `最多 ${max} 张照片`
+}
+
+/** 注册密码长度提示：范围取自配置，页面不写死 8 与 64 */
+export function formatPasswordRule(min: number, max: number): string {
+  return `${min}～${max} 位，需含字母和数字`
+}
+
+/** 昵称长度提示：范围取自配置 */
+export function formatNicknameLength(min: number, max: number): string {
+  return `昵称需 ${min}～${max} 位`
 }

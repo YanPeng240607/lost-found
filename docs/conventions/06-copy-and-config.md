@@ -37,7 +37,10 @@
 | `HANDOVER_CODE_MAX_ATTEMPTS` | 5 | 交接码尝试次数上限 | §5.3.4：「限制尝试次数」，次数未裁定 |
 | `APPOINTMENT_REPLY_HOURS` | 24 | 待回复方案的建议回复时限 | §5.1.8：仅作建议，超时只让提案失效，**不**取消认领、**不**归还 |
 | `SESSION_TTL_HOURS` | 24 | 登录会话有效期 | §5.1.1：沿用最简方案 |
-| `PASSWORD_MIN_LENGTH` | 8 | 注册密码最短长度 | §5.1.1：不新增强制细则，不作文档硬指标 |
+| `PASSWORD_MIN_LENGTH` | 8 | 密码最短长度 | §5.1.1：不新增强制细则，不作文档硬指标 |
+| `PASSWORD_MAX_LENGTH` | 64 | 密码最长长度（bcrypt 只认前 72 字节，故同时限制只能用 ASCII） | 同上 |
+| `ACCOUNT_LENGTH` | 10 | 学号固定位数（纯数字） | 同上 |
+| `NICKNAME_MIN_LENGTH` / `NICKNAME_MAX_LENGTH` | 2 / 8 | 昵称长度范围（按 Unicode 码点计） | 同上 |
 | `PAGE_SIZE_DEFAULT` | 12 | 列表默认条数 | §5.1.2：分页条数未裁定 |
 | `PAGE_SIZE_MAX` | 50 | 列表最大条数 | 同上 |
 | `UPLOAD_MAX_COUNT` | 3 | 单条发布的图片张数 | §5.1.3：张数未规定，不设强上限，仅防滥用 |
@@ -51,6 +54,8 @@
 | `ITEM_PLACE_MAX` | 30 | 拾得地点长度上限 | 同上 |
 | `ITEM_DESCRIPTION_MAX` | 200 | 简要描述长度上限 | 同上 |
 | `ITEM_HIDDEN_FEATURE_MAX` | 300 | 隐藏核验信息长度上限 | 同上 |
+| `CLAIM_LOST_PLACE_MAX` | 30 | 认领申请里「遗失地点」长度上限 | §5.1.5 只要求说明遗失情况，长度未裁定 |
+| `CLAIM_DESCRIPTION_MAX` | 200 | 认领申请里「未公开特征说明」长度上限 | 同上 |
 
 配置以「key → 值」形式集中定义在前端与后端各自的配置模块中（脚本栈为配置对象，JVM 栈为 `application.yml`），两侧 key 名必须一致。
 
