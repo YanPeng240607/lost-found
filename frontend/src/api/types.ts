@@ -1,0 +1,297 @@
+/**
+ * 接口数据类型（唯一口径：docs/conventions/03-api.md）
+ *
+ * 约定：
+ * 1. JSON 字段小驼峰；时间 ISO 8601 带偏移；日期型字段 `YYYY-MM-DD`。
+ * 2. 页面不允许自己声明接口返回结构，全部从这里引。
+ * 3. 字段变更当天同步 03-api.md，前后端同改。
+ */
+import type { ClaimStatus, ItemStatus } from '@/constants/status'
+import type { ReportType, UserRole } from '@/constants/enums'
+
+/**
+ * 后端统一响应体（03-api.md §2）
+ * 成功 code=0，data 为业务数据；失败 code≠0，data 为 null，message 必须是可读原因。
+ */
+export interface ApiResponse<T> {
+  code: number
+  message: string
+  data: T
+  traceId: string
+}
+
+/** 分页入参：page 从 1 开始，size 默认 12，上限 50 */
+export interface PageQuery {
+  page?: number
+  size?: number
+}
+
+/** 分页响应体（03-api.md §5） */
+export interface PageResult<T> {
+  list: T[]
+  total: number
+  page: number
+  size: number
+}
+
+/** 当前登录用户（只展示昵称，不收集真实姓名） */
+export interface UserProfile {
+  id: number
+  nickname: string
+  role: UserRole
+  studentNo?: string
+  college?: string
+}
+
+/** 登录入参/出参 */
+export interface LoginPayload {
+  account: string
+  password: string
+}
+
+export interface LoginResult {
+  token: string
+  user: UserProfile
+}
+
+/**
+ * 注册入参（03-api.md §3.1）
+ * 字段取最简可运行方案：学号是唯一的登录凭据（登录页只填学号）；昵称只用于站内展示，平台不收集真实姓名。
+ * 角色固定为 STUDENT，注册接口不接受 role，管理员账号不走自助注册。
+ */
+export interface RegisterPayload {
+  account: string
+  nickname: string
+  password: string
+}
+
+/** 注册出参：与登录同构，成功后直接下发会话，前端不必再登一次 */
+export type RegisterResult = LoginResult
+
+/** 物品（大厅/列表可见字段，03-api.md §3.2：不含隐藏核验信息） */
+export interface ItemSummary {
+  id: number
+  title: string
+  category: string
+  pickupPlace: string
+  /** YYYY-MM-DD，不参与时区换算 */
+  pickupDate: string
+  itemStatus: ItemStatus
+  coverImageUrl: string | null
+  /**
+   * 简要描述（《规格》§5.1.2 公开字段之一）。
+   * 列表与详情同名字段：大厅卡片要展示摘要，不能只给标题。
+   */
+  description: string
+  createdAt: string
+}
+
+/** 物品详情：发布者/管理员额外带隐藏核验信息，普通学生拿不到 */
+export interface ItemDetail extends ItemSummary {
+  publisherId: number
+  /** 隐藏核验信息，仅发布者/管理员可见 */
+  hiddenFeature?: string
+  /**
+   * 已上传的图片相对路径（图片挂在物品 id 上，03-api §3.2）。
+   * 编辑页需要它来展示已上传的图并支持删除；大厅只用 coverImageUrl。
+   */
+  images?: string[]
+  sendBackReason?: string | null
+  closeReason?: string | null
+  custodyConfirmed?: boolean
+  publisherDeclaredReturned?: boolean
+  /**
+   * 当前登录人在这件物品上的有效申请（详情按角色裁剪，03-api §3.2）：
+   * 只有非发布者才可能带；用于详情页直接显示「已申请」而不是再给一次申请入口。
+   */
+  myClaim?: { id: number; claimStatus: ClaimStatus } | null
+}
+
+/** 大厅列表查询：只允许 category / keyword / pickupDateFrom / pickupDateTo */
+export interface ItemListQuery extends PageQuery {
+  category?: string
+  keyword?: string
+  pickupDateFrom?: string
+  pickupDateTo?: string
+}
+
+/** 认领申请 */
+export interface Claim {
+  id: number
+  itemId: number
+  applicantId: number
+  applicantName?: string
+  claimStatus: ClaimStatus
+  createdAt: string
+  /**
+   * 完成时间（claims.completed_at，04-status.md §7）：
+   * 仅 COMPLETED 有值，与物品 RETURNED 同时成立。
+   */
+  completedAt?: string | null
+  rejectReason?: string | null
+  endReason?: string | null
+  /** 发布者要求补充时的原因，只给申请人看 */
+  supplementReason?: string | null
+  /** 遗失日期（申请时填写，补充时可修改） */
+  lostDate?: string
+  /** 遗失地点 */
+  lostPlace?: string
+  /** 未公开特征说明：只有失主知道的细节，不对外公开 */
+  description?: string
+  /**
+   * 物品标题与封面：列表接口 join 后返回，避免前端逐条拉详情（03-api §3.3）。
+   * 单条申请（提交/补充的返回值）可不带。
+   */
+  itemTitle?: string
+  itemCoverImageUrl?: string | null
+}
+
+/** 预约方案 */
+export interface Appointment {
+  id: number
+  itemId: number
+  claimId: number
+  place: string
+  startAt: string
+  endAt: string
+  /** 待回复 / 已生效 / 已失效 / 已取消，取值随后端接口细化后同步 04-status.md */
+  appointmentStatus: string
+  createdAt: string
+}
+
+/** 交接单 */
+export interface Handover {
+  id: number
+  itemId: number
+  claimId: number
+  /** 交接码明文只对发布者返回，列表/详情不得带出 */
+  code?: string
+  /** 交接码失效时间 */
+  codeExpiresAt?: string
+  redeemedAt?: string | null
+}
+
+/** 举报/复核/异常 */
+export interface Report {
+  id: number
+  reportType: ReportType
+  itemId?: number
+  claimId?: number
+  description: string
+  createdAt: string
+  /**
+   * 是否已处理。
+   * 注：`02-naming.md §1` 要求布尔用 is/has 前缀，但字段名须与后端 JSON 一致；
+   * 03-api §3.6 未定义 reports 字段，故暂时保留 `handled`。后端若改为 `isHandled`，
+   * 此处与 `api/admin.ts` 的查询参数同日同步。
+   */
+  handled: boolean
+}
+
+/* ------------------------------------------------------------------ */
+/* 请求体（写接口入参），字段口径与 03-api.md §3 一致                     */
+/* ------------------------------------------------------------------ */
+
+/** 提交拾物信息；须带涂抹确认标志，否则服务端拒绝 */
+export interface CreateItemPayload {
+  title: string
+  category: string
+  pickupPlace: string
+  pickupDate: string
+  description: string
+  /** 隐藏核验信息，仅发布者与管理员可见 */
+  hiddenFeature: string
+  /**
+   * 图片相对路径。
+   * 图片挂在物品 id 上（`POST /items/:id/images` 需要 id），所以建单时没有图可传：
+   * 先 `POST /items` 拿 id，再逐张上传，用 `PATCH /items/:id` 回填路径。
+   */
+  images?: string[]
+  /** 对应 PHOTO_MASK_CONFIRM 勾选项，必须为 true */
+  photoMaskConfirmed: boolean
+}
+
+/** 修改被退回的发布（仅 SENT_BACK 可改） */
+export type UpdateItemPayload = Partial<Omit<CreateItemPayload, 'photoMaskConfirmed'>>
+
+/**
+ * 涂抹后待上传的图片产物（前端本地生成）。
+ * 原图不进网络：画布导出的是处理后的 JPEG，文件名带 `-masked` 后缀便于排查。
+ */
+export interface MaskedPhoto {
+  blob: Blob
+  fileName: string
+  mimeType: string
+}
+
+/**
+ * 发布/编辑表单的字段集合（公开信息 + 隐藏核验信息）。
+ * 与 CreateItemPayload 的字段一致，去掉图片与涂抹标志，便于两个页面共用一块表单。
+ */
+export interface ItemFormFields {
+  title: string
+  category: string
+  pickupPlace: string
+  pickupDate: string
+  description: string
+  hiddenFeature: string
+}
+
+/**
+ * 涂抹步骤的本地草稿（前端内存态，不入库、不上传原图）。
+ *
+ * 保留 `original` 是为了「重新涂抹」能拿到原图重开画布；`masked` 为空表示还没涂完。
+ * 原图以 File 引用存在内存里，不转 base64、不写 localStorage。
+ */
+export interface PhotoDraft {
+  /** 本地唯一 id，仅用于列表 key 与定位编辑对象，与后端无关 */
+  id: string
+  original: File
+  masked: MaskedPhoto | null
+}
+
+/**
+ * 提交认领申请 / 在原申请内补充材料（同一结构，03-api §3.3）
+ * 三项都必填：发布者据此核验，缺项无法判断是不是失主。
+ * 材料图片（proofImages）本轮不做，接口另议。
+ */
+export interface CreateClaimPayload {
+  /** 遗失日期，YYYY-MM-DD */
+  lostDate: string
+  /** 遗失地点，简述即可，不要求与拾得地点一致 */
+  lostPlace: string
+  /** 未公开特征说明：只有失主才知道的细节 */
+  description: string
+}
+
+/** 要求补充材料 / 拒绝 / 结束，原因必填 */
+export interface ClaimReasonPayload {
+  reason: string
+}
+
+/** 预约方案 */
+export interface CreateAppointmentPayload {
+  place: string
+  startAt: string
+  endAt: string
+}
+
+/** 举报/异常/复核 */
+export interface CreateReportPayload {
+  reportType: ReportType
+  itemId?: number
+  claimId?: number
+  description: string
+}
+
+/** 交接码核销 */
+export interface RedeemPayload {
+  code: string
+}
+
+/** 管理员处理举报：冻结、标记争议、更正结果、限制账号 */
+export interface HandleReportPayload {
+  action: string
+  reason: string
+}
+

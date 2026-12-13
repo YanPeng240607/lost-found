@@ -25,12 +25,19 @@
 
 ```
 frontend/
-├── pages/          页面级，一个页面一个目录：hall/、item-detail/、publish/、mask-editor/、
-│                   my-items/、my-claims/、appointment/、handover/、admin/
-├── components/     可复用块：ItemCard、StatusTag、ClaimList、AuditPanel
-├── api/            一个后端资源一个文件：items、claims、appointments、handovers、reports
-├── constants/      messages（固定原文）、status（状态与中文标签）、enums
-├── utils/          request（统一请求与错误提示）、idempotency、time
+├── pages/          页面级，一个页面一个目录：login/、register/、hall/、item-detail/、publish/、
+│                   mask-editor/、item-edit/、my-items/、my-claims/、appointment/、handover/、
+│                   admin/、not-found/（未匹配路由兜底）
+├── components/     可复用块：LoginForm、ItemCard、StatusTag、PhotoMaskEditor、ItemFormFields、
+│                   ClaimList、AuditPanel
+├── api/            一个后端资源一个文件：items、claims、appointments、handovers、reports、
+│                   auth、admin；另有 types（接口类型）与 mock/（模拟数据）
+├── constants/      messages（固定原文）、status（状态与中文标签）、enums、config（暂定值）、
+│                   categories（物品类别，暂定）、error-code（错误码与兜底文案）
+├── utils/          request（统一请求与错误提示）、auth-route（登录落点与回跳校验）、
+│                   account-rules（学号/昵称/密码校验，页面与 mock 共用）、
+│                   item-form（表单字段与校验口径，发布/编辑共用）、idempotency（幂等键）、
+│                   time（时间格式化）、session（登录态）、toast（轻提示）
 └── styles/         全局样式与变量
 ```
 
@@ -40,6 +47,18 @@ frontend/
 | --- | --- | --- | --- |
 | 单页框架 | 目录 + 页面主文件 | `ItemCard` + 框架扩展名 | `items` + 脚本扩展名 |
 | 原生多页 | `hall.html` 等直接入口 | 无构建时用 `item-card` 自定义元素，或省略该层 | `items` + 脚本扩展名 |
+
+**本项目选定（LF-020 起执行）：**
+
+- 技术栈：**Vue 3 + Vite + TypeScript + axios + vue-router 4**，落法取上表「单页框架」。
+- `pages/` 下一层为页面目录 + 主文件 `index.vue`（如 `pages/hall/index.vue`）；`admin/` 作为一个页面目录，其下直接放 `login.vue`、`items.vue`、`reports.vue`，不再向下套页面目录。
+- `pages/mask-editor/`（照片涂抹，需求 §5.1.4）**暂无独立 URL**：需求原文未裁定，当前不注册路由，作为 `/publish` 流程内的步骤视图；若日后裁定独立地址，先改本节与 §6 路由表，再改代码。画布能力在 `components/PhotoMaskEditor.vue`（实心涂抹、撤销/重置/预览、导出处理后 JPEG），`pages/mask-editor/index.vue` 只做选图与产物展示，`pages/publish/index.vue` 引用它。
+- `components/` 文件名用大驼峰 + `.vue`（`ItemCard.vue`、`StatusTag.vue`）。
+- `api/` 文件名用资源名 + `.ts`（`items.ts`、`claims.ts`）；mock 统一放 `api/mock/`，返回体与后端同构。
+- 请求方法只用 `GET / POST / PATCH / DELETE`（`03-api.md §1`），不提供 `PUT`；写操作一律经 `api/` 层，禁止页面拼地址。
+- 请求封装唯一入口 `utils/request.ts`：页面与组件**禁止**直接 `import axios`、禁止写死接口地址、禁止写死假数据。
+- 状态枚举与中文映射唯一来源 `constants/status.ts`；固定文案唯一来源 `constants/messages.ts`。
+
 
 不允许：页面目录里再套页面、接口请求散落在页面代码里、`components/` 里混入整页布局。
 
@@ -111,9 +130,49 @@ frontend/
 | 我的发布 / 我的申请 | `/my/items`、`/my/claims` |
 | 预约单 | `/appointments/:id` |
 | 现场交接 | `/handovers/:id` |
-| 管理员登录 / 审核 / 举报 | `/admin/login`、`/admin/items`、`/admin/reports` |
+| 学生登录 | `/login` |
+| 学生注册 | `/register` |
+| 管理员登录 | `/admin/login` |
+| 管理员审核 / 举报 | `/admin/items`、`/admin/reports` |
+| 未匹配兜底 | `/:pathMatch(.*)*`（框架级 404，不白屏、不吞登录态） |
+
+两个登录入口**职责分离**（《规格》§5.1.1「学生登录前台，管理员登录后台」）：`/login` 只接受学生账号，`/admin/login` 只接受管理员账号。不做同一页面上的身份切换下拉，也不把「发布者 / 寻找者」做成互斥账号类型。常量名 `STUDENT_LOGIN_ROUTE` / `ADMIN_LOGIN_ROUTE`，不再共用单个 `LOGIN_ROUTE`。
+
+守卫跳转口径：
+
+| 场景 | 落点 |
+| --- | --- |
+| 未登录访问需登录的学生页 | `/login?redirect=<fullPath>` |
+| 未登录访问 `/admin/**` | `/admin/login?redirect=<fullPath>` |
+| 已登录学生访问 `/admin/**` | 拦回 `/`，提示「后台管理页面仅管理员可访问」 |
+| 已登录访问任一登录页或注册页 | 学生回 `/`，管理员回 `/admin/items` |
+| 登录 / 注册成功 | `redirect` 为站内合法路径则回跳；否则学生 `/`、管理员 `/admin/items` |
+| 角色与入口不符 | 清会话，留在原登录页并提示从另一入口登录 |
+
+**注册口径（LF-021 补充）**：需求 §5.1.1 第 2 条原文未裁定注册细则，按最简可运行方案实现，不新增强制规则。
+
+- 入口只在学生侧：大厅右上角「登录 / 注册」两按钮，登录页底部「还没注册？去注册」；管理员入口不出现注册链接。
+- 字段只三个：学号（唯一，**唯一的登录凭据**）、昵称、密码 + 确认密码（前端一致性校验）。**不收集真实姓名**，昵称只用于站内展示（如大厅「XX，你好」）。
+- 登录口径：**学生只填学号**，登录框标签即「学号」，不提供 `student` 之类字母账号；管理员用账号名 `admin` 走 `/admin/login`，两者互不串用。
+- 字段规则（暂定值，不作文档硬指标，数值集中在 `config`、正则集中在 `utils/account-rules`，前端与后端/ mock 同一套）：
+  - 学号：固定 **10 位纯数字**，全角数字先转半角，唯一性由服务端查。
+  - 昵称：**2～8 个字符**（按 Unicode 码点计），只允许中英文、数字、下划线、连字符；空格只能单个且不能出现在首尾；**禁止纯数字**（避免与学号混淆）；**允许重名**。
+  - 密码：**8～64 位 ASCII 可见字符**（不含空格与中文），至少同时含字母和数字；不得与学号相同；不做 trim（首尾空格是密码的一部分）。
+- 接口 `POST /auth/register` 只产生 `STUDENT` 角色，**不接受 `role` 入参**，管理员账号不走自助注册；学号重复返回 `30008`。
+- 注册成功直接下发会话（与登录同构），前端 `setSession` 后回大厅，不让用户再登一次。
+- 不做验证码、邮箱/手机校验、密码复杂度分级、昵称敏感词库、昵称唯一性：原文未裁定，不新增细则。
+
+**认领申请口径（LF-025）**：需求 §5.1.5 只要求「说明遗失情况」，字段与校验按最小可核验方案实现。
+
+- 入口在详情页：`AVAILABLE` + 已登录 + 非发布者时出现「申请认领」，表单**内联展开**，不新增路由、不跳页。
+- 三项必填：遗失日期（`YYYY-MM-DD`，不晚于今天）、遗失地点、未公开特征说明；数值在 `config`，校验在 `utils/claim-form`（页面与 mock 共用）。
+- 同一物品同一人只允许 1 条有效申请（`30003`）：已有申请时详情页只显示「已申请」，补充材料在原申请内完成（`/my/claims`），**不新建第二条**。
+- 申请内容只给发布者与管理员看，不进大厅与公开详情；详情接口只回带 `myClaim: { id, claimStatus }` 供按钮态使用。
+- 材料图片本轮不做；`proofImages` 字段先不落地。
 
 路由路径与接口路径是两套，不要互相照抄。
+
+**剩余待裁定：照片涂抹页无独立 URL。** 见 §2 `pages/mask-editor/` 说明，暂作 `/publish` 内步骤。
 
 ## 7. 禁止事项
 

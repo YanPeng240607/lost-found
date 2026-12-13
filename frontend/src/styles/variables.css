@@ -1,0 +1,36 @@
+/* 设计变量：颜色、间距、字号。组件与页面只用变量，不写裸值 */
+:root {
+  --lf-color-primary: #2563eb;
+  --lf-color-primary-hover: #1d4ed8;
+  --lf-color-text: #1f2933;
+  --lf-color-text-secondary: #5b6b7b;
+  --lf-color-text-muted: #8a97a5;
+  --lf-color-bg: #f6f8fb;
+  --lf-color-surface: #ffffff;
+  --lf-color-border: #e3e8ef;
+
+  --lf-color-danger: #c0392b;
+  --lf-color-danger-border: #f2c2bc;
+  --lf-color-success: #1f7a4d;
+  --lf-color-success-border: #b6e0c9;
+  --lf-color-warning: #b7791f;
+
+  --lf-radius-sm: 4px;
+  --lf-radius-md: 8px;
+  --lf-radius-lg: 12px;
+
+  --lf-spacing-xs: 4px;
+  --lf-spacing-sm: 8px;
+  --lf-spacing-md: 16px;
+  --lf-spacing-lg: 24px;
+  --lf-spacing-xl: 32px;
+
+  --lf-font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
+    'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  --lf-font-size-sm: 12px;
+  --lf-font-size-base: 14px;
+  --lf-font-size-lg: 16px;
+  --lf-font-size-xl: 20px;
+
+  --lf-shadow-md: 0 6px 20px rgb(31 41 51 / 12%);
+}

@@ -1,0 +1,94 @@
+/* 全局样式入口：只放变量、重置与跨页面基础样式，页面私有样式写在自己文件里 */
+
+@import './variables.css';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--lf-color-bg);
+  color: var(--lf-color-text);
+  font-family: var(--lf-font-family);
+  font-size: var(--lf-font-size-base);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--lf-color-primary);
+  text-decoration: none;
+}
+
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+/* 页面容器：脚手架阶段空页面也有最小高度，便于肉眼确认路由切换生效 */
+.page {
+  min-height: 100%;
+  padding: var(--lf-spacing-lg);
+}
+
+/* ---------------- 全局提示（utils/toast.ts 使用） ---------------- */
+
+.lf-toast-container {
+  position: fixed;
+  top: 24px;
+  left: 50%;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.lf-toast {
+  max-width: min(90vw, 480px);
+  padding: 10px 16px;
+  border: 1px solid var(--lf-color-border);
+  border-radius: var(--lf-radius-md);
+  background: #fff;
+  box-shadow: var(--lf-shadow-md);
+  font-size: var(--lf-font-size-base);
+  line-height: 1.5;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.lf-toast--error {
+  border-color: var(--lf-color-danger-border);
+  color: var(--lf-color-danger);
+}
+
+.lf-toast--success {
+  border-color: var(--lf-color-success-border);
+  color: var(--lf-color-success);
+}
+
+.lf-toast--info {
+  color: var(--lf-color-text-secondary);
+}
+
+.lf-toast--leaving {
+  opacity: 0;
+  transform: translateY(-6px);
+}
