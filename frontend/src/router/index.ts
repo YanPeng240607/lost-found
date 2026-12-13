@@ -5,7 +5,7 @@
  *
  * 守卫三条规则：
  * ① 需要登录的页面未登录 → 按目标区域跳对应登录入口，并带 redirect 便于登录后回跳；
- * ② 已登录访问登录页 → 按角色回各自首页，不在登录页打转；
+ * ② 已登录访问登录页 / 注册页 → 按角色回各自首页，不在入口页打转；
  * ③ 普通学生访问 /admin 开头的地址 → 直接拦截，禁止进入后台管理页面。
  */
 import { createRouter, createWebHistory } from 'vue-router'
@@ -14,7 +14,7 @@ import { HALL_ROUTE } from '@/constants/config'
 import { MESSAGES } from '@/constants/messages'
 import {
   isAdminArea,
-  isLoginPath,
+  isGuestOnlyPath,
   resolveHomeRoute,
   resolveLoginRoute,
 } from '@/utils/auth-route'
@@ -88,6 +88,12 @@ const routes: RouteRecordRaw[] = [
     meta: { title: '学生登录' },
   },
   {
+    path: '/register',
+    name: 'student-register',
+    component: () => import('@/pages/register/index.vue'),
+    meta: { title: '学生注册' },
+  },
+  {
     path: '/admin/login',
     name: 'admin-login',
     component: () => import('@/pages/admin/login.vue'),
@@ -141,8 +147,8 @@ router.beforeEach((to) => {
     return toLogin(to)
   }
 
-  // ② 登录页：已登录不再停留，按角色回各自首页；未登录放行（登录入口必须可达）
-  if (isLoginPath(to.path)) {
+  // ② 登录页 / 注册页：已登录不再停留，按角色回各自首页；未登录放行（入口必须可达）
+  if (isGuestOnlyPath(to.path)) {
     return loggedIn ? { path: resolveHomeRoute(getRole()) } : true
   }
 

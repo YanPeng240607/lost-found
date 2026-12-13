@@ -16,6 +16,7 @@ import { MOCK_DELAY_MS } from '@/constants/config'
 import { MESSAGES } from '@/constants/messages'
 import { itemMockRoutes } from './items.mock'
 import { authMockRoutes } from './auth.mock'
+import { claimMockRoutes } from './claims.mock'
 
 export type HttpMethod = 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE'
 
@@ -54,7 +55,7 @@ export interface MockRoute {
 }
 
 /** 新增 mock 只需把路由数组加进这里 */
-const mockRoutes: MockRoute[] = [...itemMockRoutes, ...authMockRoutes]
+const mockRoutes: MockRoute[] = [...itemMockRoutes, ...authMockRoutes, ...claimMockRoutes]
 
 interface CompiledPath {
   regex: RegExp

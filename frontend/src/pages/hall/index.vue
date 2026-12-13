@@ -8,11 +8,36 @@
     <header class="hall__head">
       <div>
         <h1 class="hall__title">{{ MESSAGES.HALL_TITLE }}</h1>
-        <p class="hall__subtitle">{{ MESSAGES.HALL_LOGIN_TIP }}</p>
+        <p class="hall__subtitle">{{ subtitle }}</p>
       </div>
-      <RouterLink v-if="!loggedIn" class="hall__login" :to="STUDENT_LOGIN_ROUTE">
-        {{ MESSAGES.LOGIN_GO }}
-      </RouterLink>
+
+      <!-- 右上角账号区：未登录给登录/注册，已登录给个人入口与退出 -->
+      <nav class="hall__account" :aria-label="MESSAGES.HALL_TITLE">
+        <template v-if="logged">
+          <RouterLink class="hall__account-btn" :to="MY_ITEMS_ROUTE">
+            {{ MESSAGES.HALL_MY_ITEMS }}
+          </RouterLink>
+          <RouterLink class="hall__account-btn" :to="MY_CLAIMS_ROUTE">
+            {{ MESSAGES.HALL_MY_CLAIMS }}
+          </RouterLink>
+          <button
+            class="hall__account-btn hall__account-btn--plain"
+            type="button"
+            :disabled="loggingOut"
+            @click="onLogout"
+          >
+            {{ MESSAGES.HALL_LOGOUT }}
+          </button>
+        </template>
+        <template v-else>
+          <RouterLink class="hall__account-btn" :to="STUDENT_LOGIN_ROUTE">
+            {{ MESSAGES.HALL_LOGIN }}
+          </RouterLink>
+          <RouterLink class="hall__account-btn hall__account-btn--primary" :to="STUDENT_REGISTER_ROUTE">
+            {{ MESSAGES.HALL_REGISTER }}
+          </RouterLink>
+        </template>
+      </nav>
     </header>
 
     <form class="hall__filters" @submit.prevent="applyFilters">
@@ -98,14 +123,28 @@
 
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
-import { RouterLink } from 'vue-router'
+import { RouterLink, useRouter } from 'vue-router'
 import ItemCard from '@/components/ItemCard.vue'
+import { logout } from '@/api/auth'
 import { fetchItemList } from '@/api/items'
 import type { ItemSummary } from '@/api/types'
 import { ITEM_CATEGORIES } from '@/constants/categories'
-import { PAGE_SIZE_DEFAULT, STUDENT_LOGIN_ROUTE } from '@/constants/config'
-import { formatHallTotal, formatPageInfo, MESSAGES } from '@/constants/messages'
-import { isLoggedIn } from '@/utils/session'
+import {
+  HALL_ROUTE,
+  MY_CLAIMS_ROUTE,
+  MY_ITEMS_ROUTE,
+  PAGE_SIZE_DEFAULT,
+  STUDENT_LOGIN_ROUTE,
+  STUDENT_REGISTER_ROUTE,
+} from '@/constants/config'
+import {
+  formatHallGreeting,
+  formatHallTotal,
+  formatPageInfo,
+  MESSAGES,
+} from '@/constants/messages'
+import { clearSession, sessionState } from '@/utils/session'
+import { toast } from '@/utils/toast'
 import { ApiError } from '@/utils/request'
 
 /** 筛选条件：只在点「筛选」时提交，避免每次输入都打请求 */
@@ -122,7 +161,15 @@ const page = ref(1)
 const size = PAGE_SIZE_DEFAULT
 const loading = ref(false)
 const errorText = ref('')
-const loggedIn = isLoggedIn()
+const loggingOut = ref(false)
+const router = useRouter()
+
+/** 登录态读响应式镜像：登录 / 退出后右上角立即切换，不用刷新页面 */
+const logged = computed(() => sessionState.value !== null)
+const subtitle = computed(() => {
+  const user = sessionState.value?.user
+  return user ? formatHallGreeting(user.nickname) : MESSAGES.HALL_LOGIN_TIP
+})
 
 const pageCount = computed(() => Math.max(1, Math.ceil(total.value / size)))
 
@@ -180,6 +227,30 @@ function goToPage(target: number): void {
   void load()
 }
 
+/**
+ * 退出登录：先通知服务端失效会话，失败也照清本地——
+ * 网络断了必须还能退出，否则用户被困在登录态里。
+ * 退出后回到大厅（可能正停在需登录页，不能留在原地）。
+ */
+async function onLogout(): Promise<void> {
+  if (loggingOut.value) return
+  loggingOut.value = true
+
+  try {
+    await logout({ silent: true })
+  } catch {
+    // 服务端不可达不阻塞退出，本地会话照清
+  } finally {
+    clearSession()
+    loggingOut.value = false
+  }
+
+  toast.success(MESSAGES.HALL_LOGOUT_SUCCESS)
+  if (router.currentRoute.value.path !== HALL_ROUTE) {
+    void router.replace(HALL_ROUTE)
+  }
+}
+
 onMounted(() => {
   void load()
 })
@@ -194,6 +265,7 @@ onMounted(() => {
 
 .hall__head {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--lf-spacing-md);
   align-items: flex-start;
   justify-content: space-between;
@@ -210,12 +282,52 @@ onMounted(() => {
   font-size: var(--lf-font-size-sm);
 }
 
-.hall__login {
+/* 右上角账号区：未登录「登录 / 注册」，已登录「我的发布 / 我的认领 / 退出登录」 */
+.hall__account {
+  display: flex;
   flex: none;
-  padding: 6px 14px;
-  border: 1px solid var(--lf-color-primary);
+  flex-wrap: wrap;
+  gap: var(--lf-spacing-xs);
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.hall__account-btn {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 14px;
+  border: 1px solid var(--lf-color-border);
   border-radius: var(--lf-radius-sm);
+  background: var(--lf-color-surface);
+  color: var(--lf-color-text);
+  font: inherit;
   font-size: var(--lf-font-size-sm);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.hall__account-btn:hover:not(:disabled) {
+  border-color: var(--lf-color-primary);
+  color: var(--lf-color-primary);
+}
+
+.hall__account-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.hall__account-btn--primary {
+  border-color: var(--lf-color-primary);
+  background: var(--lf-color-primary);
+  color: #fff;
+}
+
+.hall__account-btn--primary:hover:not(:disabled) {
+  border-color: var(--lf-color-primary-hover);
+  background: var(--lf-color-primary-hover);
+  color: #fff;
 }
 
 .hall__filters {

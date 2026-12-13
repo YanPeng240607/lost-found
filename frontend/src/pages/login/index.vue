@@ -1,4 +1,4 @@
-<!-- 学生登录（/login，LF-021）：只接受学生账号；登录成功建立学生会话 -->
+<!-- 学生登录（/login，LF-021）：只接受学生学号登录；登录成功建立学生会话 -->
 <template>
   <LoginForm :role="UserRole.STUDENT" />
 </template>

@@ -36,3 +36,6 @@ tmp_uploads/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Office 打开文档时产生的锁文件（WPS / Excel）
+~$*

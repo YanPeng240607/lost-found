@@ -10,12 +10,13 @@
  * mock 是「后端行为的模拟」，不是假数据兜底：切真实后端时把 mock/index.ts 的
  * MODULE_SWITCH.items 置 false（或 VITE_USE_MOCK=false），api/ 与页面零改动。
  */
-import type { ItemDetail, ItemSummary, PageResult } from '@/api/types'
+import type { ApiResponse, ItemDetail, ItemSummary, PageResult } from '@/api/types'
 import { ITEM_STATUS_VISIBLE_IN_HALL, ItemStatus } from '@/constants/status'
 import { ErrorCode } from '@/constants/error-code'
 import { PAGE_SIZE_DEFAULT, PAGE_SIZE_MAX } from '@/constants/config'
 import { UserRole } from '@/constants/enums'
 import { getSession } from '@/utils/session'
+import { findEffectiveClaim } from './claims.data'
 import { fail, ok, type MockRoute } from './index'
 
 /** 种子数据：公共字段 + 归属人；其余字段由默认值补齐 */
@@ -47,7 +48,7 @@ const seeds: SeedItem[] = [
     pickupPlace: '体育馆一楼更衣室外长椅',
     pickupDate: '2026-12-07',
     itemStatus: ItemStatus.SENT_BACK,
-    coverImageUrl: null,
+    coverImageUrl: '/uploads/items/5_20261207211000.png',
     description: '袖口有磨损，口袋内有一张超市小票，已被退回待修改。',
     createdAt: '2026-12-07T21:10:00+08:00',
     publisherId: 1001,
@@ -308,6 +309,7 @@ const items: ItemDetail[] = seeds.map((seed) => ({
   publisherDeclaredReturned: false,
   sendBackReason: null,
   closeReason: null,
+  images: seed.coverImageUrl ? [seed.coverImageUrl] : [],
   ...seed,
 }))
 
@@ -315,6 +317,14 @@ const items: ItemDetail[] = seeds.map((seed) => ({
 function toSummary(item: ItemDetail): ItemSummary {
   const { id, title, category, pickupPlace, pickupDate, itemStatus, coverImageUrl, description, createdAt } = item
   return { id, title, category, pickupPlace, pickupDate, itemStatus, coverImageUrl, description, createdAt }
+}
+
+/**
+ * 供 claims.mock 复用：认领申请要按 itemId 校验物品状态与发布者，还要带标题给列表。
+ * 不导出整个数组，避免别的模块直接改状态绕过接口。
+ */
+export function findMockItem(id: number): ItemDetail | undefined {
+  return items.find((item) => item.id === id)
 }
 
 function readString(value: string | undefined): string {
@@ -367,6 +377,7 @@ function toPublicDetail(item: ItemDetail): ItemDetail {
   delete detail.sendBackReason
   delete detail.closeReason
   delete detail.publisherDeclaredReturned
+  delete detail.myClaim
   return detail
 }
 
@@ -386,7 +397,104 @@ function getItemDetail(ctx: { params: Record<string, string> }) {
     return fail(ErrorCode.NOT_FOUND, '该物品不存在或已被发布者关闭')
   }
 
-  return ok(isOwner || isAdmin ? item : toPublicDetail(item))
+  if (isOwner || isAdmin) return ok(item)
+
+  const publicDetail = toPublicDetail(item)
+  // 只有登录人自己的申请才回带：详情页据此显示「已申请」而不是再给一次申请入口
+  if (viewer) {
+    const mine = findEffectiveClaim(item.id, viewer.id)
+    publicDetail.myClaim = mine ? { id: mine.id, claimStatus: mine.claimStatus } : null
+  }
+  return ok(publicDetail)
+}
+
+/**
+ * 写接口的公共校验：存在性、登录、归属。
+ * 返回 null 表示通过，否则返回可直接交给 request.ts 展示的失败响应。
+ */
+function assertOwner(
+  id: string | undefined,
+  action: string,
+): { item: ItemDetail } | { error: ApiResponse<null> } {
+  const parsed = Number.parseInt(id ?? '', 10)
+  const item = items.find((candidate) => candidate.id === parsed)
+  if (!item) return { error: fail(ErrorCode.NOT_FOUND, '该物品不存在或已被发布者关闭') }
+
+  const viewer = getSession()?.user
+  if (!viewer) return { error: fail(ErrorCode.UNAUTHORIZED, '请先登录后再操作') }
+  if (viewer.id !== item.publisherId) {
+    return { error: fail(ErrorCode.NOT_OWNER, `只有发布者才能${action}`) }
+  }
+  return { item }
+}
+
+/** 每个物品已上传的图片计数，用来生成稳定的假路径 */
+const uploadedImageCount = new Map<number, number>()
+
+/** 上传处理后的图片：mock 不解析 multipart，按「已收到一张处理图」模拟 */
+function uploadItemImage(ctx: { params: Record<string, string> }) {
+  const checked = assertOwner(ctx.params.id, '上传该物品的图片')
+  if ('error' in checked) return checked.error
+
+  const { item } = checked
+  const count = (uploadedImageCount.get(item.id) ?? 0) + 1
+  uploadedImageCount.set(item.id, count)
+
+  const url = `/uploads/items/${item.id}_${count}_masked.jpg`
+  item.images = [...(item.images ?? []), url]
+  item.coverImageUrl = item.coverImageUrl ?? url
+  return ok({ url }, '已上传')
+}
+
+/** PATCH /items/:id：待审核只允许回填图片；已退回可改全部字段 */
+function updateItem(ctx: { params: Record<string, string>; body?: unknown }) {
+  const checked = assertOwner(ctx.params.id, '修改该发布')
+  if ('error' in checked) return checked.error
+
+  const { item } = checked
+  const payload = (ctx.body ?? {}) as Partial<ItemDetail>
+  const images = Array.isArray(payload.images) ? payload.images : null
+
+  if (item.itemStatus === ItemStatus.PENDING_AUDIT) {
+    // A3 裁定「先建单后传图」：建单后紧接着回填图片是允许的，其它字段等审核结果
+    if (!images) {
+      return fail(ErrorCode.STATUS_NOT_ALLOWED, '待审核的发布只能回填图片，其它修改请等待审核结果')
+    }
+    item.images = images
+    item.coverImageUrl = images[0] ?? item.coverImageUrl
+    return ok(item, '图片已保存')
+  }
+
+  if (item.itemStatus !== ItemStatus.SENT_BACK) {
+    return fail(ErrorCode.STATUS_NOT_ALLOWED, '只有被退回的发布可以修改')
+  }
+
+  if (typeof payload.title === 'string') item.title = payload.title
+  if (typeof payload.category === 'string') item.category = payload.category
+  if (typeof payload.pickupPlace === 'string') item.pickupPlace = payload.pickupPlace
+  if (typeof payload.pickupDate === 'string') item.pickupDate = payload.pickupDate
+  if (typeof payload.description === 'string') item.description = payload.description
+  if (typeof payload.hiddenFeature === 'string') item.hiddenFeature = payload.hiddenFeature
+  if (images) {
+    item.images = images
+    item.coverImageUrl = images[0] ?? null
+  }
+  return ok(item, '已保存修改')
+}
+
+/** POST /items/:id/resubmit：已退回 → 待审核 */
+function resubmitItem(ctx: { params: Record<string, string> }) {
+  const checked = assertOwner(ctx.params.id, '重新提交该发布')
+  if ('error' in checked) return checked.error
+
+  const { item } = checked
+  if (item.itemStatus !== ItemStatus.SENT_BACK) {
+    return fail(ErrorCode.STATUS_NOT_ALLOWED, '只有被退回的发布可以重新提交')
+  }
+
+  item.itemStatus = ItemStatus.PENDING_AUDIT
+  item.sendBackReason = null
+  return ok(toSummary(item), '已重新提交，等待管理员审核')
 }
 
 export const itemMockRoutes: MockRoute[] = [
@@ -421,6 +529,7 @@ export const itemMockRoutes: MockRoute[] = [
         pickupDate: payload.pickupDate ?? new Date().toISOString().slice(0, 10),
         itemStatus: ItemStatus.PENDING_AUDIT,
         coverImageUrl: null,
+        images: [],
         description: payload.description ?? '',
         createdAt: new Date().toISOString(),
         publisherId: owner,
@@ -433,5 +542,26 @@ export const itemMockRoutes: MockRoute[] = [
       items.push(created)
       return ok(toSummary(created), '已提交，等待管理员审核')
     },
+  },
+  {
+    module: 'items',
+    method: 'POST',
+    path: '/items/:id/images',
+    description: '上传处理后的图片：POST /api/v1/items/:id/images（原图不得上传）',
+    handler: uploadItemImage,
+  },
+  {
+    module: 'items',
+    method: 'PATCH',
+    path: '/items/:id',
+    description: '修改发布：PATCH /api/v1/items/:id（待审核仅回填图片，已退回可改字段）',
+    handler: updateItem,
+  },
+  {
+    module: 'items',
+    method: 'POST',
+    path: '/items/:id/resubmit',
+    description: '重新提交：POST /api/v1/items/:id/resubmit（SENT_BACK → PENDING_AUDIT）',
+    handler: resubmitItem,
   },
 ]

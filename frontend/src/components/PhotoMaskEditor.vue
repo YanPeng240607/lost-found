@@ -67,7 +67,7 @@
     </div>
 
     <footer v-if="imageReady" class="mask__foot">
-      <label class="mask__confirm">
+      <label v-if="showConfirm" class="mask__confirm">
         <input
           type="checkbox"
           class="mask__confirm-box"
@@ -77,6 +77,7 @@
         />
         <span>{{ MESSAGES.PHOTO_MASK_CONFIRM }}</span>
       </label>
+      <p v-else class="mask__confirm-hint">{{ MESSAGES.MASK_DONE_NO_CONFIRM_HINT }}</p>
 
       <button
         type="button"
@@ -127,12 +128,18 @@ const props = withDefaults(
     file: File
     confirmed?: boolean
     disabled?: boolean
+    /**
+     * 是否在组件内渲染涂抹确认勾选项（默认渲染）。
+     * 多图流程由发布表单统一勾选一次，此时传 false，组件只负责涂抹与导出。
+     */
+    showConfirm?: boolean
     /** 处理后文件大小上限，默认取 UPLOAD_MAX_MB */
     maxBytes?: number
   }>(),
   {
     confirmed: false,
     disabled: false,
+    showConfirm: true,
     maxBytes: UPLOAD_MAX_MB * 1024 * 1024,
   },
 )
@@ -378,7 +385,8 @@ function maskedFileName(originalName: string): string {
 }
 
 async function finish(): Promise<void> {
-  if (!props.confirmed) {
+  // 多图流程把确认勾选收到表单层统一做一次，这里不再拦；单图用法仍要求先勾选
+  if (props.showConfirm && !props.confirmed) {
     toast.error(formatMaskConfirmRequired())
     return
   }
@@ -578,8 +586,16 @@ onBeforeUnmount(releaseImage)
   cursor: pointer;
 }
 
-.mask__confirm-box {
-  flex: none;
+.mask__confirm-hint {
+  flex: 1;
+  min-width: 240px;
+  margin: 0;
+  color: var(--lf-color-text-muted);
+  font-size: var(--lf-font-size-sm);
+  line-height: 1.5;
+}
+
+.mask__confirm-box {  flex: none;
   width: 16px;
   height: 16px;
   margin-top: 2px;
