@@ -17,6 +17,7 @@ import { MESSAGES } from '@/constants/messages'
 import { itemMockRoutes } from './items.mock'
 import { authMockRoutes } from './auth.mock'
 import { claimMockRoutes } from './claims.mock'
+import { appointmentMockRoutes } from './appointments.mock'
 
 export type HttpMethod = 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE'
 
@@ -55,7 +56,12 @@ export interface MockRoute {
 }
 
 /** 新增 mock 只需把路由数组加进这里 */
-const mockRoutes: MockRoute[] = [...itemMockRoutes, ...authMockRoutes, ...claimMockRoutes]
+const mockRoutes: MockRoute[] = [
+  ...itemMockRoutes,
+  ...authMockRoutes,
+  ...claimMockRoutes,
+  ...appointmentMockRoutes,
+]
 
 interface CompiledPath {
   regex: RegExp
@@ -139,14 +145,31 @@ export function createTraceId(): string {
   return `${date}-${time}-${rand}`
 }
 
-/** 成功响应：结构必须与 03-api.md §2 一致 */
+/**
+ * 成功响应：结构必须与 03-api.md §2 一致
+ *
+ * data 一律深拷贝一份再返回，模拟真实 HTTP 的 JSON 序列化：
+ * mock 直接返回内存里的对象会让页面拿到同一个引用，`item.value = detail` 变成
+ * 「赋同一个对象」而不触发更新，页面上的计算属性就会停在旧值上。
+ */
 export function ok<T>(data: T, message = 'ok'): ApiResponse<T> {
-  return { code: 0, message, data, traceId: createTraceId() }
+  return { code: 0, message, data: clone(data), traceId: createTraceId() }
 }
 
 /** 失败响应：code 取自 constants/error-code.ts，message 必须是可读原因 */
 export function fail(code: number, message: string): ApiResponse<null> {
   return { code, message, data: null, traceId: createTraceId() }
+}
+
+/**
+ * 深拷贝响应数据。
+ * 优先用 structuredClone（浏览器与 Node 17+ 都支持），
+ * 退回到 JSON 往返，保证任何环境都能拿到独立副本。
+ */
+function clone<T>(value: T): T {
+  if (value === null || typeof value !== 'object') return value
+  if (typeof structuredClone === 'function') return structuredClone(value)
+  return JSON.parse(JSON.stringify(value)) as T
 }
 
 /**

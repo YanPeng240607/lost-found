@@ -73,6 +73,20 @@ export const CLAIM_DESCRIPTION_MAX = 200
 /** 核验原因上限（要求补充 / 拒绝 / 申请复核共用）：一句话说清即可 */
 export const CLAIM_REASON_MAX = 100
 
+/** 交接预约（暂定值；06 §3 表要求与后端同名同值） */
+/** 校内公共地点上限：一句话说清在哪见面，不要求与拾得地点一致 */
+export const APPOINTMENT_PLACE_MAX = 30
+/** 简短备注上限（可选字段，《规格》§5.1.8 第 1 条） */
+export const APPOINTMENT_NOTE_MAX = 100
+/**
+ * 可选的整点时间段：08:00 至 21:00（含首尾）。
+ * 需求只要求「时间段」，未规定粒度；取整点是为了两边说法一致、也便于排序。
+ */
+export const APPOINTMENT_HOUR_START = 8
+export const APPOINTMENT_HOUR_END = 21
+/** 取消预约 / 放弃认领的原因上限，与核验原因同口径 */
+export const APPOINTMENT_REASON_MAX = 100
+
 /** 请求层默认值 */
 export const REQUEST_TIMEOUT_MS = 15_000
 /** mock 模拟网络延迟，避免开发期请求快到看不出加载态 */

@@ -9,17 +9,19 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import {
+  AppointmentStatus,
   ClaimStatus,
   ItemStatus,
+  getAppointmentStatusLabel,
   getClaimStatusLabel,
   getItemStatusLabel,
 } from '@/constants/status'
 
 const props = withDefaults(
   defineProps<{
-    status: ItemStatus | ClaimStatus | string
-    /** item：物品状态（默认）；claim：认领申请状态 */
-    kind?: 'item' | 'claim'
+    status: ItemStatus | ClaimStatus | AppointmentStatus | string
+    /** item：物品状态（默认）；claim：认领申请状态；appointment：预约方案状态 */
+    kind?: 'item' | 'claim' | 'appointment'
   }>(),
   { kind: 'item' },
 )
@@ -42,11 +44,21 @@ const TONE: Record<string, string> = {
   [ClaimStatus.UNDER_REVIEW]: 'info',
   [ClaimStatus.COMPLETED]: 'done',
   [ClaimStatus.ENDED]: 'muted',
+  [AppointmentStatus.PENDING_REPLY]: 'pending',
+  [AppointmentStatus.CONFIRMED]: 'info',
+  [AppointmentStatus.SUPERSEDED]: 'muted',
+  [AppointmentStatus.EXPIRED]: 'warning',
+  [AppointmentStatus.CANCELLED]: 'danger',
 }
 
-const label = computed(() =>
-  props.kind === 'claim' ? getClaimStatusLabel(props.status) : getItemStatusLabel(props.status),
-)
+/** 三种状态表互不重叠，按 kind 取对应文案 */
+const LABEL_OF: Record<'item' | 'claim' | 'appointment', (status: string) => string> = {
+  item: getItemStatusLabel,
+  claim: getClaimStatusLabel,
+  appointment: getAppointmentStatusLabel,
+}
+
+const label = computed(() => LABEL_OF[props.kind](props.status))
 const tone = computed(() => TONE[props.status] ?? 'muted')
 </script>
 

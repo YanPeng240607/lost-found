@@ -56,7 +56,7 @@ export const ITEM_STATUS_VISIBLE_IN_HALL: readonly ItemStatus[] = [
   ItemStatus.PENDING_HANDOVER,
 ]
 
-/** 物品状态流转白名单（04-status.md §2，共 12 条边） */
+/** 物品状态流转白名单（04-status.md §2，共 13 条边） */
 export const ITEM_STATUS_TRANSITIONS: Readonly<Record<ItemStatus, readonly ItemStatus[]>> = {
   [ItemStatus.PENDING_AUDIT]: [ItemStatus.AVAILABLE, ItemStatus.SENT_BACK],
   [ItemStatus.SENT_BACK]: [ItemStatus.PENDING_AUDIT],
@@ -69,6 +69,13 @@ export const ITEM_STATUS_TRANSITIONS: Readonly<Record<ItemStatus, readonly ItemS
   ],
   [ItemStatus.PENDING_HANDOVER]: [
     ItemStatus.RETURNED,
+    /**
+     * 取消本次认领（04-status.md §2，依据《规格》§5.1.8 第 6 条：
+     * 「一方爽约或预约已过期…可重新预约或取消本次认领」）。
+     * 条件与 CLAIMING → AVAILABLE 相同：custody_confirmed 且无未决争议，
+     * 并须同时作废已确认的预约，不得自动指定下一名申请人。
+     */
+    ItemStatus.AVAILABLE,
     ItemStatus.CLOSED,
     ItemStatus.CLOSED_ABNORMAL,
   ],
@@ -176,4 +183,81 @@ export function canTransitClaimStatus(from: ClaimStatus, to: ClaimStatus): boole
 /** 物品是否还接受新的认领申请（只有 AVAILABLE 接受，见 04-status.md §1） */
 export function canSubmitClaim(status: ItemStatus): boolean {
   return status === ItemStatus.AVAILABLE
+}
+
+/* ------------------------------------------------------------------ */
+/* 预约方案（appointments.appointment_status，04-status.md §8）          */
+/* ------------------------------------------------------------------ */
+
+/**
+ * 预约方案状态。
+ *
+ * 与物品/申请状态分开：预约只描述「这次约定的时间地点」是否有效，
+ * 它失效不代表认领结束，也不改物品状态（《规格》§5.1.8 第 5、6 条）。
+ */
+export enum AppointmentStatus {
+  /** 待回复：一方已提出，等另一方接受或改约 */
+  PENDING_REPLY = 'PENDING_REPLY',
+  /** 已生效：对方接受，物品进入待交接 */
+  CONFIRMED = 'CONFIRMED',
+  /** 已失效：被新的改约方案替换（同一物品同时只保留一份待回复方案） */
+  SUPERSEDED = 'SUPERSEDED',
+  /** 已超时：超过建议回复时限，只失效该提案 */
+  EXPIRED = 'EXPIRED',
+  /** 已取消：任一方取消，须通知对方 */
+  CANCELLED = 'CANCELLED',
+}
+
+/** 预约状态 → 中文显示名（不得改写，见 04-status.md §8） */
+export const APPOINTMENT_STATUS_LABEL: Record<AppointmentStatus, string> = {
+  [AppointmentStatus.PENDING_REPLY]: '待回复',
+  [AppointmentStatus.CONFIRMED]: '已生效',
+  [AppointmentStatus.SUPERSEDED]: '已失效',
+  [AppointmentStatus.EXPIRED]: '已超时',
+  [AppointmentStatus.CANCELLED]: '已取消',
+}
+
+/** 预约终态：不再流转，只作为历史记录展示 */
+export const APPOINTMENT_STATUS_TERMINAL: readonly AppointmentStatus[] = [
+  AppointmentStatus.SUPERSEDED,
+  AppointmentStatus.EXPIRED,
+  AppointmentStatus.CANCELLED,
+]
+
+/**
+ * 预约状态流转白名单（04-status.md §9）
+ * 注意：CONFIRMED → EXPIRED 表示「到点未交接」，物品仍停在待交接，
+ * 两人可重新提方案，不得当作已归还（04-status.md §5 红线）。
+ */
+export const APPOINTMENT_STATUS_TRANSITIONS: Readonly<
+  Record<AppointmentStatus, readonly AppointmentStatus[]>
+> = {
+  [AppointmentStatus.PENDING_REPLY]: [
+    AppointmentStatus.CONFIRMED,
+    AppointmentStatus.SUPERSEDED,
+    AppointmentStatus.EXPIRED,
+    AppointmentStatus.CANCELLED,
+  ],
+  [AppointmentStatus.CONFIRMED]: [AppointmentStatus.CANCELLED, AppointmentStatus.EXPIRED],
+  [AppointmentStatus.SUPERSEDED]: [],
+  [AppointmentStatus.EXPIRED]: [],
+  [AppointmentStatus.CANCELLED]: [],
+}
+
+/** 预约状态转中文 */
+export function getAppointmentStatusLabel(status: AppointmentStatus | string): string {
+  return APPOINTMENT_STATUS_LABEL[status as AppointmentStatus] ?? UNKNOWN_STATUS_LABEL
+}
+
+/** 预约状态是否允许流转到目标状态 */
+export function canTransitAppointmentStatus(
+  from: AppointmentStatus,
+  to: AppointmentStatus,
+): boolean {
+  return APPOINTMENT_STATUS_TRANSITIONS[from]?.includes(to) ?? false
+}
+
+/** 是否还等着回复：只有待回复的提案能被接受或改约 */
+export function isAppointmentPending(status: AppointmentStatus | string): boolean {
+  return status === AppointmentStatus.PENDING_REPLY
 }
