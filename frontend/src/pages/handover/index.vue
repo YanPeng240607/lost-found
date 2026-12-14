@@ -46,7 +46,11 @@
         </p>
       </section>
 
-      <p v-if="role === 'other'" class="hdv__banner">{{ MESSAGES.HANDOVER_ADMIN_READONLY }}</p>
+      <!-- 争议冻结提示优先于只读提示：冻结期间双方都不能核销或重新生成码 -->
+      <p v-if="disputed" class="hdv__banner hdv__banner--warning">
+        {{ MESSAGES.HANDOVER_DISPUTED_TIP }}
+      </p>
+      <p v-else-if="role === 'other'" class="hdv__banner">{{ MESSAGES.HANDOVER_ADMIN_READONLY }}</p>
 
       <!-- 已核销：双方看到同一结果，码不再展示 -->
       <section v-if="redeemed" class="hdv__done">
@@ -99,12 +103,18 @@
             v-if="!started"
             class="hdv__btn hdv__btn--primary"
             type="button"
-            :disabled="submitting"
+            :disabled="submitting || disputed"
             @click="doStart"
           >
             {{ submitting ? MESSAGES.HANDOVER_STARTING : MESSAGES.HANDOVER_START }}
           </button>
-          <button v-else class="hdv__btn" type="button" :disabled="submitting" @click="doRefresh">
+          <button
+            v-else
+            class="hdv__btn"
+            type="button"
+            :disabled="submitting || disputed"
+            @click="doRefresh"
+          >
             {{ submitting ? MESSAGES.HANDOVER_CODE_REFRESHING : MESSAGES.HANDOVER_CODE_REFRESH }}
           </button>
           <button class="hdv__btn" type="button" :disabled="submitting" @click="load">
@@ -161,7 +171,39 @@
           </div>
         </template>
       </section>
+
+      <!-- 交接异常（LF-029）：双方可提交，提交后本单冻结；已完成或旁观者不给入口 -->
+      <section
+        v-if="disputed || ((role === 'publisher' || role === 'finder') && !redeemed)"
+        class="hdv__panel"
+      >
+        <h2 class="hdv__section-title">{{ MESSAGES.HANDOVER_ABNORMAL_TITLE }}</h2>
+        <template v-if="!disputed">
+          <p class="hdv__hint">{{ MESSAGES.HANDOVER_ABNORMAL_DESC }}</p>
+          <div class="hdv__actions">
+            <button
+              class="hdv__btn"
+              type="button"
+              :disabled="submitting"
+              @click="reportDialog = true"
+            >
+              {{ MESSAGES.HANDOVER_ABNORMAL_ENTRY }}
+            </button>
+          </div>
+        </template>
+        <p v-else class="hdv__hint">{{ MESSAGES.HANDOVER_DISPUTED_TIP }}</p>
+      </section>
     </template>
+
+    <!-- 提交交接异常：与核销二次确认互不干扰，不会同时打开 -->
+    <ReportDialog
+      v-if="reportDialog && handover"
+      mode="abnormal"
+      :handover-id="handover.id"
+      :item-id="handover.itemId"
+      @close="reportDialog = false"
+      @submitted="onReported"
+    />
 
     <!-- 二次确认：核销不可撤销，先把话说清楚 -->
     <div v-if="dialog" class="hdv__mask" role="dialog" aria-modal="true" @click.self="closeDialog">
@@ -198,6 +240,7 @@ import {
   startHandover,
 } from '@/api/handovers'
 import type { Handover } from '@/api/types'
+import ReportDialog from '@/components/ReportDialog.vue'
 import { HANDOVER_CODE_LENGTH } from '@/constants/config'
 import { MESSAGES } from '@/constants/messages'
 import { ApiError } from '@/utils/request'
@@ -222,6 +265,8 @@ const formError = ref('')
 const code = ref('')
 const dialog = ref(false)
 const dialogError = ref('')
+/** 提交交接异常弹层；核销二次确认仍用上面的 dialog */
+const reportDialog = ref(false)
 
 const myId = computed(() => sessionState.value?.user.id ?? 0)
 
@@ -236,6 +281,8 @@ const role = computed<'publisher' | 'finder' | 'other'>(() => {
 
 const started = computed(() => Boolean(handover.value?.startedAt))
 const redeemed = computed(() => Boolean(handover.value?.redeemedAt))
+/** 一方提交交接异常后服务端写 disputedAt：本单冻结，物品状态不动（04-status §5） */
+const disputed = computed(() => Boolean(handover.value?.disputedAt))
 const attemptsLeft = computed<number | null>(() => handover.value?.codeAttemptsLeft ?? null)
 
 /** 过期判断只在加载/操作后算一次：不做倒计时，服务端核销时才是最终口径 */
@@ -254,18 +301,21 @@ const canRedeem = computed(
     role.value === 'finder' &&
     started.value &&
     !redeemed.value &&
+    !disputed.value &&
     !codeExpired.value &&
     (attemptsLeft.value ?? 0) > 0,
 )
 
 const badgeText = computed(() => {
   if (redeemed.value) return MESSAGES.HANDOVER_STATUS_DONE
+  if (disputed.value) return MESSAGES.HANDOVER_DISPUTED_BADGE
   if (started.value) return MESSAGES.HANDOVER_STATUS_PENDING
   return MESSAGES.HANDOVER_STATUS_NOT_STARTED
 })
 
 const badgeTone = computed(() => {
   if (redeemed.value) return 'success'
+  if (disputed.value) return 'warning'
   if (started.value) return 'info'
   return 'muted'
 })
@@ -299,6 +349,11 @@ async function load(): Promise<void> {
   } finally {
     loading.value = false
   }
+}
+
+/** 异常提交成功：重拉交接单，disputedAt 到位后页面原地进入冻结态 */
+async function onReported(): Promise<void> {
+  await load()
 }
 
 /** 失败后静默刷新，把剩余次数等状态对齐，不打断页面 */
@@ -496,6 +551,12 @@ onMounted(() => {
   color: var(--lf-color-success);
 }
 
+.hdv__badge--warning {
+  border-color: var(--lf-color-warning);
+  background: var(--lf-color-bg);
+  color: var(--lf-color-warning);
+}
+
 .hdv__appointment {
   margin: 0;
   color: var(--lf-color-text-secondary);
@@ -515,6 +576,11 @@ onMounted(() => {
   background: var(--lf-color-bg);
   color: var(--lf-color-text-secondary);
   font-size: var(--lf-font-size-sm);
+}
+
+.hdv__banner--warning {
+  border-color: var(--lf-color-warning);
+  color: var(--lf-color-warning);
 }
 
 .hdv__panel,

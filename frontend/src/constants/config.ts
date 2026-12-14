@@ -89,6 +89,12 @@ export const APPOINTMENT_HOUR_END = 21
 /** 取消预约 / 放弃认领的原因上限，与核验原因同口径 */
 export const APPOINTMENT_REASON_MAX = 100
 
+/** 交接异常、举报与关闭发布（暂定值；06 §3 表要求与后端同名同值） */
+/** 举报/交接异常的情况说明上限：要写清现场情况，比一句原因长 */
+export const REPORT_DESCRIPTION_MAX = 200
+/** 关闭发布的补充说明上限（选「其他」时必填） */
+export const CLOSE_NOTE_MAX = 100
+
 /** 请求层默认值 */
 export const REQUEST_TIMEOUT_MS = 15_000
 /** mock 模拟网络延迟，避免开发期请求快到看不出加载态 */

@@ -39,8 +39,10 @@ import {
   listItemAppointments,
   nextAppointmentId,
   persistAppointments,
+  voidAppointmentsByItem,
 } from './appointments.data'
 import { claims, findClaim, persistClaims } from './claims.data'
+import { hasOpenReportOfItem } from './reports.data'
 import { findMockItem, setMockItemStatus } from './items.mock'
 import {
   createHandover,
@@ -147,6 +149,27 @@ function canArrange(item: ItemDetail): boolean {
   )
 }
 
+/**
+ * 争议冻结（LF-029，04-status §6 第 6 条）：
+ * - 交接单已标 `disputedAt`：预约的所有写操作都停，等管理员核查；
+ * - 物品上存在未决举报：不禁止提出/接受/改约，但禁止「恢复待认领」类流转
+ *   （取消把待交接退回认领处理中、放弃把物品回待认领），按 `30006` 拒绝。
+ * 页面侧同时隐藏按钮，这里是服务端兜底。
+ */
+function disputeGuard(item: ItemDetail, restoring: boolean): ApiResponse<unknown> | null {
+  const handoverDisputed = Boolean(findHandoverByItem(item.id)?.disputedAt)
+  if (restoring) {
+    if (handoverDisputed || hasOpenReportOfItem(item.id)) {
+      return fail(ErrorCode.DISPUTE_BLOCKS_RESTORE, MESSAGES.APPOINTMENT_DISPUTED_TIP)
+    }
+    return null
+  }
+  if (handoverDisputed) {
+    return fail(ErrorCode.STATUS_NOT_ALLOWED, MESSAGES.APPOINTMENT_DISPUTED_TIP)
+  }
+  return null
+}
+
 /** POST /items/:id/appointments：由发布者先提出 */
 function createAppointment(ctx: { params: Record<string, string>; body: unknown }) {
   const viewer = getSession()?.user
@@ -162,6 +185,8 @@ function createAppointment(ctx: { params: Record<string, string>; body: unknown 
   if (!canArrange(item)) {
     return fail(ErrorCode.STATUS_NOT_ALLOWED, MESSAGES.APPOINTMENT_LOCKED)
   }
+  const blocked = disputeGuard(item, false)
+  if (blocked) return blocked
 
   const selected = findSelectedClaim(item.id)
   if (!selected) {
@@ -233,6 +258,8 @@ function acceptAppointment(ctx: { params: Record<string, string> }) {
   if (!canArrange(item)) {
     return fail(ErrorCode.STATUS_NOT_ALLOWED, MESSAGES.APPOINTMENT_LOCKED)
   }
+  const blocked = disputeGuard(item, false)
+  if (blocked) return blocked
 
   record.appointmentStatus = AppointmentStatus.CONFIRMED
   // 同一物品同时只保留一份待回复方案：其余待回复（理论上没有）一并作废
@@ -282,6 +309,8 @@ function rescheduleAppointment(ctx: { params: Record<string, string>; body: unkn
   if (!canArrange(item)) {
     return fail(ErrorCode.STATUS_NOT_ALLOWED, MESSAGES.APPOINTMENT_LOCKED)
   }
+  const blocked = disputeGuard(item, false)
+  if (blocked) return blocked
 
   const payload = readAppointmentPayload(ctx.body)
   if (!payload) return fail(ErrorCode.INVALID_PARAM, '请填写日期、时间段和交接地点')
@@ -340,6 +369,10 @@ function cancelAppointment(ctx: { params: Record<string, string>; body: unknown 
     return fail(ErrorCode.STATUS_NOT_ALLOWED, '这份方案已经结束，不需要取消')
   }
 
+  // 取消可能把待交接退回认领处理中，属于「恢复」类流转：有未决争议一律 30006
+  const blocked = disputeGuard(item, true)
+  if (blocked) return blocked
+
   const { reason, error } = readReason(ctx.body)
   if (error) return fail(ErrorCode.INVALID_PARAM, error)
 
@@ -384,6 +417,9 @@ function abandonAppointment(ctx: { params: Record<string, string>; body: unknown
   if (!canArrange(item)) {
     return fail(ErrorCode.STATUS_NOT_ALLOWED, MESSAGES.APPOINTMENT_LOCKED)
   }
+  // 放弃会把物品直接回待认领，争议未决时禁止（04-status §6 第 6 条）
+  const blocked = disputeGuard(item, true)
+  if (blocked) return blocked
 
   const { reason, error } = readReason(ctx.body)
   if (error) return fail(ErrorCode.INVALID_PARAM, error)
@@ -402,20 +438,7 @@ function abandonAppointment(ctx: { params: Record<string, string>; body: unknown
   voidHandoverByItem(item.id)
 
   // 该物品上的预约全部作废，避免残留一份指向已结束认领的方案
-  for (const other of appointments) {
-    if (other.itemId !== item.id) continue
-    if (
-      other.appointmentStatus === AppointmentStatus.PENDING_REPLY ||
-      other.appointmentStatus === AppointmentStatus.CONFIRMED
-    ) {
-      other.appointmentStatus = AppointmentStatus.CANCELLED
-      other.cancelReason = '认领人已放弃本次认领'
-    }
-  }
-
-  record.appointmentStatus = AppointmentStatus.CANCELLED
-  record.cancelReason = reason
-  persistAppointments()
+  voidAppointmentsByItem(item.id, reason)
   return ok(toAppointmentView(record), MESSAGES.APPOINTMENT_ABANDON_DONE)
 }
 

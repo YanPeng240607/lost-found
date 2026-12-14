@@ -19,6 +19,7 @@ import { authMockRoutes } from './auth.mock'
 import { claimMockRoutes } from './claims.mock'
 import { appointmentMockRoutes } from './appointments.mock'
 import { handoverMockRoutes } from './handovers.mock'
+import { reportMockRoutes } from './reports.mock'
 
 export type HttpMethod = 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE'
 
@@ -65,6 +66,7 @@ const mockRoutes: MockRoute[] = [
   ...claimMockRoutes,
   ...appointmentMockRoutes,
   ...handoverMockRoutes,
+  ...reportMockRoutes,
 ]
 
 interface CompiledPath {

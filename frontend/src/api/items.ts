@@ -7,6 +7,7 @@
 import { http } from '@/utils/request'
 import type { RequestOptions } from '@/utils/request'
 import type {
+  CloseItemPayload,
   CreateItemPayload,
   ItemDetail,
   ItemListQuery,
@@ -48,9 +49,18 @@ export function resubmitItem(id: number | string): Promise<ItemSummary> {
   return http.post<ItemSummary>(`/items/${id}/resubmit`)
 }
 
-/** 关闭发布，原因必填 */
-export function closeItem(id: number | string, reason: string): Promise<ItemSummary> {
-  return http.post<ItemSummary>(`/items/${id}/close`, { reason })
+/**
+ * 关闭发布，原因必填。
+ *
+ * 关闭把物品推进 `CLOSED`（终态），**不会**写成 `RETURNED`：
+ * 「已归还」只能由交接码核销产生，「线下已归还（发布者声明）」另行记录（04-status §5）。
+ */
+export function closeItem(
+  id: number | string,
+  payload: CloseItemPayload,
+  options: RequestOptions = {},
+): Promise<ItemSummary> {
+  return http.post<ItemSummary>(`/items/${id}/close`, payload, options)
 }
 
 /**

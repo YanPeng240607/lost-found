@@ -142,3 +142,21 @@ export function listItemAppointments(itemId: number): Appointment[] {
     .filter((record) => record.itemId === itemId)
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
 }
+
+/**
+ * 作废某物品上所有未结束的预约：认领人放弃、发布者关闭发布时都走这里。
+ * 只改状态与原因，不删记录——历史方案要留痕（04-status §8）。
+ */
+export function voidAppointmentsByItem(itemId: number, reason: string): void {
+  for (const record of appointments) {
+    if (record.itemId !== itemId) continue
+    if (
+      record.appointmentStatus === AppointmentStatus.PENDING_REPLY ||
+      record.appointmentStatus === AppointmentStatus.CONFIRMED
+    ) {
+      record.appointmentStatus = AppointmentStatus.CANCELLED
+      record.cancelReason = reason
+    }
+  }
+  persistAppointments()
+}

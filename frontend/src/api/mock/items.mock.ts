@@ -10,14 +10,29 @@
  * mock 是「后端行为的模拟」，不是假数据兜底：切真实后端时把 mock/index.ts 的
  * MODULE_SWITCH.items 置 false（或 VITE_USE_MOCK=false），api/ 与页面零改动。
  */
-import type { ApiResponse, Claim, ItemDetail, ItemSummary, PageResult } from '@/api/types'
+import type {
+  ApiResponse,
+  Claim,
+  CloseItemPayload,
+  ItemDetail,
+  ItemSummary,
+  PageResult,
+} from '@/api/types'
 import { ClaimStatus, ITEM_STATUS_VISIBLE_IN_HALL, ItemStatus } from '@/constants/status'
 import { ErrorCode } from '@/constants/error-code'
-import { PAGE_SIZE_DEFAULT, PAGE_SIZE_MAX } from '@/constants/config'
-import { UserRole } from '@/constants/enums'
+import { CLOSE_NOTE_MAX, PAGE_SIZE_DEFAULT, PAGE_SIZE_MAX } from '@/constants/config'
+import {
+  ITEM_CLOSE_REASON_LABEL,
+  ITEM_CLOSE_REASON_OPTIONS,
+  ItemCloseReason,
+  UserRole,
+} from '@/constants/enums'
+import { MESSAGES } from '@/constants/messages'
 import { getSession } from '@/utils/session'
-import { claims, findEffectiveClaim } from './claims.data'
-import { findHandoverByItem } from './handovers.data'
+import { voidAppointmentsByItem } from './appointments.data'
+import { claims, findEffectiveClaim, persistClaims } from './claims.data'
+import { findHandoverByItem, voidHandoverByItem } from './handovers.data'
+import { hasOpenReportOfItem } from './reports.data'
 import { fail, ok, type MockRoute } from './index'
 
 /** 种子数据：公共字段 + 归属人；其余字段由默认值补齐 */
@@ -362,9 +377,57 @@ function persistStatusOverrides(): void {
   }
 }
 
+/**
+ * 关闭信息覆盖层：LF-029 的关闭原因与「线下已归还（发布者声明）」标记。
+ * 种子只落状态覆盖会丢这两项，刷新后详情页的关闭原因就会消失，所以单独记一份。
+ */
+interface CloseOverride {
+  closeReason: string
+  publisherDeclaredReturned: boolean
+}
+
+const CLOSE_STORAGE_KEY = 'lf.mock.item-close.v1'
+
+function loadCloseOverrides(): Record<string, CloseOverride> {
+  try {
+    const raw = window.localStorage.getItem(CLOSE_STORAGE_KEY)
+    const parsed: unknown = raw ? JSON.parse(raw) : null
+    if (typeof parsed !== 'object' || parsed === null) return {}
+    const result: Record<string, CloseOverride> = {}
+    for (const [id, value] of Object.entries(parsed)) {
+      if (typeof value !== 'object' || value === null) continue
+      const record = value as Partial<CloseOverride>
+      if (typeof record.closeReason === 'string' && typeof record.publisherDeclaredReturned === 'boolean') {
+        result[id] = {
+          closeReason: record.closeReason,
+          publisherDeclaredReturned: record.publisherDeclaredReturned,
+        }
+      }
+    }
+    return result
+  } catch {
+    return {}
+  }
+}
+
+const closeOverrides: Record<string, CloseOverride> = loadCloseOverrides()
+
+function persistCloseOverrides(): void {
+  try {
+    window.localStorage.setItem(CLOSE_STORAGE_KEY, JSON.stringify(closeOverrides))
+  } catch {
+    // 同状态覆盖：写不进去只影响刷新后能否复原
+  }
+}
+
 for (const item of items) {
   const override = statusOverrides[String(item.id)]
   if (override) item.itemStatus = override
+  const closed = closeOverrides[String(item.id)]
+  if (closed) {
+    item.closeReason = closed.closeReason
+    item.publisherDeclaredReturned = closed.publisherDeclaredReturned
+  }
 }
 
 /** 列表卡片只带公开字段，避免把隐藏核验信息带到大厅 */
@@ -437,13 +500,16 @@ function listItems(ctx: { query: Record<string, string> }) {
   return ok(result)
 }
 
-/** 旁观者可见的字段：去掉隐藏核验信息与处理原因 */
+/**
+ * 旁观者可见的字段：去掉隐藏核验信息与处理原因。
+ * `publisherDeclaredReturned` 特意保留——它是「线下已归还（发布者声明）」与
+ * 「平台核销完成」的区分依据，当事人（含被选定过的认领人）需要看到，不是隐藏核验信息。
+ */
 function toPublicDetail(item: ItemDetail): ItemDetail {
   const detail: ItemDetail = { ...item }
   delete detail.hiddenFeature
   delete detail.sendBackReason
   delete detail.closeReason
-  delete detail.publisherDeclaredReturned
   delete detail.myClaim
   return detail
 }
@@ -471,6 +537,15 @@ function handoverIdOf(item: ItemDetail): number | null {
   return findHandoverByItem(item.id)?.id ?? null
 }
 
+/**
+ * 交接单是否已进入争议处理（03-api §3.5 `disputedAt`）。
+ * 预约页靠这个字段锁住改约/取消，交接页直接读交接单上的 `disputedAt`；
+ * 两者同源，不会一个页面说冻结、另一个页面还给按钮。
+ */
+function handoverDisputedOf(item: ItemDetail): boolean {
+  return Boolean(findHandoverByItem(item.id)?.disputedAt)
+}
+
 function getItemDetail(ctx: { params: Record<string, string> }) {
   const id = Number.parseInt(ctx.params.id ?? '', 10)
   const item = items.find((candidate) => candidate.id === id)
@@ -488,7 +563,13 @@ function getItemDetail(ctx: { params: Record<string, string> }) {
     return fail(ErrorCode.NOT_FOUND, '该物品不存在或已被发布者关闭')
   }
 
-  if (isOwner || isAdmin) return ok({ ...item, handoverId: handoverIdOf(item) })
+  if (isOwner || isAdmin) {
+    return ok({
+      ...item,
+      handoverId: handoverIdOf(item),
+      handoverDisputed: handoverDisputedOf(item),
+    })
+  }
 
   const publicDetail = toPublicDetail(item)
   // 只有登录人自己的申请才回带：详情页据此显示「已申请」而不是再给一次申请入口
@@ -497,6 +578,8 @@ function getItemDetail(ctx: { params: Record<string, string> }) {
     publicDetail.myClaim = mine ? { id: mine.id, claimStatus: mine.claimStatus } : null
     // 待交接时给认领人一个直达交接页的入口；别人拿不到这个 id
     if (mine && handoverIdOf(item)) publicDetail.handoverId = handoverIdOf(item)
+    // 争议状态只给当事人：旁观者不该据此推断交接进展
+    if (mine) publicDetail.handoverDisputed = handoverDisputedOf(item)
   }
   return ok(publicDetail)
 }
@@ -591,6 +674,96 @@ function resubmitItem(ctx: { params: Record<string, string> }) {
   return ok(toSummary(item), '已重新提交，等待管理员审核')
 }
 
+/** 能关闭的状态：待审核、已退回与三种终态都不行（04-status §2 白名单） */
+function canCloseItem(item: ItemDetail): boolean {
+  return (
+    item.itemStatus === ItemStatus.AVAILABLE ||
+    item.itemStatus === ItemStatus.CLAIMING ||
+    item.itemStatus === ItemStatus.PENDING_HANDOVER
+  )
+}
+
+/** 只认 declaration 与选填 reason，其余字段一律忽略 */
+function readClosePayload(body: unknown): CloseItemPayload | null {
+  if (typeof body !== 'object' || body === null) return null
+  const raw = body as Record<string, unknown>
+  if (
+    typeof raw.declaration !== 'string' ||
+    !ITEM_CLOSE_REASON_OPTIONS.includes(raw.declaration as ItemCloseReason)
+  ) {
+    return null
+  }
+  if (raw.reason !== undefined && typeof raw.reason !== 'string') return null
+  return {
+    declaration: raw.declaration as ItemCloseReason,
+    ...(typeof raw.reason === 'string' ? { reason: raw.reason } : {}),
+  }
+}
+
+/**
+ * POST /items/:id/close：发布者关闭发布（LF-029）。
+ *
+ * 同事务做四件事：物品进 `CLOSED`（绝不写 `RETURNED`）、所有未结束申请转 `ENDED`、
+ * 未核销交接单与未结束预约作废、记录关闭原因与「发布者声明」标记。
+ * 关闭不是归还，也不是判其他人冒领（04-status §5、§6）。
+ */
+function closeItem(ctx: { params: Record<string, string>; body: unknown }) {
+  const checked = assertOwner(ctx.params.id, '关闭该发布')
+  if ('error' in checked) return checked.error
+  const { item } = checked
+
+  // 幂等：已是目标状态直接返回成功，不重复写状态与申请（03-api §5）
+  if (item.itemStatus === ItemStatus.CLOSED) return ok(toSummary(item), MESSAGES.CLOSE_DONE)
+  if (!canCloseItem(item)) {
+    return fail(ErrorCode.STATUS_NOT_ALLOWED, MESSAGES.CLOSE_NOT_ALLOWED)
+  }
+  // 争议未决时不能自行关闭：交接单与证据会被一并作废，管理员无从核查
+  if (hasOpenReportOfItem(item.id) || handoverDisputedOf(item)) {
+    return fail(ErrorCode.STATUS_NOT_ALLOWED, MESSAGES.HANDOVER_DISPUTED)
+  }
+
+  const payload = readClosePayload(ctx.body)
+  if (!payload) return fail(ErrorCode.INVALID_PARAM, MESSAGES.CLOSE_REASON_REQUIRED)
+
+  const note = payload.reason?.trim() ?? ''
+  if (payload.declaration === ItemCloseReason.OTHER && !note) {
+    return fail(ErrorCode.INVALID_PARAM, MESSAGES.CLOSE_NOTE_REQUIRED)
+  }
+  if ([...note].length > CLOSE_NOTE_MAX) {
+    return fail(ErrorCode.INVALID_PARAM, MESSAGES.CLOSE_NOTE_TOO_LONG)
+  }
+
+  const label = ITEM_CLOSE_REASON_LABEL[payload.declaration]
+  const closeReason = note ? `${label}：${note}` : label
+  const endReason = `发布者关闭了这条发布：${closeReason}`
+  const declared = payload.declaration === ItemCloseReason.HANDED_TO_OWNER
+
+  // 物品：只进 CLOSED；「已归还」只能由交接码核销产生（04-status §5 红线）
+  setMockItemStatus(item.id, ItemStatus.CLOSED)
+  item.closeReason = closeReason
+  item.publisherDeclaredReturned = declared
+  closeOverrides[String(item.id)] = {
+    closeReason,
+    publisherDeclaredReturned: declared,
+  }
+  persistCloseOverrides()
+
+  // 所有未结束申请一律结束，含已选定者：关闭不等于判其他人冒领（§5.3.2）
+  for (const claim of claims) {
+    if (claim.itemId !== item.id) continue
+    if (claim.claimStatus === ClaimStatus.COMPLETED || claim.claimStatus === ClaimStatus.ENDED) continue
+    claim.claimStatus = ClaimStatus.ENDED
+    claim.endReason = endReason
+  }
+  persistClaims()
+
+  // 未核销交接单与未结束预约一并作废，别留下还能核销的码或还能改约的方案
+  voidHandoverByItem(item.id)
+  voidAppointmentsByItem(item.id, endReason)
+
+  return ok(toSummary(item), MESSAGES.CLOSE_DONE)
+}
+
 export const itemMockRoutes: MockRoute[] = [
   {
     module: 'items',
@@ -657,5 +830,12 @@ export const itemMockRoutes: MockRoute[] = [
     path: '/items/:id/resubmit',
     description: '重新提交：POST /api/v1/items/:id/resubmit（SENT_BACK → PENDING_AUDIT）',
     handler: resubmitItem,
+  },
+  {
+    module: 'items',
+    method: 'POST',
+    path: '/items/:id/close',
+    description: '关闭发布：POST /api/v1/items/:id/close（→ CLOSED，原因必填，申请转 ENDED）',
+    handler: closeItem,
   },
 ]

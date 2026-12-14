@@ -55,6 +55,7 @@ function isHandoverRecord(value: unknown): value is Handover {
     (record.code === undefined || typeof record.code === 'string') &&
     (record.codeExpiresAt === undefined || typeof record.codeExpiresAt === 'string') &&
     (record.codeAttemptsLeft === undefined || typeof record.codeAttemptsLeft === 'number') &&
+    (record.disputedAt === undefined || record.disputedAt === null || typeof record.disputedAt === 'string') &&
     (record.redeemedAt === undefined || record.redeemedAt === null || typeof record.redeemedAt === 'string')
   )
 }
@@ -130,4 +131,18 @@ export function voidHandoverByItem(itemId: number): boolean {
   handovers.splice(index, 1)
   persistHandovers()
   return true
+}
+
+/**
+ * 标记争议（03-api §3.5 `disputedAt`）：一方提交交接异常后调用。
+ *
+ * 只置时间戳，不改物品与申请状态——「可能已交出」时不得自动恢复待认领（04-status §5 红线）。
+ * 已核销的单不标：核销是终态事实，事后争议只能走举报与管理员更正。
+ */
+export function markHandoverDisputed(id: number): Handover | undefined {
+  const record = findHandover(id)
+  if (!record || record.redeemedAt) return undefined
+  record.disputedAt = new Date().toISOString()
+  persistHandovers()
+  return record
 }
