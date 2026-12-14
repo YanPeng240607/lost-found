@@ -1,14 +1,24 @@
 /**
  * 后台管理接口（03-api.md §3.6）
  * 全部走 requireAdmin，服务端二次校验角色；前端路由守卫只是体验层拦截。
+ *
+ * 两条红线（04-status.md §5、05-security-privacy.md）：
+ * 1. 管理员不审批单次认领、不代替发布者做特征核验；
+ * 2. 操作记录只增不改，前端只读，不提供任何编辑或删除入口。
  */
 import { http } from '@/utils/request'
-import type { HandleReportPayload, ItemDetail, PageResult, Report } from './types'
+import type {
+  AdminItemQuery,
+  AdminReportQuery,
+  HandleReportPayload,
+  ItemDetail,
+  OperationLog,
+  PageResult,
+  Report,
+} from './types'
 
 /** 待审核与全部物品（含隐藏核验信息） */
-export function fetchAdminItems(
-  query: { itemStatus?: string; page?: number; size?: number } = {},
-): Promise<PageResult<ItemDetail>> {
+export function fetchAdminItems(query: AdminItemQuery = {}): Promise<PageResult<ItemDetail>> {
   return http.get<PageResult<ItemDetail>>('/admin/items', query)
 }
 
@@ -33,9 +43,7 @@ export function closeItemAbnormally(itemId: number | string, reason: string): Pr
 }
 
 /** 举报/复核/异常列表 */
-export function fetchAdminReports(
-  query: { handled?: boolean; page?: number; size?: number } = {},
-): Promise<PageResult<Report>> {
+export function fetchAdminReports(query: AdminReportQuery = {}): Promise<PageResult<Report>> {
   return http.get<PageResult<Report>>('/admin/reports', query)
 }
 
@@ -45,6 +53,6 @@ export function handleReport(reportId: number | string, payload: HandleReportPay
 }
 
 /** 操作记录（只读，禁止前端改写历史结论） */
-export function fetchItemLogs(itemId: number | string): Promise<unknown[]> {
-  return http.get<unknown[]>(`/admin/items/${itemId}/logs`)
+export function fetchItemLogs(itemId: number | string): Promise<OperationLog[]> {
+  return http.get<OperationLog[]>(`/admin/items/${itemId}/logs`)
 }

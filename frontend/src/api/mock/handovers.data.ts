@@ -146,3 +146,17 @@ export function markHandoverDisputed(id: number): Handover | undefined {
   persistHandovers()
   return record
 }
+
+/**
+ * 解除争议冻结：管理员处理完交接异常后调用（03-api §3.6 `UNFREEZE_HANDOVER`）。
+ *
+ * 只清 `disputedAt`，物品状态与交接码一律不变——解冻的含义是「允许双方继续核销或换码」，
+ * 不等于判定谁对谁错。已核销的单本来就是终态，不需要解冻。
+ */
+export function unmarkHandoverDisputed(id: number): Handover | undefined {
+  const record = findHandover(id)
+  if (!record || record.redeemedAt) return undefined
+  record.disputedAt = null
+  persistHandovers()
+  return record
+}

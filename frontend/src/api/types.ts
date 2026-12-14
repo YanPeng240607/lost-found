@@ -7,7 +7,13 @@
  * 3. 字段变更当天同步 03-api.md，前后端同改。
  */
 import type { AppointmentStatus, ClaimStatus, ItemStatus } from '@/constants/status'
-import type { HandoverAbnormalReason, ItemCloseReason, ReportType, UserRole } from '@/constants/enums'
+import type {
+  HandoverAbnormalReason,
+  ItemCloseReason,
+  ReportHandleAction,
+  ReportType,
+  UserRole,
+} from '@/constants/enums'
 
 /**
  * 后端统一响应体（03-api.md §2）
@@ -269,6 +275,34 @@ export interface Report {
   handled: boolean
   /** 处理时间；未处理为空 */
   handledAt?: string | null
+  /**
+   * 处理动作（03-api §3.6 `action`）：只记录管理员怎么结的案，
+   * 不代表物品状态跟着变——物品结局以 items 上的状态为准。
+   */
+  handleAction?: ReportHandleAction | null
+  /** 处理说明/更正依据，处理时必填 */
+  handleReason?: string | null
+  /** 被限制的账号 id：仅 RESTRICT_ACCOUNT 有值 */
+  restrictedUserId?: number | null
+}
+
+/**
+ * 操作记录（04-status.md §7：状态每变更一次追加一条，记录只增不改）。
+ *
+ * 后台只读展示；前端不提供任何编辑或删除入口（05-security-privacy「操作记录不可删」）。
+ * `fromStatus` 为 null 表示这条是创建记录（物品从未经过状态流转）。
+ */
+export interface OperationLog {
+  id: number
+  itemId: number
+  fromStatus: ItemStatus | null
+  toStatus: ItemStatus
+  operatorId: number
+  /** 操作人昵称：后台列表要能看出是谁动的，不留 id 让人猜 */
+  operatorName?: string
+  /** 变更原因：审核退回、下架、异常关闭等必填 */
+  reason: string
+  createdAt: string
 }
 
 /* ------------------------------------------------------------------ */
@@ -398,9 +432,22 @@ export interface RedeemPayload {
   code: string
 }
 
-/** 管理员处理举报：冻结、标记争议、更正结果、限制账号 */
+/**
+ * 管理员处理举报：冻结、解除冻结、标记争议、更正结果、限制账号（03-api §3.6）。
+ * `reason` 必填：处理结论要能复盘，不允许空着点「已处理」。
+ */
 export interface HandleReportPayload {
-  action: string
+  action: ReportHandleAction
   reason: string
+}
+
+/** 后台物品列表查询：按状态筛，不传即全部 */
+export interface AdminItemQuery extends PageQuery {
+  itemStatus?: ItemStatus
+}
+
+/** 后台举报列表查询：按是否已处理筛，不传即全部 */
+export interface AdminReportQuery extends PageQuery {
+  handled?: boolean
 }
 

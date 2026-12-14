@@ -201,7 +201,52 @@
 1. 只记录并转管理员核查，**不改物品、申请、预约状态**：不自行开放认领、不伪造成功、不出现「已自动归还」类表述。
 2. 同一人对同一对象重复提交同类未决举报返回 `10002`；交接异常按「一单一条未决异常」判重，另一方也不再重复冻结。
 3. 不能举报自己发布的物品；管理员不能在前台代提交（`20002`）；已核销的交接单不接受异常上报。
-4. 后台列表与处理接口（`GET /admin/reports`、`POST /admin/reports/:id/handle`）本轮不接页面，留 LF-050；前端接口签名已就绪。
+4. 后台列表与处理接口（`GET /admin/reports`、`POST /admin/reports/:id/handle`）由 LF-050 接入页面，口径见下。
+
+**后台接口口径（LF-050 实现口径，待 R3 确认）：**
+
+`GET /admin/items` 支持 `itemStatus`（物品状态枚举，不传即全部）、`page`、`size`，返回 `ItemDetail` 列表（管理员可见隐藏核验信息）。排序：待审核按 `createdAt` 正序（先来先审），其余按最新在前。
+
+`GET /admin/items/:id/logs` 返回 `OperationLog[]`，按 `createdAt` 正序：
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `id` | number | 记录 id |
+| `itemId` | number | 物品 id |
+| `fromStatus` | string \| null | 变更前状态；创建记录为 `null` |
+| `toStatus` | string | 变更后状态 |
+| `operatorId` | number | 操作人 id |
+| `operatorName` | string \| 缺省 | 操作人昵称；种子数据无昵称时前端显示「用户 #id」 |
+| `reason` | string | 变更原因，必填 |
+| `createdAt` | string | 记录时间 |
+
+`send-back`、`takedown`、`close-abnormal` 的请求体统一为 `{ reason }`（必填，上限见 06 §3 `ADMIN_REASON_MAX`）。四类审核动作的状态落点：
+
+| 接口 | 状态流转 | 连带处理 |
+| --- | --- | --- |
+| `approve` | `PENDING_AUDIT → AVAILABLE` | 无；重复调用幂等返回成功 |
+| `send-back` | `PENDING_AUDIT → SENT_BACK` | 写 `send_back_reason`，发布者可修改后重新提交 |
+| `takedown` | `AVAILABLE / CLAIMING / PENDING_HANDOVER → CLOSED` | 未结束申请置 `ENDED`、未核销交接单作废、未结束预约作废；**不写** `publisherDeclaredReturned` |
+| `close-abnormal` | 同上 → `CLOSED_ABNORMAL` | 同上；用于「可能已交出但证据不足」，**不得**判为已归还 |
+
+存在未决交接争议（`handovers.disputedAt` 非空）时，`takedown` 返回 `10002` 并提示改用 `close-abnormal`：下架会作废交接单，等于把待核查的证据一并删掉。
+
+**`POST /admin/reports/:id/handle` 的 `action` 与 `reason` 均必填：**
+
+| `action` | 效果 | 适用类型 |
+| --- | --- | --- |
+| `FREEZE_HANDOVER` | 交接单写/保持 `disputedAt`，物品状态不动 | 交接异常 |
+| `UNFREEZE_HANDOVER` | 清 `disputedAt`，双方可继续核销或重新生成码 | 交接异常 |
+| `MARK_DISPUTED` | 举报标记「争议成立」，只留结论 | 全部 |
+| `CORRECT_RESULT` | 记录改判依据，只留结论 | 全部 |
+| `RESTRICT_ACCOUNT` | 记录 `restrictedUserId`，真实封禁由后端执行 | 全部 |
+
+`reports` 的处理字段：`handled`、`handledAt`、`handleAction`、`handleReason`、`restrictedUserId`（仅 `RESTRICT_ACCOUNT` 有值）。
+
+5. 处理动作只结案留结论，**不直接改物品、申请、预约状态**；物品结局统一走 `takedown` / `close-abnormal`，避免两个入口写出互相矛盾的结论。
+6. 已处理的举报不可重复处理（`10002`）。
+7. 冻结/解冻必须带 `handoverId`；已核销的交接单不接受冻结或解冻。
+8. 操作记录只增不改：只提供 `GET`，后台页面不提供任何编辑或删除入口（05-security-privacy）。
 
 ## 4. 错误码
 

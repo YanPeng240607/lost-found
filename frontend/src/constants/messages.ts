@@ -513,6 +513,95 @@ export const MESSAGES = {
   /** mock 没命中路由时的开发期提示 */
   MOCK_NOT_MATCHED: 'mock 未匹配到该接口，已转发真实请求',
 
+  /* ---------- 后台管理（LF-050） ---------- */
+  ADMIN_ITEMS_TITLE: '物品审核',
+  ADMIN_ITEMS_DESC: '审核待发布的拾物信息。退回、下架都必须写明原因，每次状态变更都会记入操作记录。',
+  ADMIN_REPORTS_TITLE: '争议举报处理',
+  ADMIN_REPORTS_DESC: '处理交接异常与举报：这里只结案并留下结论，物品结局请到「物品审核」操作。',
+  ADMIN_NAV_ITEMS: '物品审核',
+  ADMIN_NAV_REPORTS: '争议举报',
+  ADMIN_BACK_HALL: '返回失物大厅',
+  ADMIN_LOADING: '加载中…',
+  ADMIN_RETRY: '重试',
+  ADMIN_EMPTY: '没有符合筛选条件的内容',
+  ADMIN_FILTER_LABEL: '筛选',
+  ADMIN_FILTER_ALL: '全部',
+  ADMIN_PREV: '上一页',
+  ADMIN_NEXT: '下一页',
+
+  /* 物品审核 */
+  ADMIN_ITEMS_FILTER_PENDING: '待审核',
+  ADMIN_ITEMS_FILTER_BACK: '已退回',
+  ADMIN_ITEMS_FILTER_CLOSED: '已下架',
+  ADMIN_ITEM_DETAIL: '查看详情',
+  ADMIN_ITEM_COLLAPSE: '收起',
+  ADMIN_ITEM_HIDDEN: '隐藏核验信息',
+  ADMIN_ITEM_PUBLISHER: '发布者',
+  ADMIN_APPROVE: '通过',
+  ADMIN_APPROVING: '处理中…',
+  ADMIN_APPROVE_DONE: '已通过，物品进入待认领',
+  ADMIN_SEND_BACK: '退回修改',
+  ADMIN_SEND_BACK_DONE: '已退回，发布者可修改后重新提交',
+  ADMIN_TAKEDOWN: '下架',
+  ADMIN_TAKEDOWN_DONE: '已下架，物品进入已关闭',
+  ADMIN_CLOSE_ABNORMAL: '异常关闭',
+  ADMIN_CLOSE_ABNORMAL_DONE: '已按异常关闭处理',
+  ADMIN_ACTION_LOCKED: '当前状态不允许该操作',
+  ADMIN_TAKEDOWN_DISPUTED: '该交接已提交异常，请改用「异常关闭」并等待争议处理',
+  ADMIN_REPORT_NO_HANDOVER: '这条举报没有关联交接单，不能冻结或解冻',
+  ADMIN_REPORT_HANDOVER_REDEEMED: '该交接已完成核销，不能再冻结或解冻',
+
+  /* 后台动作弹层（退回 / 下架 / 异常关闭 / 处理举报共用） */
+  ADMIN_SEND_BACK_TITLE: '退回这条发布',
+  ADMIN_SEND_BACK_DESC: '退回后发布者可修改并重新提交，原因会原样告知对方。',
+  ADMIN_TAKEDOWN_TITLE: '下架这条发布',
+  ADMIN_TAKEDOWN_DESC: '下架后物品进入「已关闭」，不再接受申请，也不会被记为「已归还」。',
+  ADMIN_CLOSE_ABNORMAL_TITLE: '异常关闭这条发布',
+  ADMIN_CLOSE_ABNORMAL_DESC:
+    '用于「可能已交出但证据不足」：物品进入「异常关闭」，不得判为已归还。',
+  ADMIN_REASON_LABEL: '处理说明',
+  ADMIN_REASON_PLACEHOLDER: '写清依据，当事人会看到这句话',
+  ADMIN_REASON_REQUIRED: '请填写处理说明',
+  ADMIN_REASON_TOO_LONG: '说明过长，请精简',
+  ADMIN_CONFIRM: '确认',
+  ADMIN_CANCEL: '取消',
+  ADMIN_SUBMITTING: '提交中…',
+
+  /* 操作记录（只读） */
+  ADMIN_LOGS_TITLE: '操作记录',
+  ADMIN_LOGS_TIP: '记录只增不改，此页不提供编辑入口',
+  ADMIN_LOGS_EMPTY: '暂无操作记录',
+  ADMIN_LOG_CREATED: '创建',
+  ADMIN_LOG_RESUBMITTED: '发布者修改后重新提交',
+  /* 写入 close_reason / 日志时用的前缀，只在这里拼，mock 不写裸字符串 */
+  ADMIN_REASON_APPROVE: '管理员审核通过',
+  ADMIN_REASON_SEND_BACK: '管理员退回',
+  ADMIN_REASON_TAKEDOWN: '管理员下架',
+  ADMIN_REASON_CLOSE_ABNORMAL: '管理员异常关闭',
+  /* 演示数据的创建记录：mock 只保留结果，不保留逐次流转，文案要说清这一点 */
+  ADMIN_LOG_SEED_SUBMIT: '提交发布，等待审核',
+  ADMIN_LOG_SEED_CURRENT: '演示数据：状态已推进到当前值（历史流转未逐条留存）',
+
+  /* 举报与争议 */
+  ADMIN_REPORTS_FILTER_OPEN: '待处理',
+  ADMIN_REPORTS_FILTER_DONE: '已处理',
+  ADMIN_REPORT_ITEM: '涉及物品',
+  ADMIN_REPORT_HANDOVER: '涉及交接单',
+  ADMIN_REPORT_REPORTER: '提交人',
+  ADMIN_REPORT_NOTE: '情况说明',
+  ADMIN_REPORT_ABNORMAL_REASON: '异常类型',
+  ADMIN_REPORT_OPEN: '待处理',
+  ADMIN_REPORT_HANDLED: '已处理',
+  ADMIN_REPORT_HANDLE: '处理',
+  ADMIN_REPORT_HANDLE_TITLE: '处理这条举报',
+  ADMIN_REPORT_HANDLE_DESC: '选择处理动作并写清依据。动作只结案留结论，不直接改物品状态。',
+  ADMIN_REPORT_ACTION_LABEL: '处理动作',
+  ADMIN_REPORT_ACTION_REQUIRED: '请选择处理动作',
+  ADMIN_REPORT_DONE: '已处理',
+  ADMIN_REPORT_ALREADY: '这条举报已经处理过',
+  ADMIN_REPORT_RESULT_LABEL: '处理结果',
+  ADMIN_REPORT_RESTRICT_HINT: '「限制相关账号」只记录结论，真实封禁由后端执行。',
+
   /* ---------- 页面级占位提示（脚手架阶段不实现业务） ---------- */
   PAGE_PLACEHOLDER: '页面骨架已就绪，业务逻辑待后续任务实现',
 } as const
@@ -584,4 +673,35 @@ export function formatTimeRange(start: string, end: string): string {
 /** 建议回复时限提示：小时数取自 APPOINTMENT_REPLY_HOURS，页面不写死 24 */
 export function formatAppointmentReplyHint(hours: number): string {
   return `建议 ${hours} 小时内回复；超时只会让这份方案失效，不取消认领、不归还物品。`
+}
+
+/** 后台列表总数：页面不自己拼「共 N 条」 */
+export function formatAdminTotal(total: number): string {
+  return `共 ${total} 条`
+}
+
+/**
+ * 操作记录的一行摘要：`待审核 → 待认领：审核通过`。
+ * 创建记录没有前态，只在末尾给原因，避免出现「→ 待审核：创建」这种读着别扭的箭头。
+ */
+export function formatOperationLog(
+  fromLabel: string | null,
+  toLabel: string,
+  reason: string,
+): string {
+  const head = fromLabel ? `${fromLabel} → ${toLabel}` : toLabel
+  return `${head}：${reason}`
+}
+
+/** 举报处理结果：动作名 + 说明，已处理条目与处理弹层共用 */
+export function formatReportHandleResult(actionLabel: string, reason: string): string {
+  return `${actionLabel}：${reason}`
+}
+
+/**
+ * 只有 id、没有昵称时的展示：后台不能编造人名。
+ * 种子物品的发布者大多不是注册账号，日志里只能落到 id，标清楚比留空更可查。
+ */
+export function formatUserId(id: number): string {
+  return `用户 #${id}`
 }
