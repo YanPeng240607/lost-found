@@ -38,7 +38,7 @@
           <span class="verify__hidden-label">{{ MESSAGES.DETAIL_HIDDEN_TITLE }}</span>
           {{ item.hiddenFeature }}
         </p>
-        <p v-if="!canOperate" class="verify__locked">{{ MESSAGES.VERIFY_ACTION_LOCKED }}</p>
+        <p v-if="!canOperate" class="verify__locked">{{ lockedTip }}</p>
         <!-- 已选定认领人：从这里去约定交接，核验页不再重复预约表单 -->
         <RouterLink
           v-if="canArrange"
@@ -211,6 +211,16 @@ const submitting = ref(false)
 
 /** 物品仍待认领才能核验：进入处理中/交接后，白名单里没有从别的状态再加申请的边 */
 const canOperate = computed(() => item.value?.itemStatus === ItemStatus.AVAILABLE)
+
+/**
+ * 锁住的提示按阶段区分：待交接时已经不是「在处理认领」，而是选定了人、等线下交接，
+ * 沿用「认领处理中」会被读成「还在核验，等一会儿就能改判」。
+ */
+const lockedTip = computed(() =>
+  item.value?.itemStatus === ItemStatus.PENDING_HANDOVER
+    ? MESSAGES.VERIFY_ACTION_LOCKED_HANDOVER
+    : MESSAGES.VERIFY_ACTION_LOCKED,
+)
 
 /** 认领处理中/待交接才谈得上预约，其余状态不给入口，免得点进去被服务端拦 */
 const canArrange = computed(

@@ -13,6 +13,7 @@ export const STUDENT_REGISTER_ROUTE = '/register'
 export const ADMIN_LOGIN_ROUTE = '/admin/login'
 export const ADMIN_HOME_ROUTE = '/admin/items'
 export const HALL_ROUTE = '/'
+export const PUBLISH_ROUTE = '/publish'
 export const MY_ITEMS_ROUTE = '/my/items'
 export const MY_CLAIMS_ROUTE = '/my/claims'
 

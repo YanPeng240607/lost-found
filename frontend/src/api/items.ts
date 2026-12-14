@@ -13,6 +13,8 @@ import type {
   ItemListQuery,
   ItemSummary,
   MaskedPhoto,
+  MyItemListQuery,
+  MyItemSummary,
   PageResult,
   UpdateItemPayload,
 } from './types'
@@ -23,6 +25,18 @@ export function fetchItemList(
   options: RequestOptions = {},
 ): Promise<PageResult<ItemSummary>> {
   return http.get<PageResult<ItemSummary>>('/items', query, options)
+}
+
+/**
+ * 我的发布（03-api §3.2 `GET /items/mine`）：只返回当前登录人发布的，
+ * 含待审核、已退回等不进大厅的状态，并带上退回原因与交接单 id。
+ * `itemStatus` 可传逗号分隔的多状态。
+ */
+export function fetchMyItems(
+  query: MyItemListQuery = {},
+  options: RequestOptions = {},
+): Promise<PageResult<MyItemSummary>> {
+  return http.get<PageResult<MyItemSummary>>('/items/mine', query, options)
 }
 
 /** 物品详情。view='publisher' 时后端按归属人返回隐藏核验信息 */

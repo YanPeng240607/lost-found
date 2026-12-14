@@ -29,6 +29,10 @@ tmp/
 # 运行时上传目录（只入库原始需求的说明与演示数据，不入库运行期图片）
 uploads/
 tmp_uploads/
+# 例外：前端演示种子图。mock 的 coverImageUrl 指向 /uploads/items/*.png，
+# 这些是 LF-052 用脚本生成的占位图（不含真实照片），必须入库，
+# 否则 clone 下来大厅、详情、后台全是「暂无图片」。
+!frontend/public/uploads/
 
 # 编辑器与系统
 .vscode/

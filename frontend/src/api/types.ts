@@ -92,6 +92,18 @@ export interface ItemSummary {
   createdAt: string
 }
 
+/**
+ * 我的发布列表项（03-api §3.2 `GET /items/mine`）。
+ * 比公开摘要多两处本人可见的东西：退回原因（改稿要看）与交接单 id（待交接时直达交接页）。
+ * 两者都只对发布者返回，不进大厅。
+ */
+export interface MyItemSummary extends ItemSummary {
+  /** 被退回的原因，仅 SENT_BACK 有值 */
+  sendBackReason?: string | null
+  /** 待交接时的交接单 id，用于列表直达交接页；其余状态为空 */
+  handoverId?: number | null
+}
+
 /** 物品详情：发布者/管理员额外带隐藏核验信息，普通学生拿不到 */
 export interface ItemDetail extends ItemSummary {
   publisherId: number
@@ -122,6 +134,11 @@ export interface ItemDetail extends ItemSummary {
    * 只对双方返回，避免旁观者据此推断交接状态。
    */
   handoverDisputed?: boolean
+  /**
+   * 发布者昵称：只由后台列表接口补齐（03-api §3.2 `GET /items/mine` 与后台列表）。
+   * 前台不返回——大厅与公开详情不该出现发布者身份。
+   */
+  publisherName?: string
 }
 
 /** 大厅列表查询：只允许 category / keyword / pickupDateFrom / pickupDateTo */
@@ -130,6 +147,15 @@ export interface ItemListQuery extends PageQuery {
   keyword?: string
   pickupDateFrom?: string
   pickupDateTo?: string
+}
+
+/**
+ * 我的发布查询（03-api §3.2 `GET /items/mine`）。
+ * `itemStatus` 支持逗号分隔多状态：页面把「已结束」合成一项，
+ * 一次请求取回已归还 / 已关闭 / 争议关闭，避免逐状态各发一次。
+ */
+export interface MyItemListQuery extends PageQuery {
+  itemStatus?: string
 }
 
 /** 认领申请 */
@@ -265,6 +291,8 @@ export interface Report {
   description: string
   /** 提交人 id：后台判断是否同一人重复提交，前台不展示 */
   reporterId?: number
+  /** 提交人昵称：只由后台列表接口补齐，前台不展示 */
+  reporterName?: string
   createdAt: string
   /**
    * 是否已处理。

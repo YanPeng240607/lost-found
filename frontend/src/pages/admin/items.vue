@@ -79,7 +79,7 @@
             </p>
             <p class="adm__meta">
               {{ MESSAGES.FIELD_PICKUP_DATE }}：{{ formatDate(item.pickupDate) }} ·
-              {{ MESSAGES.ADMIN_ITEM_PUBLISHER }}：{{ formatUserId(item.publisherId) }}
+              {{ MESSAGES.ADMIN_ITEM_PUBLISHER }}：{{ item.publisherName || formatUserId(item.publisherId) }}
             </p>
             <p class="adm__meta">
               {{ MESSAGES.FIELD_CREATED_AT }}：{{ formatDateTime(item.createdAt) }}

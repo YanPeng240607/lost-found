@@ -67,7 +67,7 @@
           <template v-if="typeof report.itemId === 'number'">
             {{ MESSAGES.ADMIN_REPORT_ITEM }}：
             <RouterLink class="adm__link" :to="`/items/${report.itemId}`">
-              {{ MESSAGES.ADMIN_REPORT_ITEM }} #{{ report.itemId }}
+              #{{ report.itemId }}
             </RouterLink>
           </template>
           <template v-if="typeof report.handoverId === 'number'">
@@ -77,7 +77,9 @@
             </RouterLink>
           </template>
           <template v-if="report.reporterId">
-            · {{ MESSAGES.ADMIN_REPORT_REPORTER }}：{{ formatUserId(report.reporterId) }}
+            · {{ MESSAGES.ADMIN_REPORT_REPORTER }}：{{
+              report.reporterName || formatUserId(report.reporterId)
+            }}
           </template>
         </p>
 
