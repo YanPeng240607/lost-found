@@ -42,6 +42,11 @@ import {
 } from './appointments.data'
 import { claims, findClaim, persistClaims } from './claims.data'
 import { findMockItem, setMockItemStatus } from './items.mock'
+import {
+  createHandover,
+  findHandoverByItem,
+  voidHandoverByItem,
+} from './handovers.data'
 import { fail, ok, type MockRoute } from './index'
 
 const ISO_WITH_OFFSET = /^\d{4}-\d{2}-\d{2}T([01]\d|2[0-3]):[0-5]\d:[0-5]\d[+-]\d{2}:\d{2}$/
@@ -243,6 +248,18 @@ function acceptAppointment(ctx: { params: Record<string, string> }) {
     setMockItemStatus(item.id, ItemStatus.PENDING_HANDOVER)
   }
 
+  // 生效即生成交接单（03-api §3.5）：交接页入口靠 handoverId，一物品只保留一张
+  const existingHandover = findHandoverByItem(record.itemId)
+  record.handoverId = existingHandover
+    ? existingHandover.id
+    : createHandover({
+        itemId: record.itemId,
+        claimId: record.claimId,
+        appointmentId: record.id,
+        publisherId: record.publisherId,
+        applicantId: record.applicantId,
+      }).id
+
   persistAppointments()
   return ok(toAppointmentView(record), MESSAGES.APPOINTMENT_ACCEPTED)
 }
@@ -334,6 +351,11 @@ function cancelAppointment(ctx: { params: Record<string, string>; body: unknown 
   if (wasConfirmed && item.itemStatus === ItemStatus.PENDING_HANDOVER) {
     setMockItemStatus(item.id, ItemStatus.CLAIMING)
   }
+  // 约定的这次交接作废：未核销的交接单与交接码不能留着还能用
+  if (wasConfirmed) {
+    voidHandoverByItem(item.id)
+    record.handoverId = undefined
+  }
 
   persistAppointments()
   return ok(toAppointmentView(record), MESSAGES.APPOINTMENT_CANCEL_DONE)
@@ -375,6 +397,9 @@ function abandonAppointment(ctx: { params: Record<string, string>; body: unknown
 
   // 物品回到待认领（04-status.md §2：CLAIMING / PENDING_HANDOVER → AVAILABLE）
   setMockItemStatus(item.id, ItemStatus.AVAILABLE)
+
+  // 认领都结束了，未核销的交接单与码一并作废
+  voidHandoverByItem(item.id)
 
   // 该物品上的预约全部作废，避免残留一份指向已结束认领的方案
   for (const other of appointments) {

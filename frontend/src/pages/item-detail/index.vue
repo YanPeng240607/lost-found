@@ -166,9 +166,16 @@
           <p class="detail__claim-hint" :class="{ 'detail__claim-hint--paused': !canClaim && !myClaim }">
             {{ claimHint }}
           </p>
-          <!-- 进入预约环节：时间地点只在预约页对双方可见，详情页不放具体安排 -->
+          <!-- 进入交接环节：待交接直接去核销页；处理中去预约页谈时间地点 -->
           <RouterLink
-            v-if="canArrange && (isPublisher || myClaim)"
+            v-if="handoverLink"
+            class="detail__btn detail__btn--primary"
+            :to="{ path: `/handovers/${handoverLink}` }"
+          >
+            {{ MESSAGES.HANDOVER_ENTRY }}
+          </RouterLink>
+          <RouterLink
+            v-else-if="canArrange && (isPublisher || myClaim)"
             class="detail__btn detail__btn--primary"
             :to="{ path: `/appointments/${detail.id}` }"
           >
@@ -279,6 +286,17 @@ const canArrange = computed(() => {
 
 /** 当前登录人在这件物品上的有效申请：有则不重复给申请入口 */
 const myClaim = computed(() => detail.value?.myClaim ?? null)
+
+/**
+ * 待交接时的交接单入口：id 只对双方返回（03-api §3.5），
+ * 服务端不给就别显示，避免点到空页。
+ */
+const handoverLink = computed(() => {
+  const record = detail.value
+  if (!record || record.itemStatus !== ItemStatus.PENDING_HANDOVER) return 0
+  if (!record.handoverId) return 0
+  return isPublisher.value || myClaim.value ? record.handoverId : 0
+})
 
 /* ---------- 申请表单 ---------- */
 const formOpen = ref(false)

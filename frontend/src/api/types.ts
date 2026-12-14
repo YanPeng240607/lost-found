@@ -105,6 +105,11 @@ export interface ItemDetail extends ItemSummary {
    * 只有非发布者才可能带；用于详情页直接显示「已申请」而不是再给一次申请入口。
    */
   myClaim?: { id: number; claimStatus: ClaimStatus } | null
+  /**
+   * 待交接时的交接单 id：仅双方可见，详情页据此给「去现场交接」入口。
+   * 其他状态为 null，旁观者也拿不到（03-api §3.5）。
+   */
+  handoverId?: number | null
 }
 
 /** 大厅列表查询：只允许 category / keyword / pickupDateFrom / pickupDateTo */
@@ -188,18 +193,45 @@ export interface Appointment {
   createdAt: string
   /** 取消（含放弃本次认领）的原因 */
   cancelReason?: string | null
+  /**
+   * 交接单 id：预约被接受时由服务端生成（03-api §3.5）。
+   * 入口据此跳到 `/handovers/:id`；未生效的预约没有这个字段。
+   */
+  handoverId?: number
 }
 
-/** 交接单 */
+/**
+ * 交接单（03-api §3.5）
+ *
+ * 状态不由枚举字段表达，按三个事实推导：
+ * - 未开始：`startedAt` 为空（发布者还没点「开始交接」）
+ * - 待核销：`startedAt` 有值且 `redeemedAt` 为空
+ * - 已核销：`redeemedAt` 有值（终态，物品 `RETURNED`、申请 `COMPLETED`）
+ */
 export interface Handover {
   id: number
   itemId: number
+  /** 物品标题：交接页直接展示，不再拉一次详情 */
+  itemTitle?: string
   claimId: number
-  /** 交接码明文只对发布者返回，列表/详情不得带出 */
+  appointmentId: number
+  publisherId: number
+  applicantId: number
+  /** 交接码明文只对发布者返回，寻找者与管理员都拿不到（《规格》§5.1.9） */
   code?: string
-  /** 交接码失效时间 */
+  /** 交接码失效时间（ISO） */
   codeExpiresAt?: string
+  /** 剩余尝试次数：双方都展示，避免无意义重试 */
+  codeAttemptsLeft?: number
+  /** 开始交接的时间；未开始为空 */
+  startedAt?: string | null
+  /** 核销完成时间；未核销为空 */
   redeemedAt?: string | null
+  createdAt: string
+  /** 关联预约的时间地点：现场要照着这个见面（仅双方与管理员可见） */
+  place?: string
+  startAt?: string
+  endAt?: string
 }
 
 /** 举报/复核/异常 */
@@ -322,6 +354,11 @@ export interface CreateReportPayload {
 
 /** 交接码核销 */
 export interface RedeemPayload {
+  /**
+   * 哪张交接单：尝试次数与码有效期都挂在单上，
+   * 只凭 6 位码全局反查会导致次数限制无处记账（03-api §3.5）。
+   */
+  handoverId: number
   code: string
 }
 

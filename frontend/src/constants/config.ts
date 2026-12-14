@@ -47,6 +47,8 @@ export const MASK_CANVAS_BG_COLOR = '#ffffff'
 /** 交接码与预约（暂定值） */
 export const HANDOVER_CODE_TTL_MINUTES = 15
 export const HANDOVER_CODE_MAX_ATTEMPTS = 5
+/** 交接码位数：现场口述与输入用，纯数字（06 §3） */
+export const HANDOVER_CODE_LENGTH = 6
 export const APPOINTMENT_REPLY_HOURS = 24
 
 /** 会话（暂定值） */

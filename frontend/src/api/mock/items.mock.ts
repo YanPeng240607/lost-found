@@ -17,6 +17,7 @@ import { PAGE_SIZE_DEFAULT, PAGE_SIZE_MAX } from '@/constants/config'
 import { UserRole } from '@/constants/enums'
 import { getSession } from '@/utils/session'
 import { findEffectiveClaim } from './claims.data'
+import { findHandoverByItem } from './handovers.data'
 import { fail, ok, type MockRoute } from './index'
 
 /** 种子数据：公共字段 + 归属人；其余字段由默认值补齐 */
@@ -447,6 +448,12 @@ function toPublicDetail(item: ItemDetail): ItemDetail {
   return detail
 }
 
+/** 待交接的物品才有交接单入口；其他状态一律不给，避免页面出现死链 */
+function handoverIdOf(item: ItemDetail): number | null {
+  if (item.itemStatus !== ItemStatus.PENDING_HANDOVER) return null
+  return findHandoverByItem(item.id)?.id ?? null
+}
+
 function getItemDetail(ctx: { params: Record<string, string> }) {
   const id = Number.parseInt(ctx.params.id ?? '', 10)
   const item = items.find((candidate) => candidate.id === id)
@@ -463,13 +470,15 @@ function getItemDetail(ctx: { params: Record<string, string> }) {
     return fail(ErrorCode.NOT_FOUND, '该物品不存在或已被发布者关闭')
   }
 
-  if (isOwner || isAdmin) return ok(item)
+  if (isOwner || isAdmin) return ok({ ...item, handoverId: handoverIdOf(item) })
 
   const publicDetail = toPublicDetail(item)
   // 只有登录人自己的申请才回带：详情页据此显示「已申请」而不是再给一次申请入口
   if (viewer) {
     const mine = findEffectiveClaim(item.id, viewer.id)
     publicDetail.myClaim = mine ? { id: mine.id, claimStatus: mine.claimStatus } : null
+    // 待交接时给认领人一个直达交接页的入口；别人拿不到这个 id
+    if (mine && handoverIdOf(item)) publicDetail.handoverId = handoverIdOf(item)
   }
   return ok(publicDetail)
 }

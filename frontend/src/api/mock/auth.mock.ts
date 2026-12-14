@@ -40,6 +40,15 @@ const BUILTIN_ACCOUNTS: Record<string, AccountRecord> = {
     password: '12345678',
     user: { id: 1001, nickname: '小李', role: UserRole.STUDENT, studentNo: '2023123456', college: '计算机学院' },
   },
+  /**
+   * 第二个种子学生：物品 3 的发布者（id 1003）。
+   * 交接必须由双方各自登录才能走通——发布者生成码、寻找者输码核销，
+   * 只有一个小李账号时这条链路在本地无法验证。
+   */
+  '2023123457': {
+    password: '12345678',
+    user: { id: 1003, nickname: '小王', role: UserRole.STUDENT, studentNo: '2023123457', college: '机械学院' },
+  },
   admin: {
     password: '12345678',
     user: { id: 9001, nickname: '管理员', role: UserRole.ADMIN },

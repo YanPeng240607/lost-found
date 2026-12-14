@@ -18,6 +18,7 @@ import { itemMockRoutes } from './items.mock'
 import { authMockRoutes } from './auth.mock'
 import { claimMockRoutes } from './claims.mock'
 import { appointmentMockRoutes } from './appointments.mock'
+import { handoverMockRoutes } from './handovers.mock'
 
 export type HttpMethod = 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE'
 
@@ -41,6 +42,8 @@ export interface MockRequestContext {
   path: string
   query: Record<string, string>
   body: unknown
+  /** 请求头（小写）：核销要靠 Idempotency-Key 做幂等，mock 必须能读到 */
+  headers: Record<string, string>
   /** 路径参数，如 { id: '12' } */
   params: Record<string, string>
 }
@@ -61,6 +64,7 @@ const mockRoutes: MockRoute[] = [
   ...authMockRoutes,
   ...claimMockRoutes,
   ...appointmentMockRoutes,
+  ...handoverMockRoutes,
 ]
 
 interface CompiledPath {
@@ -181,6 +185,7 @@ export async function runMock(input: {
   url: string
   query: Record<string, string>
   body: unknown
+  headers?: Record<string, string>
 }): Promise<ApiResponse<unknown> | null> {
   if (!isMockEnabled()) return null
 
@@ -195,7 +200,14 @@ export async function runMock(input: {
     if (!params) continue
 
     if (MOCK_DELAY_MS > 0) await delay(MOCK_DELAY_MS)
-    return route.handler({ method, path, query: input.query, body: input.body, params })
+    return route.handler({
+      method,
+      path,
+      query: input.query,
+      body: input.body,
+      headers: input.headers ?? {},
+      params,
+    })
   }
 
   console.info(`[mock] ${MESSAGES.MOCK_NOT_MATCHED}：${method} ${path}`)
