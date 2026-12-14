@@ -99,3 +99,63 @@ export const ITEM_CLOSE_REASON_OPTIONS: readonly ItemCloseReason[] = [
   ItemCloseReason.NO_LONGER_CUSTODY,
   ItemCloseReason.OTHER,
 ]
+
+/**
+ * 管理员处理举报的动作（03-api §3.6 `POST /admin/reports/:id/handle` 的 `action`）。
+ *
+ * 边界：这里的动作**只处理举报单本身**（结案 + 留结论），
+ * 不直接改物品状态——物品结局统一走 `/admin/items/:id/takedown` 与
+ * `/admin/items/:id/close-abnormal`，避免两个入口写出两条不同的结论（04-status §5）。
+ * 唯一例外是交接冻结：`FREEZE_HANDOVER` / `UNFREEZE_HANDOVER` 会写/清 `disputedAt`，
+ * 因为冻结本来就只影响「能不能核销」，不改变物品归谁。
+ */
+export enum ReportHandleAction {
+  /** 维持冻结：确认异常成立，交接单继续冻结，等人线下解决 */
+  FREEZE_HANDOVER = 'FREEZE_HANDOVER',
+  /** 解除冻结：核查后允许双方继续核销或重新生成码 */
+  UNFREEZE_HANDOVER = 'UNFREEZE_HANDOVER',
+  /** 标记争议：把这条举报记为「争议成立」，物品与交接状态不动 */
+  MARK_DISPUTED = 'MARK_DISPUTED',
+  /** 更正结论：管理员改判并写下依据（只记结论，不改状态） */
+  CORRECT_RESULT = 'CORRECT_RESULT',
+  /** 限制账号：记录被限制人，真实封禁由后端执行 */
+  RESTRICT_ACCOUNT = 'RESTRICT_ACCOUNT',
+}
+
+export const REPORT_HANDLE_ACTION_LABEL: Record<ReportHandleAction, string> = {
+  [ReportHandleAction.FREEZE_HANDOVER]: '维持冻结交接',
+  [ReportHandleAction.UNFREEZE_HANDOVER]: '解除冻结交接',
+  [ReportHandleAction.MARK_DISPUTED]: '标记争议成立',
+  [ReportHandleAction.CORRECT_RESULT]: '更正处理结论',
+  [ReportHandleAction.RESTRICT_ACCOUNT]: '限制相关账号',
+}
+
+/**
+ * 按举报类型给可选动作：
+ * 冻结/解冻只对交接异常有意义；物品类举报谈不上冻结，只能标争议、改判或限号。
+ * 认领复核不在 /reports 里提，但后台列表可能收到历史数据，故仍给两个最保守的动作。
+ */
+export const REPORT_HANDLE_ACTIONS_BY_TYPE: Readonly<
+  Record<ReportType, readonly ReportHandleAction[]>
+> = {
+  [ReportType.HANDOVER_ABNORMAL]: [
+    ReportHandleAction.FREEZE_HANDOVER,
+    ReportHandleAction.UNFREEZE_HANDOVER,
+    ReportHandleAction.MARK_DISPUTED,
+    ReportHandleAction.RESTRICT_ACCOUNT,
+  ],
+  [ReportType.FAKE_PUBLISH]: [
+    ReportHandleAction.MARK_DISPUTED,
+    ReportHandleAction.CORRECT_RESULT,
+    ReportHandleAction.RESTRICT_ACCOUNT,
+  ],
+  [ReportType.MALICIOUS_DELAY]: [
+    ReportHandleAction.MARK_DISPUTED,
+    ReportHandleAction.CORRECT_RESULT,
+    ReportHandleAction.RESTRICT_ACCOUNT,
+  ],
+  [ReportType.CLAIM_APPEAL]: [
+    ReportHandleAction.CORRECT_RESULT,
+    ReportHandleAction.RESTRICT_ACCOUNT,
+  ],
+}

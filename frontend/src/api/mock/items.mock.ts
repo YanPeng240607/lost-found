@@ -29,6 +29,7 @@ import {
 } from '@/constants/enums'
 import { MESSAGES } from '@/constants/messages'
 import { getSession } from '@/utils/session'
+import { appendOperationLog } from './admin.data'
 import { voidAppointmentsByItem } from './appointments.data'
 import { claims, findEffectiveClaim, persistClaims } from './claims.data'
 import { findHandoverByItem, voidHandoverByItem } from './handovers.data'
@@ -445,6 +446,14 @@ export function findMockItem(id: number): ItemDetail | undefined {
 }
 
 /**
+ * 供 admin.mock 做后台列表与创建记录回填：只读副本。
+ * 返回副本而不是数组本身，后台拿到后即使原地改字段也影响不到 mock 数据。
+ */
+export function listMockItems(): ItemDetail[] {
+  return items.map((item) => ({ ...item }))
+}
+
+/**
  * 供 claims.mock 在「通过申请」时把物品推进到 CLAIMING（03-api.md §3.3 同事务要求）。
  * 只开这一个写口，其余字段仍由 items 自己的接口负责。
  */
@@ -454,6 +463,31 @@ export function setMockItemStatus(id: number, status: ItemStatus): ItemDetail | 
   item.itemStatus = status
   statusOverrides[String(id)] = status
   persistStatusOverrides()
+  return item
+}
+
+/**
+ * 关闭类终态的落盘口：状态 + 关闭原因 + 发布者声明标志。
+ *
+ * 前台「关闭发布」与后台「下架 / 异常关闭」共用这一个写口，避免三处各写一遍覆盖逻辑，
+ * 也避免哪一天有人给下架顺手写上 `publisherDeclaredReturned: true`。
+ * 只接受 CLOSED / CLOSED_ABNORMAL——`RETURNED` 只能由交接码核销产生（04-status §5 红线）。
+ *
+ * 调用方负责收尾申请、交接单与预约；这里只管物品自身字段。
+ */
+export function applyItemClosure(
+  id: number,
+  status: ItemStatus,
+  closeReason: string,
+  publisherDeclaredReturned: boolean,
+): ItemDetail | undefined {
+  if (status !== ItemStatus.CLOSED && status !== ItemStatus.CLOSED_ABNORMAL) return undefined
+  const item = setMockItemStatus(id, status)
+  if (!item) return undefined
+  item.closeReason = closeReason
+  item.publisherDeclaredReturned = publisherDeclaredReturned
+  closeOverrides[String(id)] = { closeReason, publisherDeclaredReturned }
+  persistCloseOverrides()
   return item
 }
 
@@ -669,8 +703,21 @@ function resubmitItem(ctx: { params: Record<string, string> }) {
   }
 
   // 状态同样走覆盖层，刷新后不会退回「已退回」
+  const fromStatus = item.itemStatus
   setMockItemStatus(item.id, ItemStatus.PENDING_AUDIT)
   item.sendBackReason = null
+
+  // 退回 → 重新提交也是一次状态变更，后台要能看到「改完又交上来了」
+  const operator = getSession()?.user
+  appendOperationLog({
+    itemId: item.id,
+    fromStatus,
+    toStatus: ItemStatus.PENDING_AUDIT,
+    operatorId: operator?.id ?? item.publisherId,
+    ...(operator?.nickname ? { operatorName: operator.nickname } : {}),
+    reason: MESSAGES.ADMIN_LOG_RESUBMITTED,
+  })
+
   return ok(toSummary(item), '已重新提交，等待管理员审核')
 }
 
@@ -737,16 +784,10 @@ function closeItem(ctx: { params: Record<string, string>; body: unknown }) {
   const closeReason = note ? `${label}：${note}` : label
   const endReason = `发布者关闭了这条发布：${closeReason}`
   const declared = payload.declaration === ItemCloseReason.HANDED_TO_OWNER
+  const fromStatus = item.itemStatus
 
   // 物品：只进 CLOSED；「已归还」只能由交接码核销产生（04-status §5 红线）
-  setMockItemStatus(item.id, ItemStatus.CLOSED)
-  item.closeReason = closeReason
-  item.publisherDeclaredReturned = declared
-  closeOverrides[String(item.id)] = {
-    closeReason,
-    publisherDeclaredReturned: declared,
-  }
-  persistCloseOverrides()
+  applyItemClosure(item.id, ItemStatus.CLOSED, closeReason, declared)
 
   // 所有未结束申请一律结束，含已选定者：关闭不等于判其他人冒领（§5.3.2）
   for (const claim of claims) {
@@ -760,6 +801,17 @@ function closeItem(ctx: { params: Record<string, string>; body: unknown }) {
   // 未核销交接单与未结束预约一并作废，别留下还能核销的码或还能改约的方案
   voidHandoverByItem(item.id)
   voidAppointmentsByItem(item.id, endReason)
+
+  // 状态变更留痕：后台复盘「谁在什么时候关了哪条、为什么」全靠这条
+  const operator = getSession()?.user
+  appendOperationLog({
+    itemId: item.id,
+    fromStatus,
+    toStatus: ItemStatus.CLOSED,
+    operatorId: operator?.id ?? item.publisherId,
+    ...(operator?.nickname ? { operatorName: operator.nickname } : {}),
+    reason: endReason,
+  })
 
   return ok(toSummary(item), MESSAGES.CLOSE_DONE)
 }

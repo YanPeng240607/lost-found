@@ -95,6 +95,15 @@ export const REPORT_DESCRIPTION_MAX = 200
 /** 关闭发布的补充说明上限（选「其他」时必填） */
 export const CLOSE_NOTE_MAX = 100
 
+/** 后台管理（暂定值；06 §3 表要求与后端同名同值） */
+/**
+ * 后台列表每页条数：比大厅少，因为一屏要看隐藏核验信息与操作按钮，
+ * 10 条刚好一屏不滚动；与大厅的 PAGE_SIZE_DEFAULT 分开，改一边不影响另一边。
+ */
+export const ADMIN_PAGE_SIZE = 10
+/** 后台动作说明上限（退回、下架、异常关闭、处理举报共用）：一句话写清依据 */
+export const ADMIN_REASON_MAX = 100
+
 /** 请求层默认值 */
 export const REQUEST_TIMEOUT_MS = 15_000
 /** mock 模拟网络延迟，避免开发期请求快到看不出加载态 */

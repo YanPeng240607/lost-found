@@ -115,8 +115,11 @@
 | `completed_at` | `claims` | 核销完成时间 |
 | `redeemed_at` | `handovers` | 核销时间，成功时写入一次 |
 | `disputed_at` | `handovers` | 交接异常进入争议处理的时间；非空即冻结本单，管理员处理后才解冻 |
+| `operation_logs`（追加表） | `operation_logs` | `item_id`、`from_status`（创建记录为 `null`）、`to_status`、`operator_id`、`reason`、`created_at`；只允许 `INSERT`，后台只读展示 |
 
 状态中文名只用于展示层，由前端常量模块 `status` 统一映射；后端与数据库只认枚举值。
+
+**管理员动作与记录的关系**（LF-050）：审核通过、退回、下架、异常关闭都改变物品状态，各追加一条 `operation_logs`；处理举报只结案留结论（`handled`、`handleAction`、`handleReason`），**不改变物品状态，因此不写物品状态记录**——冻结与解冻只动 `handovers.disputed_at`，属于交接单上的事实，结论仍在举报单里。
 
 ## 8. 预约状态（`appointments.appointment_status`）
 
