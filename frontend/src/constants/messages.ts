@@ -285,6 +285,8 @@ export const MESSAGES = {
   APPOINTMENT_LOAD_FAILED: '预约信息加载失败，请重试',
   APPOINTMENT_ITEM_GONE: '该物品不存在或已被关闭',
   APPOINTMENT_ONLY_BOTH: '只有预约双方可以查看这次预约',
+  /** 管理员只读：接受/改约/取消/放弃都不代做，页面也不给按钮 */
+  APPOINTMENT_ADMIN_READONLY: '管理员只能查看预约，不能代替双方操作',
   APPOINTMENT_EMPTY: '还没有提出预约方案',
   /** 还没方案时给寻找者的提示：别让他以为是自己漏点了什么 */
   APPOINTMENT_WAIT_PUBLISHER: '还没约定时间，等发布者提出方案',

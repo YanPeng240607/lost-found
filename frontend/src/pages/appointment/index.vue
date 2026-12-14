@@ -401,6 +401,11 @@ const banner = computed<{ text: string; tone: 'info' | 'success' | 'muted' } | n
   const record = current.value
   if (!record) return null
 
+  // 管理员能看时间地点但不参与操作：别给「等你回复」这种指向双方的提示
+  if (myRole.value === 'other') {
+    return { text: MESSAGES.APPOINTMENT_ADMIN_READONLY, tone: 'muted' }
+  }
+
   if (record.appointmentStatus === AppointmentStatus.CONFIRMED) {
     return { text: MESSAGES.APPOINTMENT_CONFIRMED_TIP, tone: 'success' }
   }

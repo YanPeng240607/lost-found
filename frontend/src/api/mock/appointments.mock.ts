@@ -213,7 +213,10 @@ function listAppointments(ctx: { params: Record<string, string> }) {
 function acceptAppointment(ctx: { params: Record<string, string> }) {
   const guard = prepareAppointment(ctx.params.id)
   if ('fail' in guard) return guard.fail
-  const { viewerId, record, item } = guard
+  const { viewerId, isAdmin, record, item } = guard
+
+  // 管理员只读：04-status.md §9 的「另一方」不含管理员，否则可代替双方接受
+  if (isAdmin) return fail(ErrorCode.FORBIDDEN, MESSAGES.APPOINTMENT_ADMIN_READONLY)
 
   // 《规格》§5.1.8 第 2 条：要对方接受才生效，不是谁最后改了听谁的
   if (record.proposerId === viewerId) {
@@ -248,7 +251,10 @@ function acceptAppointment(ctx: { params: Record<string, string> }) {
 function rescheduleAppointment(ctx: { params: Record<string, string>; body: unknown }) {
   const guard = prepareAppointment(ctx.params.id)
   if ('fail' in guard) return guard.fail
-  const { viewerId, record, item } = guard
+  const { viewerId, isAdmin, record, item } = guard
+
+  // 管理员只读：改约会把管理员写成提出人，直接挡掉
+  if (isAdmin) return fail(ErrorCode.FORBIDDEN, MESSAGES.APPOINTMENT_ADMIN_READONLY)
 
   if (
     record.appointmentStatus !== AppointmentStatus.PENDING_REPLY &&
@@ -305,7 +311,10 @@ function rescheduleAppointment(ctx: { params: Record<string, string>; body: unkn
 function cancelAppointment(ctx: { params: Record<string, string>; body: unknown }) {
   const guard = prepareAppointment(ctx.params.id)
   if ('fail' in guard) return guard.fail
-  const { record, item } = guard
+  const { isAdmin, record, item } = guard
+
+  // 管理员只读：取消会替双方作废约定，不能代做
+  if (isAdmin) return fail(ErrorCode.FORBIDDEN, MESSAGES.APPOINTMENT_ADMIN_READONLY)
 
   if (
     record.appointmentStatus !== AppointmentStatus.CONFIRMED &&
@@ -339,10 +348,11 @@ function abandonAppointment(ctx: { params: Record<string, string>; body: unknown
   if ('fail' in guard) return guard.fail
   const { viewerId, isAdmin, record, item } = guard
 
+  // 先挡管理员：它不是认领人，否则会掉进下面「只有本人」的分支，错误原因就不准了
+  if (isAdmin) return fail(ErrorCode.FORBIDDEN, MESSAGES.APPOINTMENT_ADMIN_READONLY)
   if (record.applicantId !== viewerId) {
     return fail(ErrorCode.NOT_OWNER, '只有认领人本人可以放弃本次认领')
   }
-  if (isAdmin) return fail(ErrorCode.FORBIDDEN, '管理员不代认领人放弃')
   if (
     record.appointmentStatus !== AppointmentStatus.CONFIRMED &&
     record.appointmentStatus !== AppointmentStatus.PENDING_REPLY
