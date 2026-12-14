@@ -64,6 +64,13 @@ const routes: RouteRecordRaw[] = [
     meta: { title: '我的发布', requiresAuth: true },
   },
   {
+    // 发布者核验某件物品收到的申请（LF-026）；路径挂在物品下，与 /my/items 列表区分
+    path: '/my/items/:id/claims',
+    name: 'my-item-claims',
+    component: () => import('@/pages/my-item-claims/index.vue'),
+    meta: { title: '收到的申请', requiresAuth: true },
+  },
+  {
     path: '/my/claims',
     name: 'my-claims',
     component: () => import('@/pages/my-claims/index.vue'),

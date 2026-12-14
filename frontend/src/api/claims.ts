@@ -16,8 +16,11 @@ export function submitClaim(
 }
 
 /** 发布者查看某物品收到的申请 */
-export function fetchItemClaims(itemId: number | string): Promise<Claim[]> {
-  return http.get<Claim[]>(`/items/${itemId}/claims`)
+export function fetchItemClaims(
+  itemId: number | string,
+  options: RequestOptions = {},
+): Promise<Claim[]> {
+  return http.get<Claim[]>(`/items/${itemId}/claims`, undefined, options)
 }
 
 /** 我的申请 */
@@ -38,21 +41,33 @@ export function supplementClaim(
 }
 
 /** 要求补充材料 */
-export function requestClaimSupplement(claimId: number | string, payload: ClaimReasonPayload): Promise<Claim> {
-  return http.post<Claim>(`/claims/${claimId}/request-supplement`, payload)
+export function requestClaimSupplement(
+  claimId: number | string,
+  payload: ClaimReasonPayload,
+  options: RequestOptions = {},
+): Promise<Claim> {
+  return http.post<Claim>(`/claims/${claimId}/request-supplement`, payload, options)
 }
 
 /** 通过申请：事务内同时改物品与其他申请状态 */
-export function approveClaim(claimId: number | string): Promise<Claim> {
-  return http.post<Claim>(`/claims/${claimId}/approve`)
+export function approveClaim(claimId: number | string, options: RequestOptions = {}): Promise<Claim> {
+  return http.post<Claim>(`/claims/${claimId}/approve`, undefined, options)
 }
 
 /** 拒绝，原因不得包含隐藏核验信息 */
-export function rejectClaim(claimId: number | string, payload: ClaimReasonPayload): Promise<Claim> {
-  return http.post<Claim>(`/claims/${claimId}/reject`, payload)
+export function rejectClaim(
+  claimId: number | string,
+  payload: ClaimReasonPayload,
+  options: RequestOptions = {},
+): Promise<Claim> {
+  return http.post<Claim>(`/claims/${claimId}/reject`, payload, options)
 }
 
-/** 申请管理员复核 */
-export function appealClaim(claimId: number | string, payload: ClaimReasonPayload): Promise<Claim> {
-  return http.post<Claim>(`/claims/${claimId}/appeal`, payload)
+/** 申请复核：每份被拒申请只给一次机会 */
+export function appealClaim(
+  claimId: number | string,
+  payload: ClaimReasonPayload,
+  options: RequestOptions = {},
+): Promise<Claim> {
+  return http.post<Claim>(`/claims/${claimId}/appeal`, payload, options)
 }

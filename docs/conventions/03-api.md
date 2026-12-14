@@ -66,15 +66,15 @@
 | 方法 | 路径 | 说明 | 校验 |
 | --- | --- | --- | --- |
 | POST | `/items/:id/claims` | 提交认领申请 | 登录 + 非发布者 + 物品 `AVAILABLE` + 无有效申请；`lostDate`、`lostPlace`、`description` 三项必填 |
-| GET | `/items/:id/claims` | 发布者查看收到的申请 | 仅该物品发布者/管理员 |
+| GET | `/items/:id/claims` | 发布者查看收到的申请 | 仅该物品发布者/管理员；带申请人昵称，按 `createdAt` 倒序 |
 | GET | `/claims/mine` | 我的申请 | 仅本人；带 `itemTitle`/`itemCoverImageUrl`，按 `createdAt` 倒序，分页 |
 | PATCH | `/claims/:id` | 在原申请内补充材料 | 申请人 + 状态 `PENDING_SUPPLEMENT`；入参与提交申请同构，不新建申请 |
-| POST | `/claims/:id/request-supplement` | 要求补充 | 发布者 + 状态 `PENDING_VERIFY` |
-| POST | `/claims/:id/approve` | 通过该申请 | 发布者 + 物品 `AVAILABLE`，事务内改物品与其余申请状态 |
-| POST | `/claims/:id/reject` | 拒绝，需不泄露隐藏特征的原因 | 发布者 + 原因必填 |
-| POST | `/claims/:id/appeal` | 申请管理员复核 | 申请人 + 状态 `REJECTED` |
+| POST | `/claims/:id/request-supplement` | 要求补充 | 发布者 + 物品仍 `AVAILABLE` + 状态 `PENDING_VERIFY`；`reason` 必填，≤ `CLAIM_REASON_MAX` |
+| POST | `/claims/:id/approve` | 通过该申请 | 发布者 + 物品 `AVAILABLE` + 状态 `PENDING_VERIFY`，事务内改物品与其余申请状态 |
+| POST | `/claims/:id/reject` | 拒绝，需不泄露隐藏特征的原因 | 发布者 + 状态 `PENDING_VERIFY` / `PENDING_SUPPLEMENT`；`reason` 必填，≤ `CLAIM_REASON_MAX` |
+| POST | `/claims/:id/appeal` | 申请管理员复核 | 申请人 + 状态 `REJECTED`；`reason` 必填；**每份申请只允许一次**（`appealedAt` 非空即拒绝），防止靠反复提交试出隐藏特征 |
 
-通过操作必须在**同一事务**内完成：物品 `AVAILABLE → CLAIMING`、该申请 `→ SELECTED`、其余有效申请 `→ SUSPENDED`、后续暂停新申请。
+通过操作必须在**同一事务**内完成：物品 `AVAILABLE → CLAIMING`、该申请 `→ SELECTED`、其余有效申请 `→ SUSPENDED`、后续暂停新申请。因此**同时只能选定一人**：物品已不处于 `AVAILABLE` 时，再通过其他申请返回 `10002`。`PENDING_SUPPLEMENT → SELECTED` 不存在，必须先补充回到 `PENDING_VERIFY`。
 
 申请字段（LF-025，三项都必填，缺项无法核验）：
 

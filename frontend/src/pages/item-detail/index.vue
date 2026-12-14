@@ -166,9 +166,18 @@
           <p class="detail__claim-hint" :class="{ 'detail__claim-hint--paused': !canClaim && !myClaim }">
             {{ claimHint }}
           </p>
-          <RouterLink v-if="isPublisher" class="detail__btn" :to="MY_ITEMS_ROUTE">
-            {{ MESSAGES.DETAIL_MY_ITEMS }}
-          </RouterLink>
+          <!-- 发布者：核验申请入口放在首位，其次才是自己的发布列表 -->
+          <template v-if="isPublisher">
+            <RouterLink
+              class="detail__btn detail__btn--primary"
+              :to="{ path: `/my/items/${detail.id}/claims` }"
+            >
+              {{ MESSAGES.DETAIL_VIEW_CLAIMS }}
+            </RouterLink>
+            <RouterLink class="detail__btn" :to="MY_ITEMS_ROUTE">
+              {{ MESSAGES.DETAIL_MY_ITEMS }}
+            </RouterLink>
+          </template>
 
           <!-- 已有有效申请：不再给第二个入口，只指路我的认领 -->
           <RouterLink v-else-if="myClaim" class="detail__btn" :to="MY_CLAIMS_ROUTE">
