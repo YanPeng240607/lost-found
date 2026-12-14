@@ -82,6 +82,15 @@
                 {{ MESSAGES.MY_CLAIMS_SUPPLEMENT_ENTRY }}
               </button>
             </div>
+            <!-- 复核：每份被拒申请只有一次机会，已用过就不再给入口 -->
+            <div
+              v-else-if="claim.claimStatus === ClaimStatus.REJECTED && !claim.appealedAt"
+              class="my-claims__actions"
+            >
+              <button class="my-claims__btn" type="button" @click="startAppeal(claim.id)">
+                {{ MESSAGES.MY_CLAIMS_APPEAL }}
+              </button>
+            </div>
           </div>
         </div>
 
@@ -154,6 +163,43 @@
             </button>
           </div>
         </form>
+
+        <!-- 申请复核：只填理由，提交后转「复核中」，裁定在管理后台 -->
+        <form
+          v-if="appealingId === claim.id"
+          class="my-claims__form"
+          novalidate
+          @submit.prevent="onAppeal(claim.id)"
+        >
+          <h2 class="my-claims__form-title">{{ MESSAGES.MY_CLAIMS_APPEAL_TITLE }}</h2>
+          <p class="my-claims__meta">{{ MESSAGES.MY_CLAIMS_APPEAL_DESC }}</p>
+
+          <div class="my-claims__field">
+            <label class="my-claims__label" :for="`claim-appeal-${claim.id}`">
+              {{ MESSAGES.VERIFY_REASON_LABEL }}
+            </label>
+            <textarea
+              :id="`claim-appeal-${claim.id}`"
+              v-model="appealReason"
+              class="my-claims__input my-claims__textarea"
+              rows="3"
+              :maxlength="CLAIM_REASON_MAX"
+              :placeholder="MESSAGES.MY_CLAIMS_APPEAL_PLACEHOLDER"
+              :disabled="submitting"
+            />
+          </div>
+
+          <p v-if="appealError" class="my-claims__error" role="alert">{{ appealError }}</p>
+
+          <div class="my-claims__form-actions">
+            <button class="my-claims__btn my-claims__btn--primary" type="submit" :disabled="submitting">
+              {{ submitting ? MESSAGES.MY_CLAIMS_APPEAL_SUBMITTING : MESSAGES.MY_CLAIMS_APPEAL_SUBMIT }}
+            </button>
+            <button class="my-claims__btn" type="button" :disabled="submitting" @click="cancelAppeal">
+              {{ MESSAGES.MY_CLAIMS_SUPPLEMENT_CANCEL }}
+            </button>
+          </div>
+        </form>
       </li>
     </ul>
 
@@ -167,11 +213,12 @@
 import { onMounted, reactive, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import StatusTag from '@/components/StatusTag.vue'
-import { fetchMyClaims, supplementClaim } from '@/api/claims'
+import { fetchMyClaims, appealClaim, supplementClaim } from '@/api/claims'
 import type { Claim } from '@/api/types'
 import {
   CLAIM_DESCRIPTION_MAX,
   CLAIM_LOST_PLACE_MAX,
+  CLAIM_REASON_MAX,
   HALL_ROUTE,
   PAGE_SIZE_MAX,
 } from '@/constants/config'
@@ -205,6 +252,11 @@ const formError = ref('')
 const submitting = ref(false)
 const maxDate = todayString()
 
+/** 复核：只有一次机会，理由必填且不得写隐藏特征以外的猜测内容 */
+const appealingId = ref<number | null>(null)
+const appealReason = ref('')
+const appealError = ref('')
+
 async function load(): Promise<void> {
   loading.value = true
   errorText.value = ''
@@ -226,6 +278,9 @@ function startSupplement(claim: Claim): void {
   supplementingId.value = claim.id
   Object.assign(form, claimToForm(claim))
   formError.value = ''
+  // 两个内联表单互斥，避免同时展开
+  appealingId.value = null
+  appealError.value = ''
 }
 
 function cancelSupplement(): void {
@@ -251,6 +306,46 @@ async function onSupplement(claimId: number): Promise<void> {
     await load()
   } catch (error) {
     formError.value = error instanceof ApiError ? error.message : MESSAGES.UNKNOWN_ERROR
+  } finally {
+    submitting.value = false
+  }
+}
+
+function startAppeal(claimId: number): void {
+  appealingId.value = claimId
+  appealReason.value = ''
+  appealError.value = ''
+  supplementingId.value = null
+  formError.value = ''
+}
+
+function cancelAppeal(): void {
+  appealingId.value = null
+  appealError.value = ''
+}
+
+async function onAppeal(claimId: number): Promise<void> {
+  if (submitting.value) return
+
+  const trimmed = appealReason.value.trim()
+  if (!trimmed) {
+    appealError.value = MESSAGES.VERIFY_REASON_REQUIRED
+    return
+  }
+  if ([...trimmed].length > CLAIM_REASON_MAX) {
+    appealError.value = MESSAGES.VERIFY_REASON_TOO_LONG
+    return
+  }
+
+  appealError.value = ''
+  submitting.value = true
+  try {
+    await appealClaim(claimId, { reason: trimmed }, { silent: true })
+    toast.success(MESSAGES.MY_CLAIMS_APPEAL_DONE)
+    appealingId.value = null
+    await load()
+  } catch (error) {
+    appealError.value = error instanceof ApiError ? error.message : MESSAGES.UNKNOWN_ERROR
   } finally {
     submitting.value = false
   }

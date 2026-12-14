@@ -26,7 +26,7 @@
 ```
 frontend/
 ├── pages/          页面级，一个页面一个目录：login/、register/、hall/、item-detail/、publish/、
-│                   mask-editor/、item-edit/、my-items/、my-claims/、appointment/、handover/、
+│                   mask-editor/、item-edit/、my-items/、my-item-claims/、my-claims/、appointment/、handover/、
 │                   admin/、not-found/（未匹配路由兜底）
 ├── components/     可复用块：LoginForm、ItemCard、StatusTag、PhotoMaskEditor、ItemFormFields、
 │                   ClaimList、AuditPanel
@@ -128,6 +128,7 @@ frontend/
 | 发布拾物 | `/publish` |
 | 修改被退回的发布 | `/items/:id/edit` |
 | 我的发布 / 我的申请 | `/my/items`、`/my/claims` |
+| 发布者核验收到的申请 | `/my/items/:id/claims`（挂在物品下，与 `/my/items` 列表区分） |
 | 预约单 | `/appointments/:id` |
 | 现场交接 | `/handovers/:id` |
 | 学生登录 | `/login` |

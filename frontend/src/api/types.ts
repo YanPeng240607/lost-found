@@ -132,6 +132,14 @@ export interface Claim {
   endReason?: string | null
   /** 发布者要求补充时的原因，只给申请人看 */
   supplementReason?: string | null
+  /**
+   * 申请复核的时间（04-status.md §4：REJECTED → UNDER_REVIEW）。
+   * 非空表示这份申请已经用过唯一一次复核机会，不允许重复提交，
+   * 否则等于让申请人靠反复提交试出隐藏特征。
+   */
+  appealedAt?: string | null
+  /** 复核理由：管理员裁定前留下依据 */
+  appealReason?: string | null
   /** 遗失日期（申请时填写，补充时可修改） */
   lostDate?: string
   /** 遗失地点 */

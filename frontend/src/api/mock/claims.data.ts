@@ -17,12 +17,19 @@ import { ClaimStatus, CLAIM_STATUS_EFFECTIVE } from '@/constants/status'
  * 种子申请：默认账号 1001（学号 2023123456，昵称「小李」）在 6 件物品上有申请，
  * 覆盖已完成 / 已选定 / 暂挂 / 待补充 / 待核验 / 已拒绝六种状态，
  * 另有 2 条属于其他同学，用来验证「我的认领」只返回自己的申请。
+ *
+ * 409～411 指向物品 22（归属 1001，待认领）：这三条是 LF-026 发布者核验的样本，
+ * 覆盖待核验 / 待核验 / 待补充，可验证「通过后其余自动暂挂」。
+ *
+ * applicantName 直接写在种子里：1002～1004 没有对应的 mock 登录账号，
+ * 无法靠 auth 反查昵称，若留空核验页会显示空白的「申请人」。
  */
 const SEED_CLAIMS: readonly Claim[] = [
   {
     id: 401,
     itemId: 19,
     applicantId: 1001,
+    applicantName: '小李',
     claimStatus: ClaimStatus.COMPLETED,
     createdAt: '2026-11-25T10:20:00+08:00',
     completedAt: '2026-11-27T16:40:00+08:00',
@@ -34,6 +41,7 @@ const SEED_CLAIMS: readonly Claim[] = [
     id: 402,
     itemId: 3,
     applicantId: 1001,
+    applicantName: '小李',
     claimStatus: ClaimStatus.SELECTED,
     createdAt: '2026-12-05T19:00:00+08:00',
     lostDate: '2026-12-05',
@@ -44,6 +52,7 @@ const SEED_CLAIMS: readonly Claim[] = [
     id: 403,
     itemId: 2,
     applicantId: 1001,
+    applicantName: '小李',
     claimStatus: ClaimStatus.SUSPENDED,
     createdAt: '2026-12-06T13:10:00+08:00',
     lostDate: '2026-12-06',
@@ -54,6 +63,7 @@ const SEED_CLAIMS: readonly Claim[] = [
     id: 404,
     itemId: 6,
     applicantId: 1001,
+    applicantName: '小李',
     claimStatus: ClaimStatus.PENDING_SUPPLEMENT,
     createdAt: '2026-12-04T17:00:00+08:00',
     lostDate: '2026-12-04',
@@ -65,6 +75,7 @@ const SEED_CLAIMS: readonly Claim[] = [
     id: 405,
     itemId: 7,
     applicantId: 1001,
+    applicantName: '小李',
     claimStatus: ClaimStatus.PENDING_VERIFY,
     createdAt: '2026-12-03T10:05:00+08:00',
     lostDate: '2026-12-03',
@@ -75,6 +86,7 @@ const SEED_CLAIMS: readonly Claim[] = [
     id: 406,
     itemId: 8,
     applicantId: 1001,
+    applicantName: '小李',
     claimStatus: ClaimStatus.REJECTED,
     createdAt: '2026-12-02T21:00:00+08:00',
     lostDate: '2026-12-02',
@@ -86,6 +98,7 @@ const SEED_CLAIMS: readonly Claim[] = [
     id: 407,
     itemId: 9,
     applicantId: 1002,
+    applicantName: '小王',
     claimStatus: ClaimStatus.PENDING_VERIFY,
     createdAt: '2026-12-01T17:00:00+08:00',
     lostDate: '2026-12-01',
@@ -96,16 +109,51 @@ const SEED_CLAIMS: readonly Claim[] = [
     id: 408,
     itemId: 17,
     applicantId: 1003,
+    applicantName: '小张',
     claimStatus: ClaimStatus.SELECTED,
     createdAt: '2026-11-28T09:30:00+08:00',
     lostDate: '2026-11-28',
     lostPlace: '西球场',
     description: '护腕内侧绣了球衣号码',
   },
+  {
+    id: 409,
+    itemId: 22,
+    applicantId: 1002,
+    applicantName: '小王',
+    claimStatus: ClaimStatus.PENDING_VERIFY,
+    createdAt: '2026-12-11T09:15:00+08:00',
+    lostDate: '2026-12-10',
+    lostPlace: '东操场看台',
+    description: '杯盖内侧的裂纹在三点钟方向，杯身卡通图案是小熊',
+  },
+  {
+    id: 410,
+    itemId: 22,
+    applicantId: 1003,
+    applicantName: '小张',
+    claimStatus: ClaimStatus.PENDING_VERIFY,
+    createdAt: '2026-12-11T11:40:00+08:00',
+    lostDate: '2026-12-10',
+    lostPlace: '东操场跑道旁',
+    description: '杯子是蓝色的，里面好像有一张纸条',
+  },
+  {
+    id: 411,
+    itemId: 22,
+    applicantId: 1004,
+    applicantName: '小陈',
+    claimStatus: ClaimStatus.PENDING_SUPPLEMENT,
+    createdAt: '2026-12-11T14:05:00+08:00',
+    lostDate: '2026-12-10',
+    lostPlace: '东操场',
+    description: '我的水杯也是蓝色的',
+    supplementReason: '请补充只有杯主才知道的细节，比如杯底或杯内有什么',
+  },
 ]
 
 /** 注册账号桶同一个思路：结构变化时换 key，旧数据自然失效 */
-const CLAIMS_STORAGE_KEY = 'lf.mock.claims.v1'
+const CLAIMS_STORAGE_KEY = 'lf.mock.claims.v2'
 
 function isClaimRecord(value: unknown): value is Claim {
   if (typeof value !== 'object' || value === null) return false

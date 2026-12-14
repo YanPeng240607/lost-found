@@ -301,6 +301,21 @@ const seeds: SeedItem[] = [
     publisherId: 1004,
     closeReason: '证据不足，双方说法不一致',
   },
+  {
+    // LF-026 核验场景：归属默认账号 1001（学号 2023123456），待认领且已收到多份申请，
+    // 用来验证「要求补充 / 通过 / 拒绝」与「通过后其余自动暂挂」
+    id: 22,
+    title: '东操场捡到蓝色运动水杯',
+    category: '生活用品',
+    pickupPlace: '东操场看台第三排',
+    pickupDate: '2026-12-10',
+    itemStatus: ItemStatus.AVAILABLE,
+    coverImageUrl: null,
+    description: '杯身有卡通图案，杯盖内侧有一道裂纹。',
+    createdAt: '2026-12-10T17:30:00+08:00',
+    publisherId: 1001,
+    hiddenFeature: '杯底贴纸印着「2024 秋季运动会」，杯内有半张便利贴',
+  },
 ]
 
 /** 补齐未在种子里写的字段，避免每处重复 */
@@ -312,6 +327,44 @@ const items: ItemDetail[] = seeds.map((seed) => ({
   images: seed.coverImageUrl ? [seed.coverImageUrl] : [],
   ...seed,
 }))
+
+/**
+ * 物品状态覆盖层：种子太长，不整体落盘，只把接口改过的状态记下来。
+ *
+ * 为什么需要：认领通过会把物品推到 CLAIMING，若只改内存，刷新后物品回到 AVAILABLE，
+ * 而申请仍是「已选定 / 暂挂」，两边对不上；真实后端不会出现这种状态。
+ * key 带版本号，结构变化时旧覆盖自然失效。
+ */
+const STATUS_STORAGE_KEY = 'lf.mock.item-status.v1'
+const statusOverrides: Record<string, ItemStatus> = loadStatusOverrides()
+
+function loadStatusOverrides(): Record<string, ItemStatus> {
+  try {
+    const raw = window.localStorage.getItem(STATUS_STORAGE_KEY)
+    const parsed: unknown = raw ? JSON.parse(raw) : null
+    if (typeof parsed !== 'object' || parsed === null) return {}
+    const result: Record<string, ItemStatus> = {}
+    for (const [id, status] of Object.entries(parsed)) {
+      if (typeof status === 'string') result[id] = status as ItemStatus
+    }
+    return result
+  } catch {
+    return {}
+  }
+}
+
+function persistStatusOverrides(): void {
+  try {
+    window.localStorage.setItem(STATUS_STORAGE_KEY, JSON.stringify(statusOverrides))
+  } catch {
+    // 配额满或被禁用：只影响刷新后能否复原，不影响当次会话
+  }
+}
+
+for (const item of items) {
+  const override = statusOverrides[String(item.id)]
+  if (override) item.itemStatus = override
+}
 
 /** 列表卡片只带公开字段，避免把隐藏核验信息带到大厅 */
 function toSummary(item: ItemDetail): ItemSummary {
@@ -325,6 +378,19 @@ function toSummary(item: ItemDetail): ItemSummary {
  */
 export function findMockItem(id: number): ItemDetail | undefined {
   return items.find((item) => item.id === id)
+}
+
+/**
+ * 供 claims.mock 在「通过申请」时把物品推进到 CLAIMING（03-api.md §3.3 同事务要求）。
+ * 只开这一个写口，其余字段仍由 items 自己的接口负责。
+ */
+export function setMockItemStatus(id: number, status: ItemStatus): ItemDetail | undefined {
+  const item = findMockItem(id)
+  if (!item) return undefined
+  item.itemStatus = status
+  statusOverrides[String(id)] = status
+  persistStatusOverrides()
+  return item
 }
 
 function readString(value: string | undefined): string {
@@ -492,7 +558,8 @@ function resubmitItem(ctx: { params: Record<string, string> }) {
     return fail(ErrorCode.STATUS_NOT_ALLOWED, '只有被退回的发布可以重新提交')
   }
 
-  item.itemStatus = ItemStatus.PENDING_AUDIT
+  // 状态同样走覆盖层，刷新后不会退回「已退回」
+  setMockItemStatus(item.id, ItemStatus.PENDING_AUDIT)
   item.sendBackReason = null
   return ok(toSummary(item), '已重新提交，等待管理员审核')
 }

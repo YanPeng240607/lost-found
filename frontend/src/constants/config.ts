@@ -70,6 +70,8 @@ export const COLLEGE_TIMEZONE = '+08:00'
 export const CLAIM_LOST_PLACE_MAX = 30
 /** 未公开特征说明上限：够写清标记与内容物即可 */
 export const CLAIM_DESCRIPTION_MAX = 200
+/** 核验原因上限（要求补充 / 拒绝 / 申请复核共用）：一句话说清即可 */
+export const CLAIM_REASON_MAX = 100
 
 /** 请求层默认值 */
 export const REQUEST_TIMEOUT_MS = 15_000

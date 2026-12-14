@@ -226,6 +226,56 @@ export const MESSAGES = {
   MY_CLAIMS_SUPPLEMENT_CANCEL: '取消',
   /** 单页展示上限：本人申请有限，不做翻页 */
   MY_CLAIMS_LIMIT_TIP: '只展示最近 50 条申请',
+  /** 复核：每份被拒申请只给一次，避免靠反复提交试出正确特征 */
+  MY_CLAIMS_APPEAL: '申请复核',
+  MY_CLAIMS_APPEAL_TITLE: '申请复核',
+  MY_CLAIMS_APPEAL_DESC: '对拒绝结果有异议可以申请一次复核，请说明理由；管理员裁定前不能重复提交。',
+  MY_CLAIMS_APPEAL_PLACEHOLDER: '如「我补充的特征在物品内侧，仅发布者能看到的那面」',
+  MY_CLAIMS_APPEAL_SUBMIT: '提交复核',
+  MY_CLAIMS_APPEAL_SUBMITTING: '提交中…',
+  MY_CLAIMS_APPEAL_DONE: '已提交复核申请，等待管理员处理',
+  MY_CLAIMS_APPEAL_ONCE: '该申请已提交过复核，不能重复提交',
+
+  /* ---------- 发布者核验申请（/my/items/:id/claims） ---------- */
+  VERIFY_TITLE: '收到的认领申请',
+  VERIFY_DESC: '核对申请人描述的特征是否与物品吻合；通过其中一份后，其余申请自动暂挂',
+  VERIFY_BACK: '返回物品详情',
+  VERIFY_LOADING: '正在加载申请…',
+  VERIFY_LOAD_FAILED: '申请列表加载失败，请重试',
+  VERIFY_EMPTY: '这件物品还没有收到认领申请',
+  VERIFY_ONLY_PUBLISHER: '只有发布者可以核验申请',
+  VERIFY_ITEM_GONE: '该物品不存在或已被关闭',
+  VERIFY_APPLICANT: '申请人',
+  /** 1002～1004 这类没有登录账号的种子申请人，昵称查不到时的兜底展示 */
+  VERIFY_UNKNOWN_APPLICANT: '匿名同学',
+  VERIFY_LOST_DATE: '遗失日期',
+  VERIFY_LOST_PLACE: '遗失地点',
+  VERIFY_DESCRIPTION: '未公开特征说明',
+  VERIFY_SUPPLEMENT_ASKED: '已要求补充',
+  VERIFY_REJECT_REASON: '拒绝原因',
+  VERIFY_ACTION_SUPPLEMENT: '要求补充',
+  VERIFY_ACTION_APPROVE: '通过',
+  VERIFY_ACTION_REJECT: '拒绝',
+  VERIFY_ACTION_LOCKED: '该物品已有认领处理中，不能再核验其他申请',
+  VERIFY_REASON_LABEL: '原因（会发给申请人）',
+  VERIFY_REASON_HINT: '请勿写入只有你知道的隐藏特征，否则等于把答案告诉对方',
+  VERIFY_SUPPLEMENT_TITLE: '要求补充材料',
+  VERIFY_SUPPLEMENT_PLACEHOLDER: '如「请补充贴纸的具体图案，以及外壳上的划痕位置」',
+  VERIFY_REJECT_TITLE: '拒绝这份申请',
+  VERIFY_REJECT_PLACEHOLDER: '如「描述的特征与物品不符，请核对后再说明」',
+  VERIFY_REASON_REQUIRED: '请填写原因',
+  VERIFY_REASON_TOO_LONG: '原因过长，请精简',
+  VERIFY_SUBMIT: '确认',
+  VERIFY_SUBMITTING: '提交中…',
+  VERIFY_CANCEL: '取消',
+  VERIFY_SUPPLEMENT_DONE: '已要求申请人补充材料',
+  VERIFY_APPROVED: '已通过该申请，其余申请自动暂挂',
+  VERIFY_REJECTED: '已拒绝该申请',
+  VERIFY_CONFIRM_APPROVE_TITLE: '确认通过这份申请？',
+  VERIFY_CONFIRM_APPROVE_DESC: '通过后物品进入认领处理中，其余申请自动暂挂，且不可撤销。',
+  VERIFY_CONFIRM_APPROVE_OK: '确认通过',
+  /** 详情页入口：仅发布者可见 */
+  DETAIL_VIEW_CLAIMS: '查看收到的申请',
 
   /* 字段标签：页面只引用 key，不写裸字符串 */
   FIELD_TITLE: '物品名称',
@@ -309,4 +359,9 @@ export function formatPasswordRule(min: number, max: number): string {
 /** 昵称长度提示：范围取自配置 */
 export function formatNicknameLength(min: number, max: number): string {
   return `昵称需 ${min}～${max} 位`
+}
+
+/** 收到 N 份申请：核验页标题旁的数量，页面不拼单位 */
+export function formatClaimCount(count: number): string {
+  return `共 ${count} 份申请`
 }

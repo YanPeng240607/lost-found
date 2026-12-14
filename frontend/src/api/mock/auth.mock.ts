@@ -151,6 +151,14 @@ function findAccount(account: string): AccountRecord | undefined {
   return Object.values(accounts).find((record) => record.user.studentNo === account)
 }
 
+/**
+ * 供其它 mock（认领、核验）按 id 反查申请人昵称。
+ * 种子里的 1002～1004 没有登录账号，查不到时由调用方用种子自带的 applicantName 兜底。
+ */
+export function findMockUserNickname(id: number): string | undefined {
+  return Object.values(accounts).find((record) => record.user.id === id)?.user.nickname
+}
+
 export const authMockRoutes: MockRoute[] = [
   {
     module: 'auth',
