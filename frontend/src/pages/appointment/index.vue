@@ -86,7 +86,7 @@
       </section>
 
       <!-- 操作区：按角色与状态给，规则都在 mock/后端再校验一次 -->
-      <div v-if="actions.length > 0 || formOpen" class="appt__actions">
+      <div v-if="actions.length > 0 || formOpen || canReportAbnormal" class="appt__actions">
         <button
           v-if="actions.includes('propose')"
           class="appt__btn appt__btn--primary"
@@ -135,6 +135,15 @@
         >
           {{ MESSAGES.HANDOVER_ENTRY }}
         </RouterLink>
+        <!-- LF-029：交接双方也能从预约页上报异常，提交后本单与预约一并冻结 -->
+        <button
+          v-if="canReportAbnormal"
+          class="appt__btn"
+          type="button"
+          @click="reportDialog = true"
+        >
+          {{ MESSAGES.HANDOVER_ABNORMAL_ENTRY }}
+        </button>
       </div>
 
       <!-- 表单：提出与改约共用，改约时用当前方案回填 -->
@@ -273,6 +282,16 @@
         </div>
       </div>
     </div>
+
+    <!-- 提交交接异常：与上面的二次确认弹层互不干扰，不会同时打开 -->
+    <ReportDialog
+      v-if="reportDialog && abnormalHandoverId"
+      mode="abnormal"
+      :handover-id="abnormalHandoverId"
+      :item-id="Number(itemId)"
+      @close="reportDialog = false"
+      @submitted="onReported"
+    />
   </main>
 </template>
 
@@ -280,6 +299,7 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import StatusTag from '@/components/StatusTag.vue'
+import ReportDialog from '@/components/ReportDialog.vue'
 import {
   abandonAppointment,
   acceptAppointment,
@@ -335,6 +355,8 @@ const formError = ref('')
 const dialog = ref<DialogKind | null>(null)
 const reason = ref('')
 const dialogError = ref('')
+/** 提交交接异常弹层（LF-029）；与 accept/cancel/abandon 的二次确认互不干扰 */
+const reportDialog = ref(false)
 
 const hourOptions = appointmentHourOptions()
 
@@ -382,9 +404,28 @@ const canPropose = computed(
   () => myRole.value === 'publisher' && !current.value && arrangeable.value,
 )
 
+/** 争议冻结：一方提交交接异常后，改约/取消/放弃等写操作全部停，只留查看 */
+const disputed = computed(() => Boolean(item.value?.handoverDisputed))
+
+/** 异常上报指向的交接单；改约期间新方案还没带 handoverId，回退到已生效那份 */
+const abnormalHandoverId = computed(
+  () =>
+    current.value?.handoverId ??
+    list.value.find(
+      (record) =>
+        record.appointmentStatus === AppointmentStatus.CONFIRMED && Boolean(record.handoverId),
+    )?.handoverId ??
+    0,
+)
+
+/** 只给双方、且已有交接单、且未提交异常时显示入口 */
+const canReportAbnormal = computed(
+  () => myRole.value !== 'other' && abnormalHandoverId.value > 0 && !disputed.value,
+)
+
 /** 按角色与状态给出可用操作；服务端仍会再校验一次，这里只负责不显示无效按钮 */
 const actions = computed<Action[]>(() => {
-  if (!arrangeable.value || myRole.value === 'other') return []
+  if (!arrangeable.value || myRole.value === 'other' || disputed.value) return []
   const result: Action[] = []
   const state = current.value?.appointmentStatus
 
@@ -418,6 +459,8 @@ const handoverEntry = computed(() => {
 })
 
 /** 顶部状态条：说清现在在等谁 */const banner = computed<{ text: string; tone: 'info' | 'success' | 'muted' } | null>(() => {
+  // 争议提示优先于「现在等谁」：冻结期间不该再给出指向双方的行动指引
+  if (disputed.value) return { text: MESSAGES.APPOINTMENT_DISPUTED_TIP, tone: 'muted' }
   const record = current.value
   if (!record) return null
 
@@ -482,6 +525,11 @@ async function load(): Promise<void> {
   } finally {
     loading.value = false
   }
+}
+
+/** 异常提交成功：重拉详情与预约，disputed 到位后操作区原地进入冻结态 */
+async function onReported(): Promise<void> {
+  await load()
 }
 
 function openForm(mode: FormMode): void {

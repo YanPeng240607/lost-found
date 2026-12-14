@@ -7,7 +7,7 @@
  * 3. 字段变更当天同步 03-api.md，前后端同改。
  */
 import type { AppointmentStatus, ClaimStatus, ItemStatus } from '@/constants/status'
-import type { ReportType, UserRole } from '@/constants/enums'
+import type { HandoverAbnormalReason, ItemCloseReason, ReportType, UserRole } from '@/constants/enums'
 
 /**
  * 后端统一响应体（03-api.md §2）
@@ -110,6 +110,12 @@ export interface ItemDetail extends ItemSummary {
    * 其他状态为 null，旁观者也拿不到（03-api §3.5）。
    */
   handoverId?: number | null
+  /**
+   * 交接单是否已进入争议处理（03-api §3.5 `disputedAt`）。
+   * 为真时双方都不能改约/取消，交接页也不能核销或重新生成码；
+   * 只对双方返回，避免旁观者据此推断交接状态。
+   */
+  handoverDisputed?: boolean
 }
 
 /** 大厅列表查询：只允许 category / keyword / pickupDateFrom / pickupDateTo */
@@ -228,19 +234,31 @@ export interface Handover {
   /** 核销完成时间；未核销为空 */
   redeemedAt?: string | null
   createdAt: string
+  /**
+   * 进入争议处理的时间（03-api §3.5）：一方提交交接异常后写入。
+   * 有值即「已冻结」——不能核销、不能重新生成码、不能改约取消；
+   * 物品状态不动（可能已交出，不得自动恢复待认领，04-status §5 红线）。
+   */
+  disputedAt?: string | null
   /** 关联预约的时间地点：现场要照着这个见面（仅双方与管理员可见） */
   place?: string
   startAt?: string
   endAt?: string
 }
 
-/** 举报/复核/异常 */
+/** 举报/复核/异常（03-api §3.6） */
 export interface Report {
   id: number
   reportType: ReportType
   itemId?: number
   claimId?: number
+  /** 交接异常指向的交接单：冻结与复盘都靠它，别的类型没有 */
+  handoverId?: number
+  /** 交接异常的具体原因；仅 HANDOVER_ABNORMAL 有值 */
+  abnormalReason?: HandoverAbnormalReason | null
   description: string
+  /** 提交人 id：后台判断是否同一人重复提交，前台不展示 */
+  reporterId?: number
   createdAt: string
   /**
    * 是否已处理。
@@ -249,6 +267,8 @@ export interface Report {
    * 此处与 `api/admin.ts` 的查询参数同日同步。
    */
   handled: boolean
+  /** 处理时间；未处理为空 */
+  handledAt?: string | null
 }
 
 /* ------------------------------------------------------------------ */
@@ -344,12 +364,28 @@ export interface CreateAppointmentPayload {
   note?: string
 }
 
-/** 举报/异常/复核 */
+/** 举报/异常/复核（03-api §3.6） */
 export interface CreateReportPayload {
   reportType: ReportType
   itemId?: number
   claimId?: number
+  /** 交接异常必填：争议冻结与核查都以交接单为单位 */
+  handoverId?: number
+  /** 交接异常的原因选项；其余类型不传 */
+  abnormalReason?: HandoverAbnormalReason
   description: string
+}
+
+/**
+ * 关闭发布（03-api §3.2 `POST /items/:id/close`）。
+ *
+ * `declaration` 是原因分类，`reason` 是补充说明（选「其他」时必填）。
+ * 服务端据此写 `close_reason`，选「已线下归还失主」时同时置 `publisherDeclaredReturned`；
+ * 物品状态**只进 `CLOSED`**，不得写成 `RETURNED`（04-status §5 红线）。
+ */
+export interface CloseItemPayload {
+  declaration: ItemCloseReason
+  reason?: string
 }
 
 /** 交接码核销 */

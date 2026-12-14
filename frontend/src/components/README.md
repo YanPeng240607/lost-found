@@ -15,3 +15,7 @@
 # ItemFormFields.vue：拾物信息表单字段（公开信息 + 隐藏核验信息），pages/publish/ 与
 # pages/item-edit/ 共用；公开与隐藏之间留默认插槽给「图片」区，顺序对齐 W01。
 # 只做字段与计数，校验口径在 utils/item-form.ts，不发请求。
+#
+# ReportDialog.vue：关闭发布 / 举报 / 交接异常三种弹层共用块（LF-029），由 mode prop 决定
+# 文案、原因选项与调用的接口（closeItem 或 submitReport）；自己校验、自己报错，成功后
+# 只发 submitted / close，页面负责重新拉数据。详情页、交接页、预约页不重复写这套表单。

@@ -103,6 +103,11 @@ function startHandover(ctx: { params: Record<string, string> }) {
   if ('fail' in guard) return guard.fail
   const { viewerId, isAdmin, handover, item } = guard
 
+  // 争议冻结（LF-029）：一方提交交接异常后，本单暂停核销与重新生成码，等管理员核查
+  if (handover.disputedAt) {
+    return fail(ErrorCode.STATUS_NOT_ALLOWED, MESSAGES.HANDOVER_DISPUTED)
+  }
+
   // 管理员只读：交接码只给发布者，管理员连生成都不该代做（04-status §9）
   if (isAdmin) return fail(ErrorCode.FORBIDDEN, MESSAGES.HANDOVER_ADMIN_READONLY)
   if (viewerId !== handover.publisherId) {
@@ -134,6 +139,10 @@ function refreshCode(ctx: { params: Record<string, string> }) {
   const guard = prepareHandover(ctx.params.id)
   if ('fail' in guard) return guard.fail
   const { viewerId, isAdmin, handover, item } = guard
+
+  if (handover.disputedAt) {
+    return fail(ErrorCode.STATUS_NOT_ALLOWED, MESSAGES.HANDOVER_DISPUTED)
+  }
 
   if (isAdmin) return fail(ErrorCode.FORBIDDEN, MESSAGES.HANDOVER_ADMIN_READONLY)
   if (viewerId !== handover.publisherId) {
@@ -187,6 +196,11 @@ function redeemHandover(ctx: { headers: Record<string, string>; body: unknown })
 
   const handover = findHandover(payload.handoverId)
   if (!handover) return fail(ErrorCode.NOT_FOUND, '该交接单不存在或已作废')
+
+  // 争议冻结：未核销但已标争议的单禁止核销，物品状态保持 PENDING_HANDOVER
+  if (handover.disputedAt) {
+    return fail(ErrorCode.STATUS_NOT_ALLOWED, MESSAGES.HANDOVER_DISPUTED)
+  }
 
   if (viewer.role === UserRole.ADMIN) {
     return fail(ErrorCode.FORBIDDEN, MESSAGES.HANDOVER_ADMIN_READONLY)

@@ -50,10 +50,19 @@
 | POST | `/items` | 提交拾物信息，进入 `PENDING_AUDIT` | 登录 + 必填项 + 涂抹确认 |
 | PATCH | `/items/:id` | 修改被退回的发布（`SENT_BACK`） | 归属人 + 状态 |
 | POST | `/items/:id/resubmit` | 修改后重新提交，回到 `PENDING_AUDIT` | 归属人 + 状态 |
-| POST | `/items/:id/close` | 关闭发布，需原因 | 归属人 + 原因必填 |
+| POST | `/items/:id/close` | 关闭发布，进入 `CLOSED`（终态），需原因分类 | 归属人 + `declaration` 必填 + 状态白名单 |
 | POST | `/items/:id/images` | 上传**处理后的**图片 | 拒绝原图标记、大小与数量按配置 |
 
 大厅不返回：隐藏核验信息、申请材料、预约时间地点（《规格》§5.1.2）。
+
+**关闭发布（LF-029 实现口径，待 R3 确认后并入表格「校验」列）：**
+
+`POST /items/:id/close` 请求体 `{ declaration, reason? }`：
+
+- `declaration` 三选一：`HANDED_TO_OWNER`（已线下归还失主）/ `NO_LONGER_CUSTODY`（不再保管）/ `OTHER`（其他）；`OTHER` 时 `reason` 必填。分类名写入 `close_reason`，选第一项时另置 `publisher_declared_returned = true`。
+- 物品状态**只进 `CLOSED`**，绝不写 `RETURNED`：「已归还」只能由交接码核销产生（04-status §5 红线）。
+- 同事务四改：物品 `CLOSED` + `close_reason`、该物品所有未结束申请转 `ENDED`（`end_reason` 写明关闭原因）、未核销交接单作废、未结束预约作废。
+- 允许状态 `AVAILABLE` / `CLAIMING` / `PENDING_HANDOVER`；已是 `CLOSED` 时按 §5 幂等返回成功且不重复写；存在未决争议时拒绝关闭（`10002`），交管理员核查。
 
 **图片与建单的时序（LF-023 实现口径，待 R3 确认后并入表格「校验」列）：**
 图片挂在物品 id 上，建单时无 id 可挂，故 `POST /items` 的 `images` 字段可选、可为空；
@@ -144,6 +153,7 @@
 | `codeAttemptsLeft` | number \| 缺省 | 剩余尝试次数，双方都可见。为 `0` 时只能重新生成 |
 | `startedAt` | string \| null | 开始交接的时间；为空表示未开始 |
 | `redeemedAt` | string \| null | 核销完成时间；有值即终态 |
+| `disputedAt` | string \| null | 进入争议处理的时间（提交交接异常时写入）；有值即冻结本单（LF-029） |
 | `createdAt` | string | 生成时间 |
 | `place` / `startAt` / `endAt` | string | 取自关联预约，现场照着这个见面（仅双方与管理员可见） |
 
@@ -157,12 +167,13 @@
 6. `POST /handovers/redeem` 的请求体是 `{ handoverId, code }`：次数与有效期都挂在单上，只凭 6 位码全局反查会让次数限制无处记账。
 7. `POST /handovers/:id/start` 的幂等语义：已有**有效**交接码时原样返回，不换码（否则发布者重复点一下就把刚告知对方的码弄失效）；要换码必须显式调 `/code`。
 8. 预约被取消、或寻找者放弃认领后，未核销的交接单作废（连同交接码），不得再核销。
+9. `disputedAt` 有值即冻结本单：`start` / `code` / `redeem` 与预约的改约、取消、放弃一律拒绝（`10002` / `30006`）；物品保持 `PENDING_HANDOVER`，**不自动恢复待认领**。解冻只由管理员在 `/admin/reports/:id/handle` 裁定。
 
 ### 3.6 异常、举报与后台
 
 | 方法 | 路径 | 说明 |
 | --- | --- | --- |
-| POST | `/reports` | 提交交接异常、举报、虚假发布投诉，需说明与类型 |
+| POST | `/reports` | 提交交接异常、虚假发布、恶意拖延举报，需说明与类型 |
 | GET | `/admin/items` | 待审核与全部物品（含隐藏核验信息） |
 | POST | `/admin/items/:id/approve` | 审核通过，`PENDING_AUDIT → AVAILABLE` |
 | POST | `/admin/items/:id/send-back` | 退回并给出原因，`PENDING_AUDIT → SENT_BACK` |
@@ -173,6 +184,24 @@
 | GET | `/admin/items/:id/logs` | 操作记录（只读） |
 
 管理员接口全部走 `requireAdmin`；管理员不审批单次认领，不代替发布者做特征核验（《规格》§5.2）。
+
+**`POST /reports` 请求体与规则（LF-029 实现口径，待 R3 确认）：**
+
+请求体 `{ reportType, itemId?, handoverId?, abnormalReason?, description }`，`description` 必填，上限见 06 §3。
+
+| `reportType` | 必带字段 | 说明 |
+| --- | --- | --- |
+| `HANDOVER_ABNORMAL` | `handoverId` + `abnormalReason` | 交接异常。只给交接双方提交；原因四选一（对方未到场 / 已交出但对方未确认 / 怀疑被冒领 / 其他）。提交后该单写 `disputedAt` 冻结，物品状态不动 |
+| `FAKE_PUBLISH` | `itemId` | 虚假发布投诉 |
+| `MALICIOUS_DELAY` | `itemId` | 恶意拖延举报（《规格》§5.1.10 第 7 条与虚假发布并列） |
+| `CLAIM_APPEAL` | — | **不从这里提**，走原申请内的 `/claims/:id/appeal`（每份申请只给一次） |
+
+规则：
+
+1. 只记录并转管理员核查，**不改物品、申请、预约状态**：不自行开放认领、不伪造成功、不出现「已自动归还」类表述。
+2. 同一人对同一对象重复提交同类未决举报返回 `10002`；交接异常按「一单一条未决异常」判重，另一方也不再重复冻结。
+3. 不能举报自己发布的物品；管理员不能在前台代提交（`20002`）；已核销的交接单不接受异常上报。
+4. 后台列表与处理接口（`GET /admin/reports`、`POST /admin/reports/:id/handle`）本轮不接页面，留 LF-050；前端接口签名已就绪。
 
 ## 4. 错误码
 

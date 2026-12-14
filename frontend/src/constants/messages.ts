@@ -409,6 +409,72 @@ export const MESSAGES = {
   HANDOVER_WAIT_START: '等待发布者开始交接',
   HANDOVER_SECTION_HISTORY: '交接记录',
 
+  /* ---------- 交接异常、举报与关闭发布（LF-029，《规格》§5.1.10） ---------- */
+  /** 交接异常：提交后本单冻结，不得自动判成功、也不自动恢复待认领 */
+  HANDOVER_ABNORMAL_ENTRY: '提交交接异常',
+  HANDOVER_ABNORMAL_TITLE: '提交交接异常',
+  HANDOVER_ABNORMAL_DESC:
+    '出现对方未到场、已交出但对方不确认、怀疑被冒领等情况时提交。提交后本次交接暂停核销与重新生成交接码，等待管理员核查；平台不会据此判为已归还。',
+  HANDOVER_ABNORMAL_REASON_LABEL: '异常类型',
+  HANDOVER_ABNORMAL_REASON_REQUIRED: '请选择异常类型',
+  HANDOVER_ABNORMAL_NOTE_LABEL: '情况说明',
+  HANDOVER_ABNORMAL_NOTE_PLACEHOLDER:
+    '写清现场情况，如「已把保温杯交给对方，但对方说不是自己的」',
+  HANDOVER_ABNORMAL_NOTE_REQUIRED: '请填写情况说明',
+  HANDOVER_ABNORMAL_SUBMIT: '提交异常',
+  HANDOVER_ABNORMAL_SUBMITTING: '提交中…',
+  HANDOVER_ABNORMAL_DONE: '已提交交接异常，等待管理员处理',
+  HANDOVER_ABNORMAL_DUPLICATED: '这张交接单已提交过异常，正在处理',
+  HANDOVER_ABNORMAL_ONLY_BOTH: '只有交接双方可以提交交接异常',
+  HANDOVER_ABNORMAL_REDEEMED: '这次交接已完成，无需提交异常',
+  HANDOVER_DISPUTED: '该交接已提交异常，等待管理员处理，暂不能操作',
+  HANDOVER_DISPUTED_TIP: '已提交异常，等待管理员处理：本单暂停核销与重新生成交接码。',
+  HANDOVER_DISPUTED_BADGE: '争议处理中',
+  APPOINTMENT_DISPUTED_TIP: '该交接已提交异常，等待管理员处理：暂不能改约或取消',
+
+  /** 关闭发布：终态 `CLOSED`，绝不写 `RETURNED` */
+  CLOSE_ENTRY: '关闭这条发布',
+  CLOSE_TITLE: '关闭这条发布',
+  CLOSE_DESC:
+    '关闭后物品进入已关闭终态，不再接受申请；已收到的申请全部结束，未核销的交接单与交接码一并作废。',
+  CLOSE_REASON_LABEL: '关闭原因',
+  CLOSE_REASON_REQUIRED: '请选择关闭原因',
+  CLOSE_NOTE_LABEL: '补充说明',
+  CLOSE_NOTE_PLACEHOLDER: '如「已当面交给失主，对方当场确认」',
+  CLOSE_NOTE_REQUIRED: '选择「其他」时必须填写说明',
+  CLOSE_NOTE_TOO_LONG: '说明过长，请精简',
+  CLOSE_SUBMIT: '确认关闭',
+  CLOSE_SUBMITTING: '关闭中…',
+  CLOSE_CANCEL: '取消',
+  CLOSE_DONE: '已关闭这条发布',
+  CLOSE_NOT_ALLOWED: '待审核、已退回或已结束的发布不能关闭',
+  CLOSE_DECLARED_TIP:
+    '选「已线下归还失主」后，平台记为「线下已归还（发布者声明）」，与「平台核销完成」分开记录。',
+  /** 两种「归还」必须文案区分（06 §4） */
+  DETAIL_DECLARED_RETURNED:
+    '线下已归还（发布者声明）：物品由发布者线下交还，平台未核销，不作为平台归还凭证',
+  DETAIL_PLATFORM_RETURNED: '平台核销完成：已通过现场交接码确认领取',
+
+  /** 举报：只记录并转管理员核查，不改物品状态 */
+  REPORT_ENTRY: '举报这条发布',
+  REPORT_TITLE: '举报这条发布',
+  REPORT_DESC: '举报只记录并转管理员核查，不改变物品状态，也不替你开放认领。',
+  REPORT_TYPE_LABEL: '举报类型',
+  REPORT_TYPE_REQUIRED: '请选择举报类型',
+  REPORT_DESCRIPTION_LABEL: '情况说明',
+  REPORT_DESCRIPTION_PLACEHOLDER: '写清时间、地点与你看到的情况，管理员据此核查',
+  REPORT_DESCRIPTION_REQUIRED: '请填写情况说明',
+  REPORT_DESCRIPTION_TOO_LONG: '说明过长，请精简',
+  REPORT_SUBMIT: '提交举报',
+  REPORT_SUBMITTING: '提交中…',
+  REPORT_CANCEL: '取消',
+  REPORT_DONE: '已提交，管理员核查中',
+  REPORT_DUPLICATED: '你已提交过同类举报，正在处理',
+  REPORT_SELF_FORBIDDEN: '不能举报自己发布的物品',
+  /** 三种弹层共用的下拉占位与异常上下文缺失提示 */
+  SELECT_PLACEHOLDER: '请选择',
+  HANDOVER_ABNORMAL_NO_TARGET: '缺少交接单信息，请返回后重试',
+
   /* 字段标签：页面只引用 key，不写裸字符串 */
   FIELD_TITLE: '物品名称',
   FIELD_CATEGORY: '类别',

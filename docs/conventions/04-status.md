@@ -32,7 +32,7 @@
 | `CLAIMING` | `AVAILABLE` | 取消本次认领 | 发布者/寻找者 | **必须** `custody_confirmed = true` 且无未决争议，否则返回 `30006` |
 | `AVAILABLE` | `CLOSED` | 发布者关闭或管理员下架 | 发布者/管理员 | 必须写 `close_reason`，并通知相关申请人 |
 | `CLAIMING` | `CLOSED` | 发布者关闭或管理员下架 | 发布者/管理员 | 同上 |
-| `PENDING_HANDOVER` | `CLOSED` | 发布者关闭或管理员下架 | 发布者/管理员 | 同上；已确认预约需同时作废 |
+| `PENDING_HANDOVER` | `CLOSED` | 发布者关闭或管理员下架 | 发布者/管理员 | 同上；已确认预约与未核销交接单同时作废，所有未结束申请转 `ENDED` |
 | `CLAIMING` | `CLOSED_ABNORMAL` | 异常关闭 | 管理员 | 必须写原因；不得判为已归还 |
 | `PENDING_HANDOVER` | `CLOSED_ABNORMAL` | 异常关闭 | 管理员 | 必须写原因；不得判为已归还 |
 
@@ -97,6 +97,8 @@
 5. 物品 `AVAILABLE` 时不存在 `SELECTED` 申请；物品 `CLAIMING` 时必须有且仅有 1 条 `SELECTED`。
 6. `custody_confirmed = false` 或存在未决 `reports` 时，禁止任何「恢复待认领 / 恢复其他申请核验」的流转。
 7. 状态每变更一次，向 `operation_logs` 追加一条：`from_status`、`to_status`、`operator_id`、`reason`、`created_at`。记录只增不改。
+8. 发布者关闭发布（`→ CLOSED`）是同事务四改：物品 `CLOSED` + `close_reason`、所有未结束申请 `ENDED`（`end_reason` 写明关闭原因）、未核销交接单作废、未结束预约作废；不得写 `RETURNED`，也不得把「发布者声明」当成平台归还。
+9. 交接单 `disputed_at` 非空 ⇒ 该单冻结：不能开始 / 换码 / 核销，相关预约不能改约 / 取消 / 放弃，发布者也不能自行关闭该发布；物品保持 `PENDING_HANDOVER`。解冻只由管理员裁定，不得在前端自行清除。
 
 ## 7. 字段口径
 
@@ -112,6 +114,7 @@
 | `end_reason` | `claims` | 结束原因，必填 |
 | `completed_at` | `claims` | 核销完成时间 |
 | `redeemed_at` | `handovers` | 核销时间，成功时写入一次 |
+| `disputed_at` | `handovers` | 交接异常进入争议处理的时间；非空即冻结本单，管理员处理后才解冻 |
 
 状态中文名只用于展示层，由前端常量模块 `status` 统一映射；后端与数据库只认枚举值。
 
@@ -155,6 +158,7 @@
 | --- | --- | --- | --- |
 | 未开始 | `startedAt` 为空 | 发布者还没点「开始交接」，没有交接码 | 否 |
 | 待核销 | `startedAt` 有值且 `redeemedAt` 为空 | 交接码已生成，等寻找者当面输入 | 否 |
+| 争议处理中 | `disputedAt` 有值且 `redeemedAt` 为空 | 一方提交了交接异常，本单冻结，等待管理员核查 | 否 |
 | 已核销 | `redeemedAt` 有值 | 核销成功，物品 `RETURNED`、申请 `COMPLETED` | 是 |
 
 流转白名单（只允许这三条）：
@@ -165,7 +169,8 @@
 | 未开始 | 待核销 | 开始交接 / 重新生成交接码 | 发布者 | 物品仍 `PENDING_HANDOVER`；未核销；码 6 位数字，`HANDOVER_CODE_TTL_MINUTES` 内有效 |
 | 待核销 | 待核销 | 重新生成交接码 | 发布者 | 旧码立即失效，尝试次数重置为 `HANDOVER_CODE_MAX_ATTEMPTS` |
 | 待核销 | 已核销 | 寻找者输入正确交接码并确认领取 | 寻找者本人 | 未过期、未超次数、未核销；同事务改物品与申请 |
-| 待核销 | （作废） | 预约取消 / 寻找者放弃认领 | 双方 | 未核销的交接单连同交接码一并作废 |
+| 待核销 | （作废） | 预约取消 / 寻找者放弃认领 / 发布者关闭发布 | 双方 / 发布者 | 未核销的交接单连同交接码一并作废 |
+| 未开始 / 待核销 | 争议处理中 | 任一方提交交接异常 | 双方 | 写 `disputed_at`；物品状态不动，不得自动恢复待认领 |
 
 补充口径：
 
@@ -173,4 +178,5 @@
 2. **核销成功是同事务三改**：物品 `RETURNED`、该申请 `COMPLETED`、其余 `SUSPENDED` 申请转 `ENDED`（`end_reason = 物品已归还`），并记录完成时间。
 3. **失败原因必须分开**：码错误/过期 `30004`、已核销 `30005`、次数超限 `30009`；次数用尽只能重新生成，不锁人、不锁单。
 4. **管理员只读**：可查看交接状态与约定时间地点，但不能开始交接、重新生成或代寻找者核销。
+5. **争议冻结不是归还**：`disputed_at` 只冻结本单，物品保持 `PENDING_HANDOVER`、申请保持 `SELECTED`；「可能已交出且证据不足」时不得自动恢复待认领（§5 红线），处理结果由管理员在 `/admin/reports/:id/handle` 裁定。
 

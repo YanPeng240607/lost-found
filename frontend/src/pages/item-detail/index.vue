@@ -218,9 +218,35 @@
           >
             {{ MESSAGES.CLAIM_ENTRY }}
           </button>
+
+          <!-- LF-029：发布者关闭、非发布者举报；终态不给入口，避免点了才发现不能提交 -->
+          <button
+            v-if="canClose"
+            class="detail__btn"
+            type="button"
+            @click="reportDialog = 'close'"
+          >
+            {{ MESSAGES.CLOSE_ENTRY }}
+          </button>
+          <button
+            v-if="canReport"
+            class="detail__btn"
+            type="button"
+            @click="reportDialog = 'report'"
+          >
+            {{ MESSAGES.REPORT_ENTRY }}
+          </button>
         </footer>
       </div>
     </article>
+
+    <ReportDialog
+      v-if="reportDialog"
+      :mode="reportDialog"
+      :item-id="Number(itemId)"
+      @close="reportDialog = null"
+      @submitted="onReported"
+    />
   </main>
 </template>
 
@@ -228,9 +254,11 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import StatusTag from '@/components/StatusTag.vue'
+import ReportDialog from '@/components/ReportDialog.vue'
 import { fetchItemDetail } from '@/api/items'
 import { submitClaim } from '@/api/claims'
 import type { ItemDetail } from '@/api/types'
+import { UserRole } from '@/constants/enums'
 import {
   CLAIM_DESCRIPTION_MAX,
   CLAIM_LOST_PLACE_MAX,
@@ -298,6 +326,37 @@ const handoverLink = computed(() => {
   return isPublisher.value || myClaim.value ? record.handoverId : 0
 })
 
+/* ---------- 关闭发布 / 举报（LF-029） ---------- */
+const reportDialog = ref<'close' | 'report' | null>(null)
+
+/** 只有大厅可见的三种状态能关闭；终态不重复给入口（服务端仍会幂等兜底） */
+const canClose = computed(() => {
+  if (!isPublisher.value || !detail.value) return false
+  const status = detail.value.itemStatus
+  return (
+    status === ItemStatus.AVAILABLE ||
+    status === ItemStatus.CLAIMING ||
+    status === ItemStatus.PENDING_HANDOVER
+  )
+})
+
+/** 非发布者、非管理员、已登录才能举报；管理员的举报处理在后台 */
+const canReport = computed(() => {
+  if (!loggedIn.value || isPublisher.value || !detail.value) return false
+  if (sessionState.value?.user.role === UserRole.ADMIN) return false
+  const status = detail.value.itemStatus
+  return (
+    status === ItemStatus.AVAILABLE ||
+    status === ItemStatus.CLAIMING ||
+    status === ItemStatus.PENDING_HANDOVER
+  )
+})
+
+/** 弹层提交成功后原地刷新：关闭后状态、举报后提示都以服务端返回为准 */
+async function onReported(): Promise<void> {
+  await load()
+}
+
 /* ---------- 申请表单 ---------- */
 const formOpen = ref(false)
 const form = reactive<ClaimFormValues>(emptyClaimForm())
@@ -347,8 +406,13 @@ async function onSubmit(): Promise<void> {
 const claimHint = computed(() => {
   const status = detail.value?.itemStatus
   // 终态先说结果：归还/关闭后若先命中「你已申请」，会被读成「还在等核验」
-  if (status === ItemStatus.RETURNED) return MESSAGES.DETAIL_RETURNED_TIP
-  if (status === ItemStatus.CLOSED) return MESSAGES.DETAIL_CLOSED_TIP
+  // 两种「归还」必须分开说（06 §4）：平台核销 vs 发布者线下声明，后者不是归还凭证
+  if (status === ItemStatus.RETURNED) return MESSAGES.DETAIL_PLATFORM_RETURNED
+  if (status === ItemStatus.CLOSED) {
+    return detail.value?.publisherDeclaredReturned
+      ? MESSAGES.DETAIL_DECLARED_RETURNED
+      : MESSAGES.DETAIL_CLOSED_TIP
+  }
   if (status === ItemStatus.CLOSED_ABNORMAL) return MESSAGES.DETAIL_ABNORMAL_TIP
 
   // 已有申请时先说自己的申请，避免「该物品可申请」造成误导
@@ -365,12 +429,6 @@ const claimHint = computed(() => {
       return MESSAGES.DETAIL_PENDING_AUDIT_TIP
     case ItemStatus.SENT_BACK:
       return MESSAGES.DETAIL_SENT_BACK_TIP
-    case ItemStatus.RETURNED:
-      return MESSAGES.DETAIL_RETURNED_TIP
-    case ItemStatus.CLOSED:
-      return MESSAGES.DETAIL_CLOSED_TIP
-    case ItemStatus.CLOSED_ABNORMAL:
-      return MESSAGES.DETAIL_ABNORMAL_TIP
     default:
       return MESSAGES.DETAIL_NO_CLAIM_TIP
   }
