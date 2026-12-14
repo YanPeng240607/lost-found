@@ -27,6 +27,7 @@ import {
 } from '@/constants/enums'
 import { MESSAGES } from '@/constants/messages'
 import { getSession } from '@/utils/session'
+import { findMockUserNickname } from './auth.mock'
 import { appendOperationLog, hasOperationLogs, listItemLogs } from './admin.data'
 import { voidAppointmentsByItem } from './appointments.data'
 import { claims, persistClaims } from './claims.data'
@@ -131,7 +132,14 @@ function listAdminItems(ctx: { query: Record<string, string> }) {
     list.sort((a, b) => b.createdAt.localeCompare(a.createdAt) || b.id - a.id)
   }
 
-  return ok(paginate(list, ctx.query))
+  // 发布者只给 id 的话，管理员没法判断「这个人是不是刚被举报过」；
+  // 昵称查不到（脏数据或已注销）时留空，由页面回退成「用户 #id」
+  const withNames = list.map((item) => {
+    const name = findMockUserNickname(item.publisherId)
+    return name ? { ...item, publisherName: name } : { ...item }
+  })
+
+  return ok(paginate(withNames, ctx.query))
 }
 
 function approveItem(ctx: { params: Record<string, string> }) {
@@ -269,7 +277,15 @@ function getItemLogs(ctx: { params: Record<string, string> }) {
 
   const itemId = Number.parseInt(ctx.params.id ?? '', 10)
   if (!findMockItem(itemId)) return fail(ErrorCode.NOT_FOUND, '该物品不存在')
-  return ok(listItemLogs(itemId))
+
+  // 旧记录里可能只存了 operatorId（早先版本落盘的），读出时按 id 补昵称，
+  // 免得同一批记录一半显示人名、一半显示「用户 #id」
+  const logs = listItemLogs(itemId).map((record) => {
+    if (record.operatorName) return record
+    const name = findMockUserNickname(record.operatorId)
+    return name ? { ...record, operatorName: name } : record
+  })
+  return ok(logs)
 }
 
 /* ------------------------------------------------------------------ */
@@ -281,8 +297,12 @@ function listAdminReports(ctx: { query: Record<string, string> }) {
   if ('error' in guard) return guard.error
 
   const handledFilter = (ctx.query.handled ?? '').trim()
-  // 返回副本：页面拿到的是快照，不会顺着引用改到 mock 源数据
-  let list: Report[] = reports.map((report) => ({ ...report }))
+  // 返回副本：页面拿到的是快照，不会顺着引用改到 mock 源数据。
+  // 同时补提交人昵称——只给 id 的话，管理员处理争议时对应不到具体是谁提交的。
+  let list: Report[] = reports.map((report) => {
+    const name = typeof report.reporterId === 'number' ? findMockUserNickname(report.reporterId) : undefined
+    return name ? { ...report, reporterName: name } : { ...report }
+  })
   if (handledFilter === 'true') list = list.filter((report) => report.handled)
   else if (handledFilter === 'false') list = list.filter((report) => !report.handled)
 
@@ -373,11 +393,15 @@ function handleReport(ctx: { params: Record<string, string>; body: unknown }) {
 function seedOperationLogs(): void {
   if (hasOperationLogs()) return
   for (const item of listMockItems()) {
+    // 操作人也带昵称：只写 id 会让记录区显示一排「用户 #1001」，
+    // 与列表里的发布者昵称对不上，看起来像两个人
+    const operatorName = findMockUserNickname(item.publisherId)
     appendOperationLog({
       itemId: item.id,
       fromStatus: null,
       toStatus: ItemStatus.PENDING_AUDIT,
       operatorId: item.publisherId,
+      ...(operatorName ? { operatorName } : {}),
       reason: MESSAGES.ADMIN_LOG_SEED_SUBMIT,
     })
     if (item.itemStatus !== ItemStatus.PENDING_AUDIT) {
@@ -386,6 +410,7 @@ function seedOperationLogs(): void {
         fromStatus: ItemStatus.PENDING_AUDIT,
         toStatus: item.itemStatus,
         operatorId: item.publisherId,
+        ...(operatorName ? { operatorName } : {}),
         reason: MESSAGES.ADMIN_LOG_SEED_CURRENT,
       })
     }

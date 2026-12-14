@@ -16,6 +16,7 @@ import type {
   CloseItemPayload,
   ItemDetail,
   ItemSummary,
+  MyItemSummary,
   PageResult,
 } from '@/api/types'
 import { ClaimStatus, ITEM_STATUS_VISIBLE_IN_HALL, ItemStatus } from '@/constants/status'
@@ -437,6 +438,16 @@ function toSummary(item: ItemDetail): ItemSummary {
   return { id, title, category, pickupPlace, pickupDate, itemStatus, coverImageUrl, description, createdAt }
 }
 
+/** 我的发布行：在摘要基础上补本人可见的退回原因与交接单入口 */
+function toMySummary(item: ItemDetail): MyItemSummary {
+  return {
+    ...toSummary(item),
+    sendBackReason: item.itemStatus === ItemStatus.SENT_BACK ? (item.sendBackReason ?? null) : null,
+    handoverId:
+      item.itemStatus === ItemStatus.PENDING_HANDOVER ? (findHandoverByItem(item.id)?.id ?? null) : null,
+  }
+}
+
 /**
  * 供 claims.mock 复用：认领申请要按 itemId 校验物品状态与发布者，还要带标题给列表。
  * 不导出整个数组，避免别的模块直接改状态绕过接口。
@@ -527,6 +538,43 @@ function listItems(ctx: { query: Record<string, string> }) {
 
   const result: PageResult<ItemSummary> = {
     list: filtered.slice(start, start + size).map(toSummary),
+    total: filtered.length,
+    page,
+    size,
+  }
+  return ok(result)
+}
+
+/**
+ * 我的发布（03-api §3.2 `GET /items/mine`）。
+ *
+ * 与大厅的区别：含待审核、已退回、已关闭等不进大厅的状态，且只给本人看。
+ * 退回原因只在 SENT_BACK 时给——状态推进后再返回旧原因会让人以为还能改稿。
+ * 管理员不走这里：后台列表有自己的接口与字段口径，避免两处各说一套。
+ */
+function listMyItems(ctx: { query: Record<string, string> }) {
+  const viewer = getSession()?.user
+  if (!viewer) return fail(ErrorCode.UNAUTHORIZED, MESSAGES.SESSION_EXPIRED)
+  if (viewer.role === UserRole.ADMIN) {
+    return fail(ErrorCode.FORBIDDEN, MESSAGES.MY_ITEMS_ADMIN_FORBIDDEN)
+  }
+
+  const wanted = readString(ctx.query.itemStatus)
+    .split(',')
+    .map((value) => value.trim())
+    .filter(Boolean)
+
+  const filtered = items
+    .filter((item) => item.publisherId === viewer.id)
+    .filter((item) => wanted.length === 0 || wanted.includes(item.itemStatus))
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt) || b.id - a.id)
+
+  const page = parsePositiveInt(ctx.query.page, 1)
+  const size = Math.min(parsePositiveInt(ctx.query.size, PAGE_SIZE_DEFAULT), PAGE_SIZE_MAX)
+  const start = (page - 1) * size
+
+  const result: PageResult<MyItemSummary> = {
+    list: filtered.slice(start, start + size).map(toMySummary),
     total: filtered.length,
     page,
     size,
@@ -823,6 +871,13 @@ export const itemMockRoutes: MockRoute[] = [
     path: '/items',
     description: '大厅列表：GET /api/v1/items',
     handler: listItems,
+  },
+  {
+    module: 'items',
+    method: 'GET',
+    path: '/items/mine',
+    description: '我的发布：GET /api/v1/items/mine（仅本人，含未进大厅的状态）',
+    handler: listMyItems,
   },
   {
     module: 'items',

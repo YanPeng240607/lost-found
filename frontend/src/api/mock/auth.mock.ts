@@ -176,11 +176,23 @@ function findAccount(account: string): AccountRecord | undefined {
 }
 
 /**
- * 供其它 mock（认领、核验）按 id 反查申请人昵称。
- * 种子里的 1002～1004 没有登录账号，查不到时由调用方用种子自带的 applicantName 兜底。
+ * 种子里有发布与申请记录、但没有登录账号的学生（1002 / 1004 / 1005）。
+ * 后台要显示「谁发布的」「谁举报的」，只能靠这张表兜底；
+ * 取值必须与 claims.data 的 applicantName 一致，否则同一个人会出现两个名字。
+ */
+const SEED_USER_NICKNAMES: Record<number, string> = {
+  1002: '小张',
+  1004: '小陈',
+  1005: '小周',
+}
+
+/**
+ * 供其它 mock（认领、核验、后台）按 id 反查昵称。
+ * 账号昵称优先——那是用户自己能改的，比种子里的展示名权威；查不到再落种子表。
  */
 export function findMockUserNickname(id: number): string | undefined {
-  return Object.values(accounts).find((record) => record.user.id === id)?.user.nickname
+  const fromAccount = Object.values(accounts).find((record) => record.user.id === id)?.user.nickname
+  return fromAccount ?? SEED_USER_NICKNAMES[id]
 }
 
 export const authMockRoutes: MockRoute[] = [

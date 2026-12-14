@@ -208,6 +208,25 @@ export const MESSAGES = {
   CLAIM_SELF_FORBIDDEN: '不能认领自己发布的物品',
 
   /* ---------- 我的认领（/my/claims） ---------- */
+  /* ---------- 我的发布（/my/items） ---------- */
+  MY_ITEMS_TITLE: '我的发布',
+  MY_ITEMS_DESC: '你发布的拾物都在这里；待审核与已退回不进大厅，被退回的改完可重新提交',
+  MY_ITEMS_EMPTY: '还没有发布过拾物信息',
+  MY_ITEMS_EMPTY_GO: '去发布一条',
+  MY_ITEMS_PUBLISH_ENTRY: '发布拾物',
+  MY_ITEMS_LOADING: '正在加载我的发布…',
+  MY_ITEMS_LOAD_FAILED: '我的发布加载失败，请重试',
+  MY_ITEMS_ADMIN_FORBIDDEN: '管理员请到后台查看物品，这里只列学生自己的发布',
+  MY_ITEMS_SEND_BACK_REASON: '退回原因',
+  MY_ITEMS_EDIT: '去修改',
+  MY_ITEMS_CLAIMS: '查看申请',
+  MY_ITEMS_HANDOVER: '去现场交接',
+  MY_ITEMS_DETAIL: '查看详情',
+  MY_ITEMS_FILTER_ALL: '全部',
+  /** 已结束：已归还 / 已关闭 / 争议关闭三类合一，一次请求取回 */
+  MY_ITEMS_FILTER_ENDED: '已结束',
+
+  /* ---------- 我的认领（/my/claims） ---------- */
   MY_CLAIMS_TITLE: '我的认领',
   MY_CLAIMS_DESC: '提交过的认领申请都在这里；发布者要求补充时，直接在原申请内补充',
   MY_CLAIMS_EMPTY: '还没有提交过认领申请',
@@ -257,6 +276,8 @@ export const MESSAGES = {
   VERIFY_ACTION_APPROVE: '通过',
   VERIFY_ACTION_REJECT: '拒绝',
   VERIFY_ACTION_LOCKED: '该物品已有认领处理中，不能再核验其他申请',
+  /** 已到待交接：此时不是在核验，而是已选定等线下交接，别让发布者以为还能改判 */
+  VERIFY_ACTION_LOCKED_HANDOVER: '该物品已选定认领人，等待现场交接，不能再核验其他申请',
   VERIFY_REASON_LABEL: '原因（会发给申请人）',
   VERIFY_REASON_HINT: '请勿写入只有你知道的隐藏特征，否则等于把答案告诉对方',
   VERIFY_SUPPLEMENT_TITLE: '要求补充材料',
@@ -385,7 +406,7 @@ export const MESSAGES = {
   HANDOVER_ATTEMPTS_USED: '尝试次数已用完，请联系发布者重新生成交接码',
   HANDOVER_FINDER_WAIT: '等发布者开始交接后，再当场输入交接码',
   HANDOVER_FINDER_DESC: '请确认已实际收到物品后再输入；提交成功后不可撤销，物品将被标记为已归还。',
-  HANDOVER_CODE_PLACEHOLDER: '输入 6 位数字交接码',
+  HANDOVER_CODE_PLACEHOLDER: '输入 6 位数字',
   HANDOVER_CODE_REQUIRED: '请输入交接码',
   HANDOVER_CODE_FORMAT: '交接码是 6 位数字，请核对后重填',
   HANDOVER_SUBMIT: '确认已领取',
