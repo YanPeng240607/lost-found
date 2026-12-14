@@ -57,6 +57,10 @@
 | `CLAIM_LOST_PLACE_MAX` | 30 | 认领申请里「遗失地点」长度上限 | §5.1.5 只要求说明遗失情况，长度未裁定 |
 | `CLAIM_DESCRIPTION_MAX` | 200 | 认领申请里「未公开特征说明」长度上限 | 同上 |
 | `CLAIM_REASON_MAX` | 100 | 核验原因上限（要求补充 / 拒绝 / 申请复核共用） | §5.1.6：要求写原因，长度未裁定 |
+| `APPOINTMENT_PLACE_MAX` | 30 | 交接地点长度上限 | §5.1.8 只要求写地点，长度未裁定 |
+| `APPOINTMENT_NOTE_MAX` | 100 | 预约备注长度上限（选填） | 同上 |
+| `APPOINTMENT_REASON_MAX` | 100 | 取消预约 / 放弃认领的原因上限 | §5.1.8：要求写原因，长度未裁定 |
+| `APPOINTMENT_HOUR_START` / `APPOINTMENT_HOUR_END` | 8 / 21 | 时间段下拉的整点范围（含首尾） | §5.1.8 只要求「时间段」，粒度与范围未裁定 |
 
 配置以「key → 值」形式集中定义在前端与后端各自的配置模块中（脚本栈为配置对象，JVM 栈为 `application.yml`），两侧 key 名必须一致。
 

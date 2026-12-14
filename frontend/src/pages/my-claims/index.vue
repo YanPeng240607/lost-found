@@ -91,6 +91,12 @@
                 {{ MESSAGES.MY_CLAIMS_APPEAL }}
               </button>
             </div>
+            <!-- 已选定：进入交接预约，时间地点只对双方可见 -->
+            <div v-else-if="claim.claimStatus === ClaimStatus.SELECTED" class="my-claims__actions">
+              <RouterLink class="my-claims__btn my-claims__btn--primary" :to="`/appointments/${claim.itemId}`">
+                {{ MESSAGES.APPOINTMENT_ENTRY }}
+              </RouterLink>
+            </div>
           </div>
         </div>
 
@@ -602,12 +608,15 @@ onMounted(() => {
 }
 
 .my-claims__btn {
+  display: inline-block;
   padding: 8px 16px;
   border: 1px solid var(--lf-color-border);
   border-radius: var(--lf-radius-sm);
   background: var(--lf-color-surface);
   color: var(--lf-color-text);
   font-size: var(--lf-font-size-sm);
+  /* 同一套样式既给 button 也给 RouterLink，链接要显式去掉下划线 */
+  text-decoration: none;
 }
 
 .my-claims__btn:hover:not(:disabled) {

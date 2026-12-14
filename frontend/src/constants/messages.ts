@@ -277,6 +277,76 @@ export const MESSAGES = {
   /** 详情页入口：仅发布者可见 */
   DETAIL_VIEW_CLAIMS: '查看收到的申请',
 
+  /* ---------- 交接预约与改约（LF-027，03-api §3.4，需求 §5.1.8） ---------- */
+  APPOINTMENT_TITLE: '交接预约',
+  APPOINTMENT_DESC: '先约定见面时间地点，对方接受后才生效；时间地点只在双方之间可见，不进入大厅。',
+  APPOINTMENT_BACK: '返回物品详情',
+  APPOINTMENT_LOADING: '正在加载预约信息…',
+  APPOINTMENT_LOAD_FAILED: '预约信息加载失败，请重试',
+  APPOINTMENT_ITEM_GONE: '该物品不存在或已被关闭',
+  APPOINTMENT_ONLY_BOTH: '只有预约双方可以查看这次预约',
+  APPOINTMENT_EMPTY: '还没有提出预约方案',
+  /** 还没方案时给寻找者的提示：别让他以为是自己漏点了什么 */
+  APPOINTMENT_WAIT_PUBLISHER: '还没约定时间，等发布者提出方案',
+  APPOINTMENT_SECTION_CURRENT: '当前方案',
+  APPOINTMENT_SECTION_HISTORY: '历史方案',
+  APPOINTMENT_PROPOSER: '提出人',
+  APPOINTMENT_ROLE_PUBLISHER: '发布者',
+  APPOINTMENT_ROLE_FINDER: '寻找者',
+  APPOINTMENT_WAIT_REPLY: '已提出，等待对方回复',
+  APPOINTMENT_WAIT_MINE: '对方已提出方案，等你回复',
+  APPOINTMENT_CONFIRMED_TIP: '预约已确认，请按约定时间地点见面',
+  APPOINTMENT_CANCELLED_TIP: '这次预约已取消，可重新约定时间',
+  APPOINTMENT_EXPIRED_TIP: '这份方案已超时失效，可重新提出',
+  APPOINTMENT_SUPERSEDED_TIP: '这份方案已被新的改约替换',
+  /** 24 小时是建议时限，06 §1 明确不是硬性唯一时限：只做提示、不做倒计时，数字由 formatAppointmentReplyHint 注入 */
+  APPOINTMENT_FORM_PROPOSE: '提出预约',
+  APPOINTMENT_FORM_RESCHEDULE: '提出改约',
+  APPOINTMENT_FORM_DESC: '填写日期、时间段、校内公共地点和简短备注，提交后等对方接受',
+  APPOINTMENT_FORM_SUBMIT: '提交方案',
+  APPOINTMENT_FORM_SUBMITTING: '提交中…',
+  APPOINTMENT_FORM_CANCEL: '收起',
+  APPOINTMENT_DATE_LABEL: '交接日期',
+  APPOINTMENT_TIME_LABEL: '时间段',
+  APPOINTMENT_PLACE_LABEL: '交接地点',
+  APPOINTMENT_PLACE_PLACEHOLDER: '如「图书馆一楼大厅」，写校内公共地点',
+  APPOINTMENT_NOTE_LABEL: '备注（选填）',
+  APPOINTMENT_NOTE_PLACEHOLDER: '如「我会带一个布袋，方便你装书」',
+  APPOINTMENT_DATE_REQUIRED: '请选择交接日期',
+  APPOINTMENT_DATE_INVALID: '交接日期不能早于今天',
+  APPOINTMENT_TIME_REQUIRED: '请选择开始和结束时间',
+  APPOINTMENT_TIME_INVALID: '结束时间要晚于开始时间',
+  APPOINTMENT_PLACE_REQUIRED: '请填写交接地点',
+  APPOINTMENT_PLACE_TOO_LONG: '交接地点过长，请精简',
+  APPOINTMENT_NOTE_TOO_LONG: '备注过长，请精简',
+  APPOINTMENT_PROPOSED: '已提交预约方案，等待对方回复',
+  APPOINTMENT_RESCHEDULED: '已提交改约方案，等待对方接受',
+  APPOINTMENT_ACCEPT: '接受预约',
+  APPOINTMENT_ACCEPTING: '接受中…',
+  APPOINTMENT_ACCEPTED: '已接受预约，物品进入待交接',
+  APPOINTMENT_ACCEPT_CONFIRM_TITLE: '确认接受这个时间地点？',
+  APPOINTMENT_ACCEPT_CONFIRM_DESC: '接受后预约生效、物品进入待交接；如需更换时间，之后仍可提出改约。',
+  APPOINTMENT_CANCEL_ACTION: '取消预约',
+  APPOINTMENT_CANCEL_TITLE: '取消这次预约',
+  APPOINTMENT_CANCEL_DESC: '取消只作废这次的时间地点，认领关系不变，之后可以重新约定；对方会在平台内看到这条记录。',
+  APPOINTMENT_CANCEL_REASON_LABEL: '取消原因（会展示给对方）',
+  APPOINTMENT_CANCEL_PLACEHOLDER: '如「临时有课，想改到周末上午」',
+  APPOINTMENT_CANCEL_DONE: '已取消这次预约',
+  APPOINTMENT_ABANDON_ACTION: '放弃本次认领',
+  APPOINTMENT_ABANDON_TITLE: '放弃本次认领',
+  APPOINTMENT_ABANDON_DESC: '放弃后本次认领结束，物品会回到待认领状态供其他同学申请，且不可撤销。',
+  APPOINTMENT_ABANDON_REASON_LABEL: '放弃原因（会展示给发布者）',
+  APPOINTMENT_ABANDON_PLACEHOLDER: '如「已经找到自己的物品了」',
+  APPOINTMENT_ABANDON_DONE: '已放弃本次认领',
+  APPOINTMENT_REASON_REQUIRED: '请填写原因',
+  APPOINTMENT_REASON_TOO_LONG: '原因过长，请精简',
+  APPOINTMENT_SUBMIT: '确认',
+  APPOINTMENT_CONFIRM_CANCEL: '取消',
+  APPOINTMENT_LOCKED: '当前物品状态不支持预约操作',
+  APPOINTMENT_ALREADY_PENDING: '已有一份待回复的方案，先等对方回复或改约',
+  /** 入口文案：我的认领与核验页共用，两边说法一致 */
+  APPOINTMENT_ENTRY: '约定交接',
+
   /* 字段标签：页面只引用 key，不写裸字符串 */
   FIELD_TITLE: '物品名称',
   FIELD_CATEGORY: '类别',
@@ -364,4 +434,26 @@ export function formatNicknameLength(min: number, max: number): string {
 /** 收到 N 份申请：核验页标题旁的数量，页面不拼单位 */
 export function formatClaimCount(count: number): string {
   return `共 ${count} 份申请`
+}
+
+/**
+ * 交接预约已确认：06 §1 逐字原文，`{日期} {时间段}` 由调用方格式化后传入。
+ * 只在这里拼模板，页面不复制字符串，避免标点被改掉。
+ */
+export function formatAppointmentAccepted(
+  date: string,
+  timeRange: string,
+  place: string,
+): string {
+  return `交接预约已确认：${date} ${timeRange}，${place}。`
+}
+
+/** 时间段展示：开始–结束，两边都取 HH:mm */
+export function formatTimeRange(start: string, end: string): string {
+  return `${start}–${end}`
+}
+
+/** 建议回复时限提示：小时数取自 APPOINTMENT_REPLY_HOURS，页面不写死 24 */
+export function formatAppointmentReplyHint(hours: number): string {
+  return `建议 ${hours} 小时内回复；超时只会让这份方案失效，不取消认领、不归还物品。`
 }

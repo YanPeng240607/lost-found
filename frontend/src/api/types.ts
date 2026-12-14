@@ -6,7 +6,7 @@
  * 2. 页面不允许自己声明接口返回结构，全部从这里引。
  * 3. 字段变更当天同步 03-api.md，前后端同改。
  */
-import type { ClaimStatus, ItemStatus } from '@/constants/status'
+import type { AppointmentStatus, ClaimStatus, ItemStatus } from '@/constants/status'
 import type { ReportType, UserRole } from '@/constants/enums'
 
 /**
@@ -154,17 +154,40 @@ export interface Claim {
   itemCoverImageUrl?: string | null
 }
 
-/** 预约方案 */
+/**
+ * 预约方案（03-api.md §3.4）
+ *
+ * 时间用 ISO 8601 带偏移（如 `2026-12-15T14:00:00+08:00`），日期与时间段由前端格式化展示。
+ * 时间地点只在双方与管理员之间可见，任何大厅/公开详情接口都不返回。
+ */
 export interface Appointment {
   id: number
   itemId: number
   claimId: number
+  /** 物品标题：预约页直接展示，不必再拉一次详情 */
+  itemTitle?: string
+  /**
+   * 发布者与认领人 id：页面据此判断当前登录人是哪一方，
+   * 决定显示「提出/改约」还是「接受」。
+   */
+  publisherId: number
+  applicantId: number
+  /**
+   * 提出人 id：改约是对方提的，所以「谁提的」不等于「发布者」。
+   * 接受动作要排除提出人自己（《规格》§5.1.8 第 2 条）。
+   */
+  proposerId: number
   place: string
+  /** 开始时间，含日期与时间 */
   startAt: string
+  /** 结束时间 */
   endAt: string
-  /** 待回复 / 已生效 / 已失效 / 已取消，取值随后端接口细化后同步 04-status.md */
-  appointmentStatus: string
+  /** 简短备注，选填（《规格》§5.1.8 第 1 条） */
+  note?: string | null
+  appointmentStatus: AppointmentStatus
   createdAt: string
+  /** 取消（含放弃本次认领）的原因 */
+  cancelReason?: string | null
 }
 
 /** 交接单 */
@@ -277,11 +300,16 @@ export interface ClaimReasonPayload {
   reason: string
 }
 
-/** 预约方案 */
+/** 提出预约 / 改约（同一结构：改约就是用新方案替换旧的待回复方案） */
 export interface CreateAppointmentPayload {
+  /** 校内公共地点 */
   place: string
+  /** 开始时间，ISO 8601 带 +08:00 偏移 */
   startAt: string
+  /** 结束时间，必须晚于 startAt */
   endAt: string
+  /** 简短备注，选填 */
+  note?: string
 }
 
 /** 举报/异常/复核 */

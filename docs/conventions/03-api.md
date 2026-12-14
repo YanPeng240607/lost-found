@@ -101,6 +101,22 @@
 
 约束：同一物品同时只有 1 条待回复方案；改约未接受前原方案（或原已确认预约）仍有效；接受后物品 `CLAIMING → PENDING_HANDOVER`；超时只让该提案失效，不取消认领、不改物品状态。
 
+`appointments` 字段（状态取值见 04-status.md §8）：
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `id` / `itemId` / `claimId` | number | 预约、物品、被选定的申请 |
+| `publisherId` / `applicantId` | number | 双方 id，页面据此判断当前登录人是哪一方 |
+| `proposerId` | number | 本次方案的提出人。改约由对方提出，因此「提出人 ≠ 发布者」，接受动作要排除提出人自己 |
+| `place` | string | 校内公共地点，≤ 30 字 |
+| `startAt` / `endAt` | string | ISO 8601 带 `+08:00` 偏移，如 `2026-12-15T14:00:00+08:00` |
+| `note` | string \| null | 简短备注，选填，≤ 100 字 |
+| `appointmentStatus` | string | 取值见 04-status.md §8 |
+| `createdAt` | string | 创建时间 |
+| `cancelReason` | string \| null | 取消（含放弃认领）原因，必填项落在这里 |
+
+请求体只接受 `place`、`startAt`、`endAt`、`note` 四个字段，其余字段（尤其 `appointmentStatus`）一律忽略，防止前端越权改状态。
+
 ### 3.5 交接与核销
 
 | 方法 | 路径 | 说明 | 校验 |

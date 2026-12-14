@@ -39,6 +39,14 @@
           {{ item.hiddenFeature }}
         </p>
         <p v-if="!canOperate" class="verify__locked">{{ MESSAGES.VERIFY_ACTION_LOCKED }}</p>
+        <!-- 已选定认领人：从这里去约定交接，核验页不再重复预约表单 -->
+        <RouterLink
+          v-if="canArrange"
+          class="verify__btn verify__btn--primary verify__appt"
+          :to="`/appointments/${item.id}`"
+        >
+          {{ MESSAGES.APPOINTMENT_ENTRY }}
+        </RouterLink>
       </section>
 
       <div v-if="claimsOfItem.length === 0" class="verify__state">
@@ -203,6 +211,13 @@ const submitting = ref(false)
 
 /** 物品仍待认领才能核验：进入处理中/交接后，白名单里没有从别的状态再加申请的边 */
 const canOperate = computed(() => item.value?.itemStatus === ItemStatus.AVAILABLE)
+
+/** 认领处理中/待交接才谈得上预约，其余状态不给入口，免得点进去被服务端拦 */
+const canArrange = computed(
+  () =>
+    item.value?.itemStatus === ItemStatus.CLAIMING ||
+    item.value?.itemStatus === ItemStatus.PENDING_HANDOVER,
+)
 
 /** 三颗按钮按 04-status.md §4 的白名单给，不在这里自由发挥 */
 function actionsFor(claim: Claim): DialogKind[] {
@@ -412,6 +427,12 @@ onMounted(() => {
   margin: 0;
   color: var(--lf-color-text-muted);
   font-size: var(--lf-font-size-sm);
+}
+
+/* RouterLink 用按钮样式时去掉下划线，与相邻 button 视觉一致 */
+.verify__appt {
+  align-self: flex-start;
+  text-decoration: none;
 }
 
 .verify__list {

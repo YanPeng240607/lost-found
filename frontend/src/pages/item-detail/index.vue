@@ -166,10 +166,20 @@
           <p class="detail__claim-hint" :class="{ 'detail__claim-hint--paused': !canClaim && !myClaim }">
             {{ claimHint }}
           </p>
+          <!-- 进入预约环节：时间地点只在预约页对双方可见，详情页不放具体安排 -->
+          <RouterLink
+            v-if="canArrange && (isPublisher || myClaim)"
+            class="detail__btn detail__btn--primary"
+            :to="{ path: `/appointments/${detail.id}` }"
+          >
+            {{ MESSAGES.APPOINTMENT_ENTRY }}
+          </RouterLink>
+
           <!-- 发布者：核验申请入口放在首位，其次才是自己的发布列表 -->
           <template v-if="isPublisher">
             <RouterLink
-              class="detail__btn detail__btn--primary"
+              class="detail__btn"
+              :class="{ 'detail__btn--primary': !canArrange }"
               :to="{ path: `/my/items/${detail.id}/claims` }"
             >
               {{ MESSAGES.DETAIL_VIEW_CLAIMS }}
@@ -257,6 +267,15 @@ const isPublisher = computed(() => {
 })
 
 const canClaim = computed(() => (detail.value ? canSubmitClaim(detail.value.itemStatus) : false))
+
+/**
+ * 能谈预约：物品进入「认领处理中」或「待交接」。
+ * 只给双方看入口，其他人点进去服务端也会拦，但没必要让他先看到按钮。
+ */
+const canArrange = computed(() => {
+  const status = detail.value?.itemStatus
+  return status === ItemStatus.CLAIMING || status === ItemStatus.PENDING_HANDOVER
+})
 
 /** 当前登录人在这件物品上的有效申请：有则不重复给申请入口 */
 const myClaim = computed(() => detail.value?.myClaim ?? null)
