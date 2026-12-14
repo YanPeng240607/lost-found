@@ -345,10 +345,15 @@ async function onSubmit(): Promise<void> {
 
 /** 按状态给出可申请性说明，禁止页面出现「操作失败」这类笼统文案 */
 const claimHint = computed(() => {
+  const status = detail.value?.itemStatus
+  // 终态先说结果：归还/关闭后若先命中「你已申请」，会被读成「还在等核验」
+  if (status === ItemStatus.RETURNED) return MESSAGES.DETAIL_RETURNED_TIP
+  if (status === ItemStatus.CLOSED) return MESSAGES.DETAIL_CLOSED_TIP
+  if (status === ItemStatus.CLOSED_ABNORMAL) return MESSAGES.DETAIL_ABNORMAL_TIP
+
   // 已有申请时先说自己的申请，避免「该物品可申请」造成误导
   if (myClaim.value) return MESSAGES.CLAIM_APPLIED_TIP
 
-  const status = detail.value?.itemStatus
   switch (status) {
     case ItemStatus.AVAILABLE:
       return MESSAGES.DETAIL_CAN_CLAIM
