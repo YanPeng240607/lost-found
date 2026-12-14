@@ -30,6 +30,7 @@ const SEED_APPOINTMENTS: readonly Appointment[] = [
     endAt: '2026-12-15T15:00:00+08:00',
     note: '我会提前五分钟到，带一个布袋方便你装杯子',
     appointmentStatus: AppointmentStatus.CONFIRMED,
+    handoverId: 601,
     createdAt: '2026-12-13T20:10:00+08:00',
   },
   {

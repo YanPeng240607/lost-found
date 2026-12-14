@@ -2,8 +2,11 @@
  * 登录 / 注册相关 mock：验证「登录 → 会话 → 路由守卫 / 401 拦截」链路。
  *
  * 测试账号（仅 mock 生效，真实后端以数据库为准）：
- * - 学生：学号 `2023123456` / 密码 `12345678`（学生只认学号，没有字母账号）
- * - 管理员：admin / 12345678（管理员入口保留账号名登录）
+ * - 学生：学号 `2023123456` / `2023123457`，密码 `Lf12345678`（学生只认学号，没有字母账号）
+ * - 管理员：admin / `Lf12345678`（管理员入口保留账号名登录）
+ *
+ * 种子密码同样遵守账号规则（`utils/account-rules.ts`：8~64 位、含字母与数字），
+ * 不用纯数字——否则演示账号自己就违反注册时的密码校验，改规则时也看不出偏差。
  *
  * `/auth/register` 与真实后端同构：校验学号唯一与密码下限，成功后直接下发会话。
  * 注册产生的账号只写在 mock 自己的 localStorage 桶里（模拟数据库），刷新后仍可登录，
@@ -37,13 +40,34 @@ interface AccountRecord {
  */
 const BUILTIN_ACCOUNTS: Record<string, AccountRecord> = {
   '2023123456': {
-    password: '12345678',
+    password: 'Lf12345678',
     user: { id: 1001, nickname: '小李', role: UserRole.STUDENT, studentNo: '2023123456', college: '计算机学院' },
   },
+  /**
+   * 第二个种子学生：物品 3 的发布者（id 1003）。
+   * 交接必须由双方各自登录才能走通——发布者生成码、寻找者输码核销，
+   * 只有一个小李账号时这条链路在本地无法验证。
+   */
+  '2023123457': {
+    password: 'Lf12345678',
+    user: { id: 1003, nickname: '小王', role: UserRole.STUDENT, studentNo: '2023123457', college: '机械学院' },
+  },
   admin: {
-    password: '12345678',
+    password: 'Lf12345678',
     user: { id: 9001, nickname: '管理员', role: UserRole.ADMIN },
   },
+}
+
+/**
+ * 开发期自检：种子密码必须遵守与注册相同的规则。
+ * 内置账号是演示数据，不是后门——密码规则收紧（如禁用纯数字）时这里会立刻报警，
+ * 免得文档写着「8~64 位、含字母与数字」而演示账号自己登进去就是纯数字。
+ */
+if (import.meta.env.DEV) {
+  for (const [account, record] of Object.entries(BUILTIN_ACCOUNTS)) {
+    const invalid = validatePassword(record.password, account)
+    if (invalid) console.warn(`[mock] 内置账号 ${account} 的密码不合规：${invalid}`)
+  }
 }
 
 /**

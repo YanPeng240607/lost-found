@@ -10,13 +10,14 @@
  * mock 是「后端行为的模拟」，不是假数据兜底：切真实后端时把 mock/index.ts 的
  * MODULE_SWITCH.items 置 false（或 VITE_USE_MOCK=false），api/ 与页面零改动。
  */
-import type { ApiResponse, ItemDetail, ItemSummary, PageResult } from '@/api/types'
-import { ITEM_STATUS_VISIBLE_IN_HALL, ItemStatus } from '@/constants/status'
+import type { ApiResponse, Claim, ItemDetail, ItemSummary, PageResult } from '@/api/types'
+import { ClaimStatus, ITEM_STATUS_VISIBLE_IN_HALL, ItemStatus } from '@/constants/status'
 import { ErrorCode } from '@/constants/error-code'
 import { PAGE_SIZE_DEFAULT, PAGE_SIZE_MAX } from '@/constants/config'
 import { UserRole } from '@/constants/enums'
 import { getSession } from '@/utils/session'
-import { findEffectiveClaim } from './claims.data'
+import { claims, findEffectiveClaim } from './claims.data'
+import { findHandoverByItem } from './handovers.data'
 import { fail, ok, type MockRoute } from './index'
 
 /** 种子数据：公共字段 + 归属人；其余字段由默认值补齐 */
@@ -447,6 +448,29 @@ function toPublicDetail(item: ItemDetail): ItemDetail {
   return detail
 }
 
+/**
+ * 该人在这件物品上被选定过的申请（已选定 / 已完成）。
+ *
+ * 用途有二：① 物品归还或关闭后，原认领人仍是当事人，允许继续打开详情回看结果；
+ * ② 此时「有效申请」集合里已没有他的记录（COMPLETED / ENDED 是终态），
+ * 详情页的「查看我的申请」入口要靠这条兜底，否则归还后按钮就消失了。
+ */
+function findSettledClaim(itemId: number, applicantId: number | undefined): Claim | undefined {
+  if (typeof applicantId !== 'number') return undefined
+  return claims.find(
+    (claim) =>
+      claim.itemId === itemId &&
+      claim.applicantId === applicantId &&
+      (claim.claimStatus === ClaimStatus.SELECTED || claim.claimStatus === ClaimStatus.COMPLETED),
+  )
+}
+
+/** 待交接的物品才有交接单入口；其他状态一律不给，避免页面出现死链 */
+function handoverIdOf(item: ItemDetail): number | null {
+  if (item.itemStatus !== ItemStatus.PENDING_HANDOVER) return null
+  return findHandoverByItem(item.id)?.id ?? null
+}
+
 function getItemDetail(ctx: { params: Record<string, string> }) {
   const id = Number.parseInt(ctx.params.id ?? '', 10)
   const item = items.find((candidate) => candidate.id === id)
@@ -458,18 +482,21 @@ function getItemDetail(ctx: { params: Record<string, string> }) {
   const isOwner = viewer?.id === item.publisherId
   const isAdmin = viewer?.role === UserRole.ADMIN
 
-  // 非公开状态的物品，旁观者连存在性都不该确认：按 30001 处理，不返回状态
-  if (!isHallVisible(item.itemStatus) && !isOwner && !isAdmin) {
+  // 非公开状态（已归还 / 已关闭）对旁观者连存在性都不该确认：按 30001 处理。
+  // 例外：该物品上被选定过的认领人仍是当事人，归还后要能打开详情回看（《规格》§5.1.9）。
+  if (!isHallVisible(item.itemStatus) && !isOwner && !isAdmin && !findSettledClaim(item.id, viewer?.id)) {
     return fail(ErrorCode.NOT_FOUND, '该物品不存在或已被发布者关闭')
   }
 
-  if (isOwner || isAdmin) return ok(item)
+  if (isOwner || isAdmin) return ok({ ...item, handoverId: handoverIdOf(item) })
 
   const publicDetail = toPublicDetail(item)
   // 只有登录人自己的申请才回带：详情页据此显示「已申请」而不是再给一次申请入口
   if (viewer) {
-    const mine = findEffectiveClaim(item.id, viewer.id)
+    const mine = findEffectiveClaim(item.id, viewer.id) ?? findSettledClaim(item.id, viewer.id)
     publicDetail.myClaim = mine ? { id: mine.id, claimStatus: mine.claimStatus } : null
+    // 待交接时给认领人一个直达交接页的入口；别人拿不到这个 id
+    if (mine && handoverIdOf(item)) publicDetail.handoverId = handoverIdOf(item)
   }
   return ok(publicDetail)
 }

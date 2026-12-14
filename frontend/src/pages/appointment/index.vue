@@ -127,6 +127,14 @@
         >
           {{ MESSAGES.APPOINTMENT_ABANDON_ACTION }}
         </button>
+        <!-- 已生效：进入现场交接；时间地点在预约页已经看过，交接页会再带一次 -->
+        <RouterLink
+          v-if="handoverEntry"
+          class="appt__btn appt__btn--primary"
+          :to="`/handovers/${handoverEntry}`"
+        >
+          {{ MESSAGES.HANDOVER_ENTRY }}
+        </RouterLink>
       </div>
 
       <!-- 表单：提出与改约共用，改约时用当前方案回填 -->
@@ -396,8 +404,20 @@ const actions = computed<Action[]>(() => {
   return result
 })
 
-/** 顶部状态条：说清现在在等谁 */
-const banner = computed<{ text: string; tone: 'info' | 'success' | 'muted' } | null>(() => {
+/**
+ * 预约已生效才有交接单：id 由服务端在接受时生成（03-api §3.5），
+ * 没这个字段就说明还没生效，不给入口。
+ */
+const handoverEntry = computed(() => {
+  const record = current.value
+  if (!record?.handoverId) return 0
+  if (record.appointmentStatus !== AppointmentStatus.CONFIRMED) return 0
+  // 核销后物品已归还，交接单只剩记录，不再给「去交接」的入口
+  if (item.value?.itemStatus !== ItemStatus.PENDING_HANDOVER) return 0
+  return myRole.value === 'other' ? 0 : record.handoverId
+})
+
+/** 顶部状态条：说清现在在等谁 */const banner = computed<{ text: string; tone: 'info' | 'success' | 'muted' } | null>(() => {
   const record = current.value
   if (!record) return null
 

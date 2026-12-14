@@ -32,6 +32,8 @@ export enum ErrorCode {
   APPOINTMENT_PENDING_EXISTS = 30007,
   /** 注册时学号已被占用 */
   ACCOUNT_EXISTS = 30008,
+  /** 交接码尝试次数用尽，需发布者重新生成 */
+  HANDOVER_CODE_LOCKED = 30009,
   /** 服务端异常 */
   SERVER_ERROR = 50000,
 }
@@ -51,6 +53,7 @@ export const ERROR_CODE_FALLBACK_MESSAGE: Readonly<Record<number, string>> = {
   [ErrorCode.DISPUTE_BLOCKS_RESTORE]: '存在未决争议或物品可能已交出，暂不能恢复为待认领',
   [ErrorCode.APPOINTMENT_PENDING_EXISTS]: '已有待回复的预约方案，请先处理',
   [ErrorCode.ACCOUNT_EXISTS]: '该学号已注册，请直接登录',
+  [ErrorCode.HANDOVER_CODE_LOCKED]: '尝试次数已用完，请联系发布者重新生成交接码',
   [ErrorCode.SERVER_ERROR]: '服务器开小差了，请稍后重试',
 }
 

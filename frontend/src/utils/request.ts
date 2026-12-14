@@ -244,6 +244,7 @@ export async function request<T>(options: RequestOptions = {}): Promise<T> {
     url,
     query: normalizeQuery(axiosConfig.params),
     body: axiosConfig.data,
+    headers: idempotencyKey ? { 'idempotency-key': idempotencyKey } : {},
   })
   if (mocked) {
     return unwrap<T>(mocked as ApiResponse<T>, silent)

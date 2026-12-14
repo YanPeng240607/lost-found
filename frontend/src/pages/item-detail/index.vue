@@ -166,9 +166,16 @@
           <p class="detail__claim-hint" :class="{ 'detail__claim-hint--paused': !canClaim && !myClaim }">
             {{ claimHint }}
           </p>
-          <!-- 进入预约环节：时间地点只在预约页对双方可见，详情页不放具体安排 -->
+          <!-- 进入交接环节：待交接直接去核销页；处理中去预约页谈时间地点 -->
           <RouterLink
-            v-if="canArrange && (isPublisher || myClaim)"
+            v-if="handoverLink"
+            class="detail__btn detail__btn--primary"
+            :to="{ path: `/handovers/${handoverLink}` }"
+          >
+            {{ MESSAGES.HANDOVER_ENTRY }}
+          </RouterLink>
+          <RouterLink
+            v-else-if="canArrange && (isPublisher || myClaim)"
             class="detail__btn detail__btn--primary"
             :to="{ path: `/appointments/${detail.id}` }"
           >
@@ -280,6 +287,17 @@ const canArrange = computed(() => {
 /** 当前登录人在这件物品上的有效申请：有则不重复给申请入口 */
 const myClaim = computed(() => detail.value?.myClaim ?? null)
 
+/**
+ * 待交接时的交接单入口：id 只对双方返回（03-api §3.5），
+ * 服务端不给就别显示，避免点到空页。
+ */
+const handoverLink = computed(() => {
+  const record = detail.value
+  if (!record || record.itemStatus !== ItemStatus.PENDING_HANDOVER) return 0
+  if (!record.handoverId) return 0
+  return isPublisher.value || myClaim.value ? record.handoverId : 0
+})
+
 /* ---------- 申请表单 ---------- */
 const formOpen = ref(false)
 const form = reactive<ClaimFormValues>(emptyClaimForm())
@@ -327,10 +345,15 @@ async function onSubmit(): Promise<void> {
 
 /** 按状态给出可申请性说明，禁止页面出现「操作失败」这类笼统文案 */
 const claimHint = computed(() => {
+  const status = detail.value?.itemStatus
+  // 终态先说结果：归还/关闭后若先命中「你已申请」，会被读成「还在等核验」
+  if (status === ItemStatus.RETURNED) return MESSAGES.DETAIL_RETURNED_TIP
+  if (status === ItemStatus.CLOSED) return MESSAGES.DETAIL_CLOSED_TIP
+  if (status === ItemStatus.CLOSED_ABNORMAL) return MESSAGES.DETAIL_ABNORMAL_TIP
+
   // 已有申请时先说自己的申请，避免「该物品可申请」造成误导
   if (myClaim.value) return MESSAGES.CLAIM_APPLIED_TIP
 
-  const status = detail.value?.itemStatus
   switch (status) {
     case ItemStatus.AVAILABLE:
       return MESSAGES.DETAIL_CAN_CLAIM

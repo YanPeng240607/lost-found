@@ -129,8 +129,8 @@ frontend/
 | 修改被退回的发布 | `/items/:id/edit` |
 | 我的发布 / 我的申请 | `/my/items`、`/my/claims` |
 | 发布者核验收到的申请 | `/my/items/:id/claims`（挂在物品下，与 `/my/items` 列表区分） |
-| 预约单 | `/appointments/:id` |
-| 现场交接 | `/handovers/:id` |
+| 预约单 | `/appointments/:id`（`:id` 是**物品 id**，一物品一页） |
+| 现场交接 | `/handovers/:id`（`:id` 是**交接单 id**，随预约的 `handoverId` 返回） |
 | 学生登录 | `/login` |
 | 学生注册 | `/register` |
 | 管理员登录 | `/admin/login` |
