@@ -1,0 +1,28 @@
+{
+  "suspended": [
+    {
+      "id": 2,
+      "user_id": 4,
+      "claim_status": "SUSPENDED",
+      "end_reason": null
+    }
+  ],
+  "suspClaim": {
+    "id": 2,
+    "itemId": 3,
+    "applicantId": 4,
+    "applicantName": "陈同学",
+    "lostDate": "2026-12-10",
+    "lostPlace": "第二食堂门口",
+    "description": "透明卡套，边角有细小划痕",
+    "claimStatus": "SUSPENDED",
+    "supplementReason": null,
+    "rejectReason": null,
+    "endReason": null,
+    "appealedAt": null,
+    "appealReason": null,
+    "completedAt": null,
+    "createdAt": "2026-12-17T22:38:48.695+08:00"
+  },
+  "has冒领": false
+}

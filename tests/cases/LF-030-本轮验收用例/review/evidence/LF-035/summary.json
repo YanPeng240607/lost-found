@@ -1,0 +1,98 @@
+{
+  "task": "LF-035",
+  "sutSha": "0be4c6d89bf6d266782f95bb2acabb856535d888",
+  "baseUrl": "http://127.0.0.1:3000",
+  "dbPath": "/tmp/lf035-1797518324.db",
+  "finishedAt": "2026-12-17T22:39:18.566181+08:00",
+  "timezone": "Asia/Singapore (UTC+8)",
+  "counts": {
+    "PASS": 11,
+    "FAIL": 0,
+    "BLOCKED": 0
+  },
+  "results": [
+    {
+      "ac": "V05-AC4-UI",
+      "status": "PASS",
+      "detail": "发布者核验页不出现冒领字样 has冒领=false",
+      "extra": null
+    },
+    {
+      "ac": "V05-AC2-UI-WANG",
+      "status": "PASS",
+      "detail": "小王我的认领页不见陈同学材料 wangSeesChen=false",
+      "extra": null
+    },
+    {
+      "ac": "V05-AC2-UI-CHEN",
+      "status": "PASS",
+      "detail": "陈同学我的认领页不见小王材料 chenSeesWang=false",
+      "extra": null
+    },
+    {
+      "ac": "V05-AC1",
+      "status": "PASS",
+      "detail": "self=30002 dup=30003",
+      "extra": null
+    },
+    {
+      "ac": "V05-AC2",
+      "status": "PASS",
+      "detail": "isolation wangSeesChen=false chenSeesWang=false nonPublisherListCode=20003 publisherSees=2",
+      "extra": null
+    },
+    {
+      "ac": "V05-SUPPLEMENT",
+      "status": "PASS",
+      "detail": "原申请内补充不新建; count 1->1 status=PENDING_VERIFY",
+      "extra": null
+    },
+    {
+      "ac": "V05-REJECT-APPEAL",
+      "status": "PASS",
+      "detail": "泄露隐藏特征的原因被拒，中性原因通过 codeLeak=10001; appeal1=0 appeal2=10002 (仅一次复核)",
+      "extra": null
+    },
+    {
+      "ac": "V05-SEQ01",
+      "status": "PASS",
+      "detail": "selected=1 codes=0/10002 item=CLAIMING",
+      "extra": null
+    },
+    {
+      "ac": "V05-AC3",
+      "status": "PASS",
+      "detail": "仅一人 SELECTED 且物品 CLAIMING; selected=1 suspended=1",
+      "extra": null
+    },
+    {
+      "ac": "V05-AC4",
+      "status": "PASS",
+      "detail": "其余暂挂而非冒领; suspended=1 has冒领=false sample={\"status\":\"SUSPENDED\",\"endReason\":null}",
+      "extra": null
+    },
+    {
+      "ac": "V05-AC5",
+      "status": "PASS",
+      "detail": "cancel without custody code=30006; with custody code=0 item=AVAILABLE selectedNow=0 restoredPending=1 ended=ENDED",
+      "extra": null
+    }
+  ],
+  "evidenceFiles": [
+    "tests/cases/LF-030-本轮验收用例/review/evidence/LF-035/01-publisher-item3-claims.png",
+    "tests/cases/LF-030-本轮验收用例/review/evidence/LF-035/02-wang-my-claims.png",
+    "tests/cases/LF-030-本轮验收用例/review/evidence/LF-035/03-chen-my-claims.png",
+    "tests/cases/LF-030-本轮验收用例/review/evidence/LF-035/04-item3-detail-applicant.png",
+    "tests/cases/LF-030-本轮验收用例/review/evidence/LF-035/ac-reject-appeal.json",
+    "tests/cases/LF-030-本轮验收用例/review/evidence/LF-035/ac-supplement.json",
+    "tests/cases/LF-030-本轮验收用例/review/evidence/LF-035/ac1-self-dup.json",
+    "tests/cases/LF-030-本轮验收用例/review/evidence/LF-035/ac2-isolation.json",
+    "tests/cases/LF-030-本轮验收用例/review/evidence/LF-035/ac4-suspended.json",
+    "tests/cases/LF-030-本轮验收用例/review/evidence/LF-035/ac5-cancel.json",
+    "tests/cases/LF-030-本轮验收用例/review/evidence/LF-035/api-summary.json",
+    "tests/cases/LF-030-本轮验收用例/review/evidence/LF-035/browser-summary.json",
+    "tests/cases/LF-030-本轮验收用例/review/evidence/LF-035/seed-item3.json",
+    "tests/cases/LF-030-本轮验收用例/review/evidence/LF-035/seed-item4.json",
+    "tests/cases/LF-030-本轮验收用例/review/evidence/LF-035/seq01-concurrent-approve.json"
+  ]
+}

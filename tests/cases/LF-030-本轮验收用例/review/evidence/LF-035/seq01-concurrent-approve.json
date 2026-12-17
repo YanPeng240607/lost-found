@@ -1,0 +1,48 @@
+{
+  "r1": {
+    "code": 0,
+    "message": "ok",
+    "data": {
+      "id": 1,
+      "itemId": 3,
+      "applicantId": 3,
+      "applicantName": "小王",
+      "lostDate": "2026-12-10",
+      "lostPlace": "第二食堂门口",
+      "description": "卡套背面贴了一片银杏叶",
+      "claimStatus": "SELECTED",
+      "supplementReason": null,
+      "rejectReason": null,
+      "endReason": null,
+      "appealedAt": null,
+      "appealReason": null,
+      "completedAt": null,
+      "createdAt": "2026-12-17T22:38:48.693+08:00"
+    },
+    "traceId": "20261217-223901-68c8e8d0abbf1d01"
+  },
+  "r2": {
+    "code": 10002,
+    "message": "只能选择待认领物品的待核验申请",
+    "data": null,
+    "traceId": "20261217-223901-b463821d349e1f16"
+  },
+  "after": [
+    {
+      "id": 1,
+      "user_id": 3,
+      "claim_status": "SELECTED",
+      "end_reason": null
+    },
+    {
+      "id": 2,
+      "user_id": 4,
+      "claim_status": "SUSPENDED",
+      "end_reason": null
+    }
+  ],
+  "item": {
+    "id": 3,
+    "item_status": "CLAIMING"
+  }
+}

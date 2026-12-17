@@ -1,0 +1,30 @@
+{
+  "patched": {
+    "code": 0,
+    "message": "ok",
+    "data": {
+      "id": 3,
+      "itemId": 4,
+      "applicantId": 3,
+      "applicantName": "小王",
+      "lostDate": "2026-12-01",
+      "lostPlace": "综合楼自习室",
+      "description": "白色保温杯，杯底写着 B17",
+      "claimStatus": "PENDING_VERIFY",
+      "supplementReason": null,
+      "rejectReason": null,
+      "endReason": null,
+      "appealedAt": null,
+      "appealReason": null,
+      "completedAt": null,
+      "createdAt": "2026-12-17T22:38:48.696+08:00"
+    },
+    "traceId": "20261217-223901-6e6c44bcc15dd7cd"
+  },
+  "afterClaims": [
+    {
+      "id": 3,
+      "claim_status": "PENDING_VERIFY"
+    }
+  ]
+}

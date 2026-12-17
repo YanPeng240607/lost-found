@@ -1,0 +1,14 @@
+{
+  "cup": {
+    "id": 4,
+    "item_status": "AVAILABLE"
+  },
+  "cupClaims": [
+    {
+      "id": 3,
+      "user_id": 3,
+      "claim_status": "PENDING_SUPPLEMENT",
+      "supplement_reason": "请说明杯底是否有个人标记"
+    }
+  ]
+}

@@ -4,3 +4,4 @@
 |---|---|---|---|---|
 | — | — | — | 未跑 | LF-030 提交时不填写伪造结果 |
 | 2026-12-17 22:33:10 +08 | LF-031 / V01-* | API+Playwright 实跑 | PASS 9 / FAIL 0 | 见 tests/reports/LF-031-V01发布审核与图片涂抹脱敏验收.md |
+| 2026-12-17 22:39:18 +08 | LF-035 / V05-* | API+Playwright 实跑 | PASS 11 / FAIL 0 | 见 tests/reports/LF-035-V05多人争领验收.md |

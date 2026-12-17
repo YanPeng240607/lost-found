@@ -1,0 +1,66 @@
+{
+  "newId": 13,
+  "claimId": 15,
+  "leak": {
+    "code": 10001,
+    "message": "请使用中性说明，不要在反馈中公开核验答案",
+    "data": null,
+    "traceId": "20261217-223901-fd3200e4f1171729"
+  },
+  "safe": {
+    "code": 0,
+    "message": "ok",
+    "data": {
+      "id": 15,
+      "itemId": 13,
+      "applicantId": 4,
+      "applicantName": "陈同学",
+      "lostDate": "2026-12-08",
+      "lostPlace": "北门",
+      "description": "钥匙串带圆形挂件",
+      "claimStatus": "REJECTED",
+      "supplementReason": null,
+      "rejectReason": "现有证明不足，特征描述不够具体",
+      "endReason": null,
+      "appealedAt": null,
+      "appealReason": null,
+      "completedAt": null,
+      "createdAt": "2026-12-17T22:39:01.131+08:00"
+    },
+    "traceId": "20261217-223901-afa9cd31954cb735"
+  },
+  "claimAfter": {
+    "id": 15,
+    "claim_status": "REJECTED",
+    "reject_reason": "现有证明不足，特征描述不够具体",
+    "appealed_at": null
+  },
+  "appeal1": {
+    "code": 0,
+    "message": "ok",
+    "data": {
+      "id": 15,
+      "itemId": 13,
+      "applicantId": 4,
+      "applicantName": "陈同学",
+      "lostDate": "2026-12-08",
+      "lostPlace": "北门",
+      "description": "钥匙串带圆形挂件",
+      "claimStatus": "UNDER_REVIEW",
+      "supplementReason": null,
+      "rejectReason": "现有证明不足，特征描述不够具体",
+      "endReason": null,
+      "appealedAt": "2026-12-17T22:39:01.139+08:00",
+      "appealReason": "可以补充购买记录，请复核",
+      "completedAt": null,
+      "createdAt": "2026-12-17T22:39:01.131+08:00"
+    },
+    "traceId": "20261217-223901-d28d42fa6d601e07"
+  },
+  "appeal2": {
+    "code": 10002,
+    "message": "仅被拒绝的申请可复核一次",
+    "data": null,
+    "traceId": "20261217-223901-3de9db5dd237f67e"
+  }
+}
