@@ -1,0 +1,173 @@
+{
+  "version": "LF-030",
+  "password": "Lf12345678",
+  "authHeader": "Authorization: Bearer <token>",
+  "idempotencyHeader": "Idempotency-Key",
+  "apiPrefix": "/api/v1",
+  "baseUrlDefault": "http://127.0.0.1:3000",
+  "timezone": "+08:00",
+  "accounts": [
+    {
+      "account": "admin",
+      "role": "ADMIN",
+      "displayName": "管理员",
+      "loginPath": "/admin/login"
+    },
+    {
+      "account": "2023123456",
+      "role": "STUDENT",
+      "displayName": "小李",
+      "loginPath": "/login"
+    },
+    {
+      "account": "2023123457",
+      "role": "STUDENT",
+      "displayName": "小王",
+      "loginPath": "/login"
+    },
+    {
+      "account": "2023123458",
+      "role": "STUDENT",
+      "displayName": "陈同学",
+      "loginPath": "/login"
+    },
+    {
+      "account": "2023123459",
+      "role": "STUDENT",
+      "displayName": "小周",
+      "loginPath": "/login"
+    },
+    {
+      "account": "2023123460",
+      "role": "STUDENT",
+      "displayName": "阿宁",
+      "loginPath": "/login"
+    },
+    {
+      "account": "2023123461",
+      "role": "STUDENT",
+      "displayName": "小吴",
+      "loginPath": "/login",
+      "accountStatus": "LIMITED"
+    }
+  ],
+  "seedItems": [
+    {
+      "id": 1,
+      "title": "藏蓝色双肩包",
+      "publisher": "2023123456",
+      "initialStatus": "PENDING_AUDIT",
+      "scene": "V01"
+    },
+    {
+      "id": 2,
+      "title": "深蓝长柄伞",
+      "publisher": "2023123456",
+      "initialStatus": "SENT_BACK",
+      "scene": "V01"
+    },
+    {
+      "id": 3,
+      "title": "校园一卡通",
+      "publisher": "2023123456",
+      "initialStatus": "AVAILABLE",
+      "scene": "V05"
+    },
+    {
+      "id": 4,
+      "title": "白色保温杯",
+      "publisher": "2023123456",
+      "initialStatus": "AVAILABLE",
+      "scene": "V05-supplement"
+    },
+    {
+      "id": 5,
+      "title": "白色蓝牙耳机",
+      "publisher": "2023123456",
+      "initialStatus": "PENDING_HANDOVER",
+      "scene": "V03"
+    },
+    {
+      "id": 6,
+      "title": "科学计算器",
+      "publisher": "2023123456",
+      "initialStatus": "PENDING_HANDOVER",
+      "scene": "V02",
+      "handoverId": 1
+    },
+    {
+      "id": 7,
+      "title": "金属钥匙串",
+      "publisher": "2023123456",
+      "initialStatus": "PENDING_HANDOVER",
+      "scene": "V06",
+      "handoverId": 2,
+      "disputed": true
+    },
+    {
+      "id": 8,
+      "title": "黑框眼镜",
+      "publisher": "2023123456",
+      "initialStatus": "RETURNED",
+      "scene": "history",
+      "handoverId": 3
+    },
+    {
+      "id": 9,
+      "title": "高等数学教材",
+      "publisher": "2023123457",
+      "initialStatus": "CLOSED",
+      "scene": "declared-return"
+    },
+    {
+      "id": 10,
+      "title": "头戴式耳机",
+      "publisher": "2023123459",
+      "initialStatus": "CLOSED_ABNORMAL",
+      "scene": "V06-closed",
+      "handoverId": 4
+    },
+    {
+      "id": 11,
+      "title": "浅灰色外套",
+      "publisher": "2023123457",
+      "initialStatus": "AVAILABLE",
+      "scene": "appeal"
+    },
+    {
+      "id": 12,
+      "title": "银色 U 盘",
+      "publisher": "2023123460",
+      "initialStatus": "AVAILABLE",
+      "scene": "fake-publish"
+    }
+  ],
+  "frontendRoutes": {
+    "hall": "/",
+    "publish": "/publish",
+    "itemDetail": "/items/:id",
+    "itemEdit": "/items/:id/edit",
+    "myItems": "/my/items",
+    "myItemClaims": "/my/items/:id/claims",
+    "myClaims": "/my/claims",
+    "appointment": "/appointments/:id",
+    "handover": "/handovers/:id",
+    "studentLogin": "/login",
+    "register": "/register",
+    "adminLogin": "/admin/login",
+    "adminItems": "/admin/items",
+    "adminReports": "/admin/reports"
+  },
+  "fixedMessages": {
+    "PHOTO_MASK_CONFIRM": "已检查并涂抹照片中的姓名、学号和电话",
+    "CLAIM_RECEIVE_CONFIRM": "确认表示你已实际收到物品，请勿提前操作。"
+  },
+  "api": {
+    "health": "GET /api/v1/health",
+    "login": "POST /api/v1/auth/login",
+    "startHandover": "POST /api/v1/handovers/:id/start",
+    "regenerateCode": "POST /api/v1/handovers/:id/code",
+    "redeemHandover": "POST /api/v1/handovers/redeem",
+    "handoverDetail": "GET /api/v1/handovers/:id"
+  }
+}

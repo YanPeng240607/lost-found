@@ -1,0 +1,8 @@
+{
+  "task": "LF-030",
+  "status": "design-ready",
+  "businessAcStatus": "待执行",
+  "checklistFile": "self-review-checklist.md",
+  "generatedBy": "LF-030 authoring",
+  "notes": "静态自审通过不等于 V01～V06 验收通过"
+}

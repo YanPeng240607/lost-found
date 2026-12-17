@@ -1,0 +1,14 @@
+{
+  "version": "LF-030",
+  "files": [
+    "V01.md",
+    "V02.md",
+    "V03.md",
+    "V04.md",
+    "V05.md",
+    "V06.md",
+    "NFR.md"
+  ],
+  "naming": "按 V01～V06 与 §7.2（NFR）分文件；case_id 含 AC 编号与 POS/NEG",
+  "statusDefault": "待执行"
+}
