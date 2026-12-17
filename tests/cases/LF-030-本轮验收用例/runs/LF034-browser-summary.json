@@ -1,0 +1,28 @@
+{
+  "task": "LF-034-BROWSER",
+  "results": [
+    {
+      "ac": "V04-AC1-UI",
+      "status": "PASS",
+      "detail": "预约页不到点自动已归还; hasTimeoutOrActionHint=true bodyHas已归还Alone=false",
+      "extra": null
+    },
+    {
+      "ac": "V04-AC3-UI",
+      "status": "PASS",
+      "detail": "争议物品核验页无自动恢复待认领入口",
+      "extra": null
+    },
+    {
+      "ac": "V04-HALL-UI",
+      "status": "PASS",
+      "detail": "大厅截图已取证; has科学计算器=true",
+      "extra": null
+    }
+  ],
+  "counts": {
+    "PASS": 3,
+    "FAIL": 0,
+    "BLOCKED": 0
+  }
+}

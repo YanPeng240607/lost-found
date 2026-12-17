@@ -1,0 +1,75 @@
+{
+  "listed": {
+    "code": 0,
+    "message": "ok",
+    "data": [
+      {
+        "id": 2,
+        "itemId": 6,
+        "claimId": 7,
+        "publisherId": 2,
+        "applicantId": 3,
+        "proposerId": 2,
+        "itemTitle": "科学计算器",
+        "startAt": "2026-12-17T19:52:19.863+08:00",
+        "endAt": "2026-12-17T21:52:19.863+08:00",
+        "place": "图书馆一楼服务台旁",
+        "note": "请带上能证明归属的材料",
+        "appointmentStatus": "EXPIRED",
+        "createdAt": "2026-12-17T22:52:19.405+08:00",
+        "cancelReason": null
+      }
+    ],
+    "traceId": "20261217-225219-71c5069656419c43"
+  },
+  "afterApt": {
+    "id": 2,
+    "appointment_status": "EXPIRED",
+    "reminded_at": "2026-12-17T14:52:19.865Z"
+  },
+  "afterItem": {
+    "id": 6,
+    "item_status": "PENDING_HANDOVER"
+  },
+  "afterClaims": [
+    {
+      "id": 6,
+      "claim_status": "SUSPENDED",
+      "completed_at": null
+    },
+    {
+      "id": 7,
+      "claim_status": "SELECTED",
+      "completed_at": null
+    }
+  ],
+  "handover": [
+    {
+      "id": 1,
+      "voided_at": "2026-12-17T14:52:19.866Z",
+      "started_at": null
+    }
+  ],
+  "overdueNotice": true,
+  "repropose": {
+    "code": 0,
+    "message": "ok",
+    "data": {
+      "id": 7,
+      "itemId": 6,
+      "claimId": 7,
+      "publisherId": 2,
+      "applicantId": 3,
+      "proposerId": 2,
+      "itemTitle": "科学计算器",
+      "startAt": "2026-12-18T15:00:00.000+08:00",
+      "endAt": "2026-12-18T16:00:00.000+08:00",
+      "place": "图书馆一楼服务台旁",
+      "note": "LF034-AC1到点后重约",
+      "appointmentStatus": "PENDING_REPLY",
+      "createdAt": "2026-12-17T22:52:19.875+08:00",
+      "cancelReason": null
+    },
+    "traceId": "20261217-225219-057379ab10089c0e"
+  }
+}

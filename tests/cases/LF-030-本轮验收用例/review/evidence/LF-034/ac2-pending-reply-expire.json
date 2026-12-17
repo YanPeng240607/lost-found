@@ -1,0 +1,96 @@
+{
+  "listed": {
+    "code": 0,
+    "message": "ok",
+    "data": [
+      {
+        "id": 1,
+        "itemId": 5,
+        "claimId": 5,
+        "publisherId": 2,
+        "applicantId": 3,
+        "proposerId": 2,
+        "itemTitle": "白色蓝牙耳机",
+        "startAt": "2026-12-18T14:00:00.000+08:00",
+        "endAt": "2026-12-18T15:00:00.000+08:00",
+        "place": "图书馆一楼服务台旁",
+        "note": "请带上能证明归属的材料",
+        "appointmentStatus": "EXPIRED",
+        "createdAt": "2026-12-16T16:52:19.846+08:00",
+        "cancelReason": null
+      }
+    ],
+    "traceId": "20261217-225219-8eda9932bb00cff9"
+  },
+  "afterApt": {
+    "id": 1,
+    "appointment_status": "EXPIRED"
+  },
+  "afterItem": {
+    "id": 5,
+    "item_status": "CLAIMING"
+  },
+  "afterClaims": [
+    {
+      "id": 4,
+      "claim_status": "SUSPENDED"
+    },
+    {
+      "id": 5,
+      "claim_status": "SELECTED"
+    }
+  ],
+  "noticesSample": [
+    {
+      "id": 72,
+      "userId": 2,
+      "itemId": 5,
+      "notifyType": "REPLY_EXPIRED",
+      "content": "本次预约提案已超时，认领仍然保留，请重新协商。",
+      "isRead": false,
+      "createdAt": "2026-12-17T22:52:19.851+08:00",
+      "itemTitle": "白色蓝牙耳机"
+    },
+    {
+      "id": 67,
+      "userId": 2,
+      "itemId": 11,
+      "notifyType": "REJECTED",
+      "content": "申请未通过，请到我的申请查看原因。",
+      "isRead": false,
+      "createdAt": "2026-12-17T22:52:19.430+08:00",
+      "itemTitle": "浅灰色外套"
+    },
+    {
+      "id": 64,
+      "userId": 2,
+      "itemId": 10,
+      "notifyType": "ITEM_CLOSED",
+      "content": "你申请的物品已关闭。管理员异常关闭，未认定归还。",
+      "isRead": false,
+      "createdAt": "2026-12-17T22:52:19.429+08:00",
+      "itemTitle": "头戴式耳机"
+    },
+    {
+      "id": 61,
+      "userId": 2,
+      "itemId": 10,
+      "notifyType": "HANDOVER_ABNORMAL",
+      "content": "另一方提交了交接异常，交接已冻结，请等待管理员核查。",
+      "isRead": false,
+      "createdAt": "2026-12-17T22:52:19.423+08:00",
+      "itemTitle": "头戴式耳机"
+    },
+    {
+      "id": 59,
+      "userId": 2,
+      "itemId": 10,
+      "notifyType": "APPOINTMENT_PROPOSED",
+      "content": "收到新的交接预约，请查看并回复。",
+      "isRead": false,
+      "createdAt": "2026-12-17T22:52:19.422+08:00",
+      "itemTitle": "头戴式耳机"
+    }
+  ],
+  "replyExpired": true
+}
