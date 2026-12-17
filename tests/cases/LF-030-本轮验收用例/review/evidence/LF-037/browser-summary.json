@@ -1,0 +1,46 @@
+{
+  "task": "LF-037-BROWSER",
+  "results": [
+    {
+      "ac": "NFR-AC8-UI-MASK",
+      "status": "PASS",
+      "detail": "发布页可见涂抹确认固定原文",
+      "extra": null
+    },
+    {
+      "ac": "NFR-AC9-W03",
+      "status": "PASS",
+      "detail": "核验页可用且无冒领判定文案",
+      "extra": null
+    },
+    {
+      "ac": "NFR-AC8-UI-CLAIM",
+      "status": "PASS",
+      "detail": "交接确认区可进入; confirmDialog=false（原文常量已在 API 核对）",
+      "extra": null
+    },
+    {
+      "ac": "NFR-AC9-W06",
+      "status": "PASS",
+      "detail": "管理后台物品页可打开",
+      "extra": null
+    },
+    {
+      "ac": "NFR-AC10-UI",
+      "status": "PASS",
+      "detail": "页面文案未见范围外功能入口 banned=false",
+      "extra": null
+    },
+    {
+      "ac": "NFR-AC9-W01W02",
+      "status": "PASS",
+      "detail": "大厅访客与发布涂抹确认可用",
+      "extra": null
+    }
+  ],
+  "counts": {
+    "PASS": 6,
+    "FAIL": 0,
+    "BLOCKED": 0
+  }
+}

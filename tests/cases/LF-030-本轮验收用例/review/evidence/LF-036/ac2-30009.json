@@ -1,0 +1,62 @@
+{
+  "lockAttempts": [
+    {
+      "code": 30004,
+      "message": "交接码错误或已失效，请核对最新交接码",
+      "data": null,
+      "traceId": "20261217-230236-288291d522c51cd7"
+    },
+    {
+      "code": 30004,
+      "message": "交接码错误或已失效，请核对最新交接码",
+      "data": null,
+      "traceId": "20261217-230236-8f055bc5b2420459"
+    },
+    {
+      "code": 30004,
+      "message": "交接码错误或已失效，请核对最新交接码",
+      "data": null,
+      "traceId": "20261217-230236-3c43253b42b30cbf"
+    },
+    {
+      "code": 30004,
+      "message": "交接码错误或已失效，请核对最新交接码",
+      "data": null,
+      "traceId": "20261217-230236-608c45f543a4f832"
+    },
+    {
+      "code": 30009,
+      "message": "尝试次数已用完，请联系发布者重新生成交接码",
+      "data": null,
+      "traceId": "20261217-230236-eaa1d78b6ac2dd0e"
+    }
+  ],
+  "regenAfterLock": {
+    "code": 0,
+    "message": "ok",
+    "data": {
+      "id": 5,
+      "itemId": 13,
+      "claimId": 15,
+      "appointmentId": 6,
+      "publisherId": 2,
+      "applicantId": 3,
+      "itemTitle": "LF036次数用尽测物",
+      "startedAt": "2026-12-17T23:02:36.874+08:00",
+      "redeemedAt": null,
+      "disputedAt": null,
+      "createdAt": "2026-12-17T23:02:36.871+08:00",
+      "codeExpiresAt": "2026-12-17T23:17:36.888+08:00",
+      "codeAttemptsLeft": 5,
+      "place": "图书馆一楼服务台旁",
+      "startAt": "2026-12-18T16:00:00.000+08:00",
+      "endAt": "2026-12-18T17:00:00.000+08:00",
+      "itemStatus": "PENDING_HANDOVER",
+      "claimStatus": "SELECTED",
+      "redeemedBy": null,
+      "code": "020335"
+    },
+    "traceId": "20261217-230236-79a7f9c48d26c9d3"
+  },
+  "realCodeLen": 6
+}

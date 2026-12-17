@@ -1,0 +1,24 @@
+{
+  "seqDup": {
+    "code": 30007,
+    "message": "已有待回复方案，请等待回复或提出改约",
+    "data": null,
+    "traceId": "20261217-224726-71454a4b0ce275ce"
+  },
+  "c1": {
+    "code": 30007,
+    "message": "已有待回复方案，请等待回复或提出改约",
+    "data": null,
+    "traceId": "20261217-224726-3fb8d949383ddb7e"
+  },
+  "c2": {
+    "code": 30007,
+    "message": "已有待回复方案，请等待回复或提出改约",
+    "data": null,
+    "traceId": "20261217-224726-029785be06c39bd0"
+  },
+  "pendingCount": 1,
+  "pendingIds": [
+    1
+  ]
+}

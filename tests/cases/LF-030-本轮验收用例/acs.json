@@ -1,0 +1,606 @@
+{
+  "version": "LF-030",
+  "count": 36,
+  "items": [
+    {
+      "ac_id": "V01-AC1",
+      "case_id": "V01-AC1-POS",
+      "kind": "POS",
+      "seq": null,
+      "file": "V01.md",
+      "impl_tasks": [
+        "LF-021",
+        "LF-041",
+        "LF-042"
+      ],
+      "test_tasks": [
+        "LF-031",
+        "LF-037",
+        "LF-038"
+      ],
+      "evidence": "浏览器 UI / 真实后端 / SQLite",
+      "status": "待执行"
+    },
+    {
+      "ac_id": "V01-AC2",
+      "case_id": "V01-AC2-POS",
+      "kind": "POS",
+      "seq": null,
+      "file": "V01.md",
+      "impl_tasks": [
+        "LF-021",
+        "LF-023"
+      ],
+      "test_tasks": [
+        "LF-031",
+        "LF-037"
+      ],
+      "evidence": "浏览器 UI",
+      "status": "待执行"
+    },
+    {
+      "ac_id": "V01-AC3",
+      "case_id": "V01-AC3-POS",
+      "kind": "POS",
+      "seq": null,
+      "file": "V01.md",
+      "impl_tasks": [
+        "LF-021",
+        "LF-041"
+      ],
+      "test_tasks": [
+        "LF-031",
+        "LF-037"
+      ],
+      "evidence": "浏览器 UI / 真实后端",
+      "status": "待执行"
+    },
+    {
+      "ac_id": "V01-AC4",
+      "case_id": "V01-AC4-POS",
+      "kind": "POS",
+      "seq": null,
+      "file": "V01.md",
+      "impl_tasks": [
+        "LF-022",
+        "LF-042",
+        "LF-050"
+      ],
+      "test_tasks": [
+        "LF-031"
+      ],
+      "evidence": "浏览器 UI / 真实后端 / SQLite",
+      "status": "待执行"
+    },
+    {
+      "ac_id": "V01-AC5",
+      "case_id": "V01-AC5-POS",
+      "kind": "POS",
+      "seq": null,
+      "file": "V01.md",
+      "impl_tasks": [
+        "LF-024",
+        "LF-043",
+        "LF-050"
+      ],
+      "test_tasks": [
+        "LF-031"
+      ],
+      "evidence": "浏览器 UI / 真实后端",
+      "status": "待执行"
+    },
+    {
+      "ac_id": "V01-AC6",
+      "case_id": "V01-AC6-POS",
+      "kind": "POS",
+      "seq": null,
+      "file": "V01.md",
+      "impl_tasks": [
+        "LF-022",
+        "LF-043"
+      ],
+      "test_tasks": [
+        "LF-031",
+        "LF-037"
+      ],
+      "evidence": "浏览器 UI / 真实后端",
+      "status": "待执行"
+    },
+    {
+      "ac_id": "V02-AC1",
+      "case_id": "V02-AC1-POS",
+      "kind": "POS",
+      "seq": null,
+      "file": "V02.md",
+      "impl_tasks": [
+        "LF-025",
+        "LF-026",
+        "LF-044"
+      ],
+      "test_tasks": [
+        "LF-032",
+        "LF-035",
+        "LF-038"
+      ],
+      "evidence": "浏览器 UI / 真实后端 / SQLite",
+      "status": "待执行"
+    },
+    {
+      "ac_id": "V02-AC2",
+      "case_id": "V02-AC2-POS",
+      "kind": "POS",
+      "seq": null,
+      "file": "V02.md",
+      "impl_tasks": [
+        "LF-027",
+        "LF-045"
+      ],
+      "test_tasks": [
+        "LF-032",
+        "LF-033"
+      ],
+      "evidence": "浏览器 UI / 真实后端",
+      "status": "待执行"
+    },
+    {
+      "ac_id": "V02-AC3",
+      "case_id": "V02-AC3-POS",
+      "kind": "POS",
+      "seq": null,
+      "file": "V02.md",
+      "impl_tasks": [
+        "LF-028",
+        "LF-046"
+      ],
+      "test_tasks": [
+        "LF-032",
+        "LF-037"
+      ],
+      "evidence": "浏览器 UI / 真实后端",
+      "status": "待执行"
+    },
+    {
+      "ac_id": "V02-AC4",
+      "case_id": "V02-AC4-POS",
+      "kind": "POS",
+      "seq": null,
+      "file": "V02.md",
+      "impl_tasks": [
+        "LF-028",
+        "LF-046"
+      ],
+      "test_tasks": [
+        "LF-032",
+        "LF-037"
+      ],
+      "evidence": "浏览器 UI / 真实后端",
+      "status": "待执行"
+    },
+    {
+      "ac_id": "V02-AC5",
+      "case_id": "V02-AC5-POS",
+      "kind": "POS",
+      "seq": "SEQ-02",
+      "file": "V02.md",
+      "impl_tasks": [
+        "LF-028",
+        "LF-046"
+      ],
+      "test_tasks": [
+        "LF-032",
+        "LF-036",
+        "LF-037"
+      ],
+      "evidence": "真实后端 / SQLite",
+      "status": "待执行"
+    },
+    {
+      "ac_id": "V03-AC1",
+      "case_id": "V03-AC1-NEG",
+      "kind": "NEG",
+      "seq": "SEQ-03",
+      "file": "V03.md",
+      "impl_tasks": [
+        "LF-027",
+        "LF-045"
+      ],
+      "test_tasks": [
+        "LF-033",
+        "LF-037"
+      ],
+      "evidence": "真实后端",
+      "status": "待执行"
+    },
+    {
+      "ac_id": "V03-AC2",
+      "case_id": "V03-AC2-POS",
+      "kind": "POS",
+      "seq": null,
+      "file": "V03.md",
+      "impl_tasks": [
+        "LF-027",
+        "LF-045"
+      ],
+      "test_tasks": [
+        "LF-033"
+      ],
+      "evidence": "浏览器 UI / 真实后端",
+      "status": "待执行"
+    },
+    {
+      "ac_id": "V03-AC3",
+      "case_id": "V03-AC3-POS",
+      "kind": "POS",
+      "seq": null,
+      "file": "V03.md",
+      "impl_tasks": [
+        "LF-022",
+        "LF-045"
+      ],
+      "test_tasks": [
+        "LF-033",
+        "LF-037"
+      ],
+      "evidence": "真实后端",
+      "status": "待执行"
+    },
+    {
+      "ac_id": "V04-AC1",
+      "case_id": "V04-AC1-POS",
+      "kind": "POS",
+      "seq": null,
+      "file": "V04.md",
+      "impl_tasks": [
+        "LF-027",
+        "LF-045"
+      ],
+      "test_tasks": [
+        "LF-034",
+        "LF-037"
+      ],
+      "evidence": "浏览器 UI / 真实后端",
+      "status": "待执行"
+    },
+    {
+      "ac_id": "V04-AC2",
+      "case_id": "V04-AC2-POS",
+      "kind": "POS/BND",
+      "seq": null,
+      "file": "V04.md",
+      "impl_tasks": [
+        "LF-045"
+      ],
+      "test_tasks": [
+        "LF-034"
+      ],
+      "evidence": "真实后端 / SQLite",
+      "status": "待执行"
+    },
+    {
+      "ac_id": "V04-AC3",
+      "case_id": "V04-AC3-NEG",
+      "kind": "NEG",
+      "seq": null,
+      "file": "V04.md",
+      "impl_tasks": [
+        "LF-046",
+        "LF-047",
+        "LF-049"
+      ],
+      "test_tasks": [
+        "LF-034",
+        "LF-036",
+        "LF-037"
+      ],
+      "evidence": "真实后端",
+      "status": "待执行"
+    },
+    {
+      "ac_id": "V05-AC1",
+      "case_id": "V05-AC1-NEG",
+      "kind": "NEG",
+      "seq": null,
+      "file": "V05.md",
+      "impl_tasks": [
+        "LF-044",
+        "LF-049"
+      ],
+      "test_tasks": [
+        "LF-035",
+        "LF-037"
+      ],
+      "evidence": "真实后端",
+      "status": "待执行"
+    },
+    {
+      "ac_id": "V05-AC2",
+      "case_id": "V05-AC2-POS",
+      "kind": "POS",
+      "seq": null,
+      "file": "V05.md",
+      "impl_tasks": [
+        "LF-025",
+        "LF-026",
+        "LF-044"
+      ],
+      "test_tasks": [
+        "LF-035",
+        "LF-037"
+      ],
+      "evidence": "浏览器 UI / 真实后端",
+      "status": "待执行"
+    },
+    {
+      "ac_id": "V05-AC3",
+      "case_id": "V05-AC3-POS",
+      "kind": "POS",
+      "seq": "SEQ-01",
+      "file": "V05.md",
+      "impl_tasks": [
+        "LF-026",
+        "LF-044"
+      ],
+      "test_tasks": [
+        "LF-035",
+        "LF-037"
+      ],
+      "evidence": "真实后端 / SQLite",
+      "status": "待执行"
+    },
+    {
+      "ac_id": "V05-AC4",
+      "case_id": "V05-AC4-POS",
+      "kind": "POS",
+      "seq": null,
+      "file": "V05.md",
+      "impl_tasks": [
+        "LF-026",
+        "LF-044"
+      ],
+      "test_tasks": [
+        "LF-035"
+      ],
+      "evidence": "浏览器 UI / 真实后端",
+      "status": "待执行"
+    },
+    {
+      "ac_id": "V05-AC5",
+      "case_id": "V05-AC5-POS",
+      "kind": "POS",
+      "seq": null,
+      "file": "V05.md",
+      "impl_tasks": [
+        "LF-026",
+        "LF-044"
+      ],
+      "test_tasks": [
+        "LF-035"
+      ],
+      "evidence": "浏览器 UI / 真实后端",
+      "status": "待执行"
+    },
+    {
+      "ac_id": "V06-AC1",
+      "case_id": "V06-AC1-POS",
+      "kind": "POS",
+      "seq": "SEQ-02",
+      "file": "V06.md",
+      "impl_tasks": [
+        "LF-028",
+        "LF-046"
+      ],
+      "test_tasks": [
+        "LF-036",
+        "LF-037"
+      ],
+      "evidence": "真实后端",
+      "status": "待执行"
+    },
+    {
+      "ac_id": "V06-AC2",
+      "case_id": "V06-AC2-POS",
+      "kind": "POS",
+      "seq": null,
+      "file": "V06.md",
+      "impl_tasks": [
+        "LF-028",
+        "LF-046"
+      ],
+      "test_tasks": [
+        "LF-036"
+      ],
+      "evidence": "真实后端",
+      "status": "待执行"
+    },
+    {
+      "ac_id": "V06-AC3",
+      "case_id": "V06-AC3-POS",
+      "kind": "POS",
+      "seq": null,
+      "file": "V06.md",
+      "impl_tasks": [
+        "LF-029",
+        "LF-047",
+        "LF-048"
+      ],
+      "test_tasks": [
+        "LF-036",
+        "LF-037"
+      ],
+      "evidence": "浏览器 UI / 真实后端",
+      "status": "待执行"
+    },
+    {
+      "ac_id": "V06-AC4",
+      "case_id": "V06-AC4-POS",
+      "kind": "POS",
+      "seq": null,
+      "file": "V06.md",
+      "impl_tasks": [
+        "LF-048",
+        "LF-050"
+      ],
+      "test_tasks": [
+        "LF-036"
+      ],
+      "evidence": "浏览器 UI / 真实后端 / SQLite",
+      "status": "待执行"
+    },
+    {
+      "ac_id": "NFR-AC1",
+      "case_id": "NFR-AC1",
+      "kind": "NEG/POS",
+      "seq": null,
+      "file": "NFR.md",
+      "impl_tasks": [
+        "LF-049"
+      ],
+      "test_tasks": [
+        "LF-037",
+        "LF-038"
+      ],
+      "evidence": "真实后端",
+      "status": "待执行"
+    },
+    {
+      "ac_id": "NFR-AC2",
+      "case_id": "NFR-AC2",
+      "kind": "POS",
+      "seq": null,
+      "file": "NFR.md",
+      "impl_tasks": [
+        "LF-021",
+        "LF-041"
+      ],
+      "test_tasks": [
+        "LF-037"
+      ],
+      "evidence": "浏览器 UI / 真实后端",
+      "status": "待执行"
+    },
+    {
+      "ac_id": "NFR-AC3",
+      "case_id": "NFR-AC3",
+      "kind": "POS",
+      "seq": null,
+      "file": "NFR.md",
+      "impl_tasks": [
+        "LF-002",
+        "LF-049"
+      ],
+      "test_tasks": [
+        "LF-037"
+      ],
+      "evidence": "真实后端 / SQLite",
+      "status": "待执行"
+    },
+    {
+      "ac_id": "NFR-AC4",
+      "case_id": "NFR-AC4",
+      "kind": "POS",
+      "seq": "SEQ-02",
+      "file": "NFR.md",
+      "impl_tasks": [
+        "LF-046"
+      ],
+      "test_tasks": [
+        "LF-037"
+      ],
+      "evidence": "真实后端 / SQLite",
+      "status": "待执行"
+    },
+    {
+      "ac_id": "NFR-AC5",
+      "case_id": "NFR-AC5",
+      "kind": "POS",
+      "seq": "SEQ-01",
+      "file": "NFR.md",
+      "impl_tasks": [
+        "LF-044"
+      ],
+      "test_tasks": [
+        "LF-037"
+      ],
+      "evidence": "真实后端 / SQLite",
+      "status": "待执行"
+    },
+    {
+      "ac_id": "NFR-AC6",
+      "case_id": "NFR-AC6",
+      "kind": "POS",
+      "seq": null,
+      "file": "NFR.md",
+      "impl_tasks": [
+        "LF-045"
+      ],
+      "test_tasks": [
+        "LF-037"
+      ],
+      "evidence": "真实后端",
+      "status": "待执行"
+    },
+    {
+      "ac_id": "NFR-AC7",
+      "case_id": "NFR-AC7",
+      "kind": "NEG",
+      "seq": null,
+      "file": "NFR.md",
+      "impl_tasks": [
+        "LF-047",
+        "LF-049"
+      ],
+      "test_tasks": [
+        "LF-037"
+      ],
+      "evidence": "真实后端",
+      "status": "待执行"
+    },
+    {
+      "ac_id": "NFR-AC8",
+      "case_id": "NFR-AC8",
+      "kind": "POS",
+      "seq": null,
+      "file": "NFR.md",
+      "impl_tasks": [
+        "LF-010",
+        "LF-028"
+      ],
+      "test_tasks": [
+        "LF-037"
+      ],
+      "evidence": "浏览器 UI",
+      "status": "待执行"
+    },
+    {
+      "ac_id": "NFR-AC9",
+      "case_id": "NFR-AC9",
+      "kind": "POS",
+      "seq": null,
+      "file": "NFR.md",
+      "impl_tasks": [
+        "LF-021～LF-029"
+      ],
+      "test_tasks": [
+        "LF-037"
+      ],
+      "evidence": "浏览器 UI",
+      "status": "待执行"
+    },
+    {
+      "ac_id": "NFR-AC10",
+      "case_id": "NFR-AC10",
+      "kind": "POS",
+      "seq": null,
+      "file": "NFR.md",
+      "impl_tasks": [
+        "LF-000"
+      ],
+      "test_tasks": [
+        "LF-037",
+        "LF-038"
+      ],
+      "evidence": "浏览器 UI",
+      "status": "待执行"
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "wangOn3": [
+    {
+      "id": 1,
+      "itemId": 3,
+      "applicantId": 3,
+      "applicantName": "小王",
+      "lostDate": "2026-12-10",
+      "lostPlace": "第二食堂门口",
+      "description": "卡套背面贴了一片银杏叶",
+      "claimStatus": "PENDING_VERIFY",
+      "supplementReason": null,
+      "rejectReason": null,
+      "endReason": null,
+      "appealedAt": null,
+      "appealReason": null,
+      "completedAt": null,
+      "createdAt": "2026-12-17T22:38:48.693+08:00",
+      "itemTitle": "校园一卡通",
+      "itemStatus": "AVAILABLE",
+      "itemCoverImageUrl": "/uploads/items/3_demo.jpg"
+    }
+  ],
+  "chenOn3": [
+    {
+      "id": 2,
+      "itemId": 3,
+      "applicantId": 4,
+      "applicantName": "陈同学",
+      "lostDate": "2026-12-10",
+      "lostPlace": "第二食堂门口",
+      "description": "透明卡套，边角有细小划痕",
+      "claimStatus": "PENDING_VERIFY",
+      "supplementReason": null,
+      "rejectReason": null,
+      "endReason": null,
+      "appealedAt": null,
+      "appealReason": null,
+      "completedAt": null,
+      "createdAt": "2026-12-17T22:38:48.695+08:00",
+      "itemTitle": "校园一卡通",
+      "itemStatus": "AVAILABLE",
+      "itemCoverImageUrl": "/uploads/items/3_demo.jpg"
+    }
+  ],
+  "wangItemClaims": {
+    "code": 20003,
+    "message": "只有本物品发布者能执行该操作",
+    "data": null,
+    "traceId": "20261217-223901-dfff2fc802c51cd7"
+  },
+  "publisherCount": 2,
+  "wangSeesChen": false,
+  "chenSeesWang": false
+}

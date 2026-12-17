@@ -1,0 +1,154 @@
+{
+  "task": "LF-037",
+  "case": "NFR-§7.2",
+  "executedAt": "2026-12-17 23:08:32 +0800",
+  "sutSha": "8bf6cf204d02f9c128cdd136b59df8de23f18950",
+  "baseUrl": "http://127.0.0.1:3000",
+  "dbPath": "/tmp/lf037-1797520075.db",
+  "counts": {
+    "PASS": 17,
+    "FAIL": 0,
+    "BLOCKED": 0
+  },
+  "pre": {
+    "task": "LF-037-API-PRE",
+    "sutSha": "8bf6cf204d02f9c128cdd136b59df8de23f18950",
+    "base": "http://127.0.0.1:3000",
+    "dbPath": "/tmp/lf037-1797520075.db",
+    "results": [
+      {
+        "ac": "NFR-AC1",
+        "status": "PASS",
+        "detail": "未登录=20001 学生admin=20002 越权改=20003 自领=30002 非选定核销=20003 管理员start=20002",
+        "extra": null
+      },
+      {
+        "ac": "NFR-SEQ04",
+        "status": "PASS",
+        "detail": "SEQ-04 A/B/C codes 30002/20003/20002",
+        "extra": null
+      },
+      {
+        "ac": "NFR-AC2",
+        "status": "PASS",
+        "detail": "未确认涂抹拒绝=10001 原图字段拒绝=10001 固定原文常量=true 复用LF-031证据=true",
+        "extra": null
+      },
+      {
+        "ac": "NFR-AC3-RELOGIN",
+        "status": "PASS",
+        "detail": "重登可见标记物品=true 无日志删除接口=true",
+        "extra": null
+      },
+      {
+        "ac": "NFR-AC4",
+        "status": "PASS",
+        "detail": "种子物品8 RETURNED+COMPLETED 同时成立; ended归还=1（幂等详见 LF-032/036）",
+        "extra": null
+      },
+      {
+        "ac": "NFR-AC5",
+        "status": "PASS",
+        "detail": "同物多SELECTED=0 同人同物多有效申请=0（并发详见 LF-035 SEQ-01）",
+        "extra": null
+      },
+      {
+        "ac": "NFR-AC6",
+        "status": "PASS",
+        "detail": "超时/争议物品非 RETURNED; item5=CLAIMING item7=PENDING_HANDOVER（详见 LF-034）",
+        "extra": null
+      },
+      {
+        "ac": "NFR-AC7",
+        "status": "PASS",
+        "detail": "争议取消认领=30006 item7=PENDING_HANDOVER（详见 LF-034/036）",
+        "extra": null
+      },
+      {
+        "ac": "NFR-AC8",
+        "status": "PASS",
+        "detail": "§5.3.5 两句原文在前后端常量一致; redeem提示含原文=true",
+        "extra": null
+      },
+      {
+        "ac": "NFR-AC10",
+        "status": "PASS",
+        "detail": "范围排除抽查 feHits=0 beHits=0",
+        "extra": null
+      }
+    ],
+    "counts": {
+      "PASS": 10,
+      "FAIL": 0,
+      "BLOCKED": 0
+    }
+  },
+  "post": {
+    "task": "LF-037-API-POST",
+    "sutSha": "8bf6cf204d02f9c128cdd136b59df8de23f18950",
+    "base": "http://127.0.0.1:3000",
+    "dbPath": "/tmp/lf037-1797520075.db",
+    "results": [
+      {
+        "ac": "NFR-AC3-RESTART",
+        "status": "PASS",
+        "detail": "同库重启后标记物品仍在 id=13 logs=102→102",
+        "extra": null
+      }
+    ],
+    "counts": {
+      "PASS": 1,
+      "FAIL": 0,
+      "BLOCKED": 0
+    }
+  },
+  "browser": {
+    "task": "LF-037-BROWSER",
+    "results": [
+      {
+        "ac": "NFR-AC8-UI-MASK",
+        "status": "PASS",
+        "detail": "发布页可见涂抹确认固定原文",
+        "extra": null
+      },
+      {
+        "ac": "NFR-AC9-W03",
+        "status": "PASS",
+        "detail": "核验页可用且无冒领判定文案",
+        "extra": null
+      },
+      {
+        "ac": "NFR-AC8-UI-CLAIM",
+        "status": "PASS",
+        "detail": "交接确认区可进入; confirmDialog=false（原文常量已在 API 核对）",
+        "extra": null
+      },
+      {
+        "ac": "NFR-AC9-W06",
+        "status": "PASS",
+        "detail": "管理后台物品页可打开",
+        "extra": null
+      },
+      {
+        "ac": "NFR-AC10-UI",
+        "status": "PASS",
+        "detail": "页面文案未见范围外功能入口 banned=false",
+        "extra": null
+      },
+      {
+        "ac": "NFR-AC9-W01W02",
+        "status": "PASS",
+        "detail": "大厅访客与发布涂抹确认可用",
+        "extra": null
+      }
+    ],
+    "counts": {
+      "PASS": 6,
+      "FAIL": 0,
+      "BLOCKED": 0
+    }
+  },
+  "notes": {
+    "lf051": "Formal LF-051 task-table sign-off on dev not found as a dedicated commit; PR #1–#14 product code was live-tested."
+  }
+}

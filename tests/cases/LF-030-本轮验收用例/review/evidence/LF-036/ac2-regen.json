@@ -1,0 +1,11 @@
+{
+  "codeALen": 6,
+  "codeBLen": 6,
+  "codesDiffer": true,
+  "withOld": {
+    "code": 30004,
+    "message": "交接码错误或已失效，请核对最新交接码",
+    "data": null,
+    "traceId": "20261217-230236-e288a176b0f4aeb3"
+  }
+}

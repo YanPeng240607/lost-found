@@ -1,0 +1,28 @@
+{
+  "task": "LF-035-BROWSER",
+  "results": [
+    {
+      "ac": "V05-AC4-UI",
+      "status": "PASS",
+      "detail": "发布者核验页不出现冒领字样 has冒领=false",
+      "extra": null
+    },
+    {
+      "ac": "V05-AC2-UI-WANG",
+      "status": "PASS",
+      "detail": "小王我的认领页不见陈同学材料 wangSeesChen=false",
+      "extra": null
+    },
+    {
+      "ac": "V05-AC2-UI-CHEN",
+      "status": "PASS",
+      "detail": "陈同学我的认领页不见小王材料 chenSeesWang=false",
+      "extra": null
+    }
+  ],
+  "counts": {
+    "PASS": 3,
+    "FAIL": 0,
+    "BLOCKED": 0
+  }
+}

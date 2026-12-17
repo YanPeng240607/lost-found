@@ -1,0 +1,5 @@
+runs/.env.local
+runs/*.json
+runs/*.log
+runs/sql/
+!.gitkeep

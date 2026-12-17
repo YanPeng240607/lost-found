@@ -1,0 +1,22 @@
+{
+  "item3": {
+    "id": 3,
+    "item_status": "AVAILABLE",
+    "publisher_id": 2,
+    "custody_confirmed": 1
+  },
+  "claims3": [
+    {
+      "id": 1,
+      "user_id": 3,
+      "claim_status": "PENDING_VERIFY",
+      "description": "卡套背面贴了一片银杏叶"
+    },
+    {
+      "id": 2,
+      "user_id": 4,
+      "claim_status": "PENDING_VERIFY",
+      "description": "透明卡套，边角有细小划痕"
+    }
+  ]
+}

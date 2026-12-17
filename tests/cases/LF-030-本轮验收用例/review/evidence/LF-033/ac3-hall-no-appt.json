@@ -1,0 +1,75 @@
+{
+  "itemGuest": {
+    "id": 5,
+    "title": "白色蓝牙耳机",
+    "category": "数码产品",
+    "pickupPlace": "操场东侧看台",
+    "pickupDate": "2026-12-12",
+    "description": "耳机和充电盒在一起。",
+    "itemStatus": "PENDING_HANDOVER",
+    "coverImageUrl": "/uploads/items/5_demo.jpg",
+    "createdAt": "2026-12-17T22:47:23.542+08:00"
+  },
+  "itemChen": {
+    "id": 5,
+    "title": "白色蓝牙耳机",
+    "category": "数码产品",
+    "pickupPlace": "操场东侧看台",
+    "pickupDate": "2026-12-12",
+    "description": "耳机和充电盒在一起。",
+    "itemStatus": "PENDING_HANDOVER",
+    "coverImageUrl": "/uploads/items/5_demo.jpg",
+    "createdAt": "2026-12-17T22:47:23.542+08:00"
+  },
+  "detailGuest": {
+    "code": 0,
+    "message": "ok",
+    "data": {
+      "id": 5,
+      "title": "白色蓝牙耳机",
+      "category": "数码产品",
+      "pickupPlace": "操场东侧看台",
+      "pickupDate": "2026-12-12",
+      "description": "耳机和充电盒在一起。",
+      "itemStatus": "PENDING_HANDOVER",
+      "coverImageUrl": "/uploads/items/5_demo.jpg",
+      "createdAt": "2026-12-17T22:47:23.542+08:00",
+      "publisherId": 2,
+      "images": [
+        "/uploads/items/5_demo.jpg"
+      ]
+    },
+    "traceId": "20261217-224726-464914c7a9b8af8a"
+  },
+  "detailChen": {
+    "code": 0,
+    "message": "ok",
+    "data": {
+      "id": 5,
+      "title": "白色蓝牙耳机",
+      "category": "数码产品",
+      "pickupPlace": "操场东侧看台",
+      "pickupDate": "2026-12-12",
+      "description": "耳机和充电盒在一起。",
+      "itemStatus": "PENDING_HANDOVER",
+      "coverImageUrl": "/uploads/items/5_demo.jpg",
+      "createdAt": "2026-12-17T22:47:23.542+08:00",
+      "publisherId": 2,
+      "images": [
+        "/uploads/items/5_demo.jpg"
+      ],
+      "myClaim": {
+        "id": 4,
+        "claimStatus": "SUSPENDED"
+      }
+    },
+    "traceId": "20261217-224726-180d96b4593331ec"
+  },
+  "chenAppts": {
+    "code": 20003,
+    "message": "只有预约双方和管理员可查看预约",
+    "data": null,
+    "traceId": "20261217-224726-395c84ce8ff4bf84"
+  },
+  "leak": false
+}

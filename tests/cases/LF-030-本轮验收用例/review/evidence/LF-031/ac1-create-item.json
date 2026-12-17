@@ -1,0 +1,35 @@
+{
+  "response": {
+    "code": 0,
+    "message": "ok",
+    "data": {
+      "id": 13,
+      "title": "LF031验收深蓝帆布袋",
+      "category": "生活用品",
+      "pickupPlace": "图书馆二楼东侧",
+      "pickupDate": "2026-12-15",
+      "description": "深蓝色帆布袋，袋口有挂绳。",
+      "itemStatus": "PENDING_AUDIT",
+      "coverImageUrl": null,
+      "createdAt": "2026-12-17T22:32:31.697+08:00",
+      "publisherId": 2,
+      "images": [],
+      "hiddenFeature": "内袋有黄色便签写着验收码 LF031",
+      "sendBackReason": null,
+      "closeReason": null,
+      "publisherDeclaredReturned": false,
+      "custodyConfirmed": true,
+      "handoverId": null,
+      "handoverDisputed": false
+    },
+    "traceId": "20261217-223231-f4e9b6f762293985"
+  },
+  "db": {
+    "id": 13,
+    "title": "LF031验收深蓝帆布袋",
+    "item_status": "PENDING_AUDIT",
+    "pickup_place": "图书馆二楼东侧",
+    "pickup_date": "2026-12-15",
+    "hidden_feature": "内袋有黄色便签写着验收码 LF031"
+  }
+}

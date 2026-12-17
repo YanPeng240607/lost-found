@@ -1,0 +1,16 @@
+{
+  "noMask": {
+    "code": 10001,
+    "message": "请先确认「已检查并涂抹照片中的姓名、学号和电话」",
+    "data": null,
+    "traceId": "20261217-230759-c0f08777fd5c9e8b"
+  },
+  "withOriginal": {
+    "code": 10001,
+    "message": "请在本地完成涂抹，不得上传原图",
+    "data": null,
+    "traceId": "20261217-230759-5aa609c78ad7246e"
+  },
+  "hasCopy": true,
+  "v01EvidencePresent": true
+}

@@ -1,0 +1,80 @@
+{
+  "seed7": {
+    "item": {
+      "id": 7,
+      "item_status": "PENDING_HANDOVER",
+      "custody_confirmed": 0
+    },
+    "apts": [
+      {
+        "id": 3,
+        "appointment_status": "CONFIRMED"
+      }
+    ],
+    "claims": [
+      {
+        "id": 8,
+        "user_id": 3,
+        "claim_status": "SELECTED"
+      }
+    ],
+    "handovers": [
+      {
+        "id": 2,
+        "started_at": null,
+        "voided_at": null,
+        "disputed_at": "2026-12-17T14:52:19.410Z"
+      }
+    ]
+  },
+  "cancelDisputed": {
+    "code": 30006,
+    "message": "交接存在未决争议，请等待管理员核查",
+    "data": null,
+    "traceId": "20261217-225219-1372c99935b7a834"
+  },
+  "itemAfter7": {
+    "id": 7,
+    "item_status": "PENDING_HANDOVER",
+    "custody_confirmed": 0
+  },
+  "startedPath": {
+    "start": {
+      "code": 0,
+      "message": "ok",
+      "data": {
+        "id": 6,
+        "itemId": 6,
+        "claimId": 7,
+        "appointmentId": 7,
+        "publisherId": 2,
+        "applicantId": 3,
+        "itemTitle": "科学计算器",
+        "startedAt": "2026-12-17T22:52:19.902+08:00",
+        "redeemedAt": null,
+        "disputedAt": null,
+        "createdAt": "2026-12-17T22:52:19.898+08:00",
+        "codeExpiresAt": "2026-12-17T23:07:19.902+08:00",
+        "codeAttemptsLeft": 5,
+        "place": "图书馆一楼服务台旁",
+        "startAt": "2026-12-18T15:00:00.000+08:00",
+        "endAt": "2026-12-18T16:00:00.000+08:00",
+        "itemStatus": "PENDING_HANDOVER",
+        "claimStatus": "SELECTED",
+        "redeemedBy": null,
+        "code": "717800"
+      },
+      "traceId": "20261217-225219-7f027eae364710ba"
+    },
+    "cancelStarted": {
+      "code": 30006,
+      "message": "请先由发布者确认物品仍在手中，并排除未决争议",
+      "data": null,
+      "traceId": "20261217-225219-348f3d358cc3070d"
+    },
+    "item6mid": {
+      "id": 6,
+      "item_status": "PENDING_HANDOVER"
+    }
+  }
+}

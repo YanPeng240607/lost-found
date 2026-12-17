@@ -1,0 +1,61 @@
+{
+  "task": "LF-035-API",
+  "sutSha": "0be4c6d89bf6d266782f95bb2acabb856535d888",
+  "baseUrl": "http://127.0.0.1:3000",
+  "dbPath": "/tmp/lf035-1797518324.db",
+  "results": [
+    {
+      "ac": "V05-AC1",
+      "status": "PASS",
+      "detail": "self=30002 dup=30003",
+      "extra": null
+    },
+    {
+      "ac": "V05-AC2",
+      "status": "PASS",
+      "detail": "isolation wangSeesChen=false chenSeesWang=false nonPublisherListCode=20003 publisherSees=2",
+      "extra": null
+    },
+    {
+      "ac": "V05-SUPPLEMENT",
+      "status": "PASS",
+      "detail": "原申请内补充不新建; count 1->1 status=PENDING_VERIFY",
+      "extra": null
+    },
+    {
+      "ac": "V05-REJECT-APPEAL",
+      "status": "PASS",
+      "detail": "泄露隐藏特征的原因被拒，中性原因通过 codeLeak=10001; appeal1=0 appeal2=10002 (仅一次复核)",
+      "extra": null
+    },
+    {
+      "ac": "V05-SEQ01",
+      "status": "PASS",
+      "detail": "selected=1 codes=0/10002 item=CLAIMING",
+      "extra": null
+    },
+    {
+      "ac": "V05-AC3",
+      "status": "PASS",
+      "detail": "仅一人 SELECTED 且物品 CLAIMING; selected=1 suspended=1",
+      "extra": null
+    },
+    {
+      "ac": "V05-AC4",
+      "status": "PASS",
+      "detail": "其余暂挂而非冒领; suspended=1 has冒领=false sample={\"status\":\"SUSPENDED\",\"endReason\":null}",
+      "extra": null
+    },
+    {
+      "ac": "V05-AC5",
+      "status": "PASS",
+      "detail": "cancel without custody code=30006; with custody code=0 item=AVAILABLE selectedNow=0 restoredPending=1 ended=ENDED",
+      "extra": null
+    }
+  ],
+  "counts": {
+    "PASS": 8,
+    "FAIL": 0,
+    "BLOCKED": 0
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "repropose": {
+    "code": 0,
+    "message": "ok",
+    "data": {
+      "id": 6,
+      "itemId": 5,
+      "claimId": 5,
+      "publisherId": 2,
+      "applicantId": 3,
+      "proposerId": 2,
+      "itemTitle": "白色蓝牙耳机",
+      "startAt": "2026-12-18T14:00:00.000+08:00",
+      "endAt": "2026-12-18T15:00:00.000+08:00",
+      "place": "图书馆一楼服务台旁",
+      "note": "LF034-AC2重约",
+      "appointmentStatus": "PENDING_REPLY",
+      "createdAt": "2026-12-17T22:52:19.861+08:00",
+      "cancelReason": null
+    },
+    "traceId": "20261217-225219-ce215b7b1b82d634"
+  }
+}

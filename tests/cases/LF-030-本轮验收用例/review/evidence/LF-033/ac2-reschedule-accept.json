@@ -1,0 +1,144 @@
+{
+  "resched": {
+    "code": 0,
+    "message": "ok",
+    "data": {
+      "id": 6,
+      "itemId": 5,
+      "claimId": 5,
+      "publisherId": 2,
+      "applicantId": 3,
+      "proposerId": 3,
+      "itemTitle": "白色蓝牙耳机",
+      "startAt": "2026-12-19T15:00:00.000+08:00",
+      "endAt": "2026-12-19T16:00:00.000+08:00",
+      "place": "图书馆一楼服务台旁",
+      "note": "LF033小王改约提案-图书馆东门",
+      "appointmentStatus": "PENDING_REPLY",
+      "createdAt": "2026-12-17T22:47:26.159+08:00",
+      "cancelReason": null
+    },
+    "traceId": "20261217-224726-a4173e1dc5360015"
+  },
+  "afterResched": [
+    {
+      "id": 1,
+      "appointment_status": "SUPERSEDED",
+      "proposer_id": 2,
+      "place": "图书馆一楼服务台旁",
+      "start_at": "2026-12-18T06:00:00.000Z",
+      "end_at": "2026-12-18T07:00:00.000Z",
+      "replaces_appointment_id": null
+    },
+    {
+      "id": 6,
+      "appointment_status": "PENDING_REPLY",
+      "proposer_id": 3,
+      "place": "图书馆一楼服务台旁",
+      "start_at": "2026-12-19T07:00:00.000Z",
+      "end_at": "2026-12-19T08:00:00.000Z",
+      "replaces_appointment_id": 1
+    }
+  ],
+  "oldStatus": "SUPERSEDED",
+  "selfAccept": {
+    "code": 20003,
+    "message": "不能接受自己提出的方案，请由对方确认",
+    "data": null,
+    "traceId": "20261217-224726-c46e3229420c2869"
+  },
+  "adminResched": {
+    "code": 20002,
+    "message": "该操作仅限学生用户",
+    "data": null,
+    "traceId": "20261217-224726-40aa6d87fa8adc44"
+  },
+  "adminAccept": {
+    "code": 20002,
+    "message": "该操作仅限学生用户",
+    "data": null,
+    "traceId": "20261217-224726-a496e1f601c436a1"
+  },
+  "adminPropose": {
+    "code": 20002,
+    "message": "该操作仅限学生用户",
+    "data": null,
+    "traceId": "20261217-224726-8e8469ec8503ff94"
+  },
+  "accept": {
+    "code": 0,
+    "message": "ok",
+    "data": {
+      "id": 6,
+      "itemId": 5,
+      "claimId": 5,
+      "publisherId": 2,
+      "applicantId": 3,
+      "proposerId": 3,
+      "itemTitle": "白色蓝牙耳机",
+      "startAt": "2026-12-19T15:00:00.000+08:00",
+      "endAt": "2026-12-19T16:00:00.000+08:00",
+      "place": "图书馆一楼服务台旁",
+      "note": "LF033小王改约提案-图书馆东门",
+      "appointmentStatus": "CONFIRMED",
+      "createdAt": "2026-12-17T22:47:26.159+08:00",
+      "cancelReason": null,
+      "handoverId": 5
+    },
+    "traceId": "20261217-224726-2cb1d0e77330f7e1"
+  },
+  "afterAccept": [
+    {
+      "id": 1,
+      "appointment_status": "SUPERSEDED",
+      "place": "图书馆一楼服务台旁",
+      "start_at": "2026-12-18T06:00:00.000Z",
+      "end_at": "2026-12-18T07:00:00.000Z"
+    },
+    {
+      "id": 6,
+      "appointment_status": "CONFIRMED",
+      "place": "图书馆一楼服务台旁",
+      "start_at": "2026-12-19T07:00:00.000Z",
+      "end_at": "2026-12-19T08:00:00.000Z"
+    }
+  ],
+  "itemAfter": {
+    "id": 5,
+    "item_status": "PENDING_HANDOVER"
+  },
+  "liSees": {
+    "id": 6,
+    "itemId": 5,
+    "claimId": 5,
+    "publisherId": 2,
+    "applicantId": 3,
+    "proposerId": 3,
+    "itemTitle": "白色蓝牙耳机",
+    "startAt": "2026-12-19T15:00:00.000+08:00",
+    "endAt": "2026-12-19T16:00:00.000+08:00",
+    "place": "图书馆一楼服务台旁",
+    "note": "LF033小王改约提案-图书馆东门",
+    "appointmentStatus": "CONFIRMED",
+    "createdAt": "2026-12-17T22:47:26.159+08:00",
+    "cancelReason": null,
+    "handoverId": 5
+  },
+  "wangSees": {
+    "id": 6,
+    "itemId": 5,
+    "claimId": 5,
+    "publisherId": 2,
+    "applicantId": 3,
+    "proposerId": 3,
+    "itemTitle": "白色蓝牙耳机",
+    "startAt": "2026-12-19T15:00:00.000+08:00",
+    "endAt": "2026-12-19T16:00:00.000+08:00",
+    "place": "图书馆一楼服务台旁",
+    "note": "LF033小王改约提案-图书馆东门",
+    "appointmentStatus": "CONFIRMED",
+    "createdAt": "2026-12-17T22:47:26.159+08:00",
+    "cancelReason": null,
+    "handoverId": 5
+  }
+}

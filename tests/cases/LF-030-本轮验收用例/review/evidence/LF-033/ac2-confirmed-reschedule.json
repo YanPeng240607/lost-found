@@ -1,0 +1,144 @@
+{
+  "before": {
+    "id": 6,
+    "appointment_status": "CONFIRMED",
+    "place": "图书馆一楼服务台旁",
+    "start_at": "2026-12-19T07:00:00.000Z",
+    "end_at": "2026-12-19T08:00:00.000Z"
+  },
+  "resched": {
+    "code": 0,
+    "message": "ok",
+    "data": {
+      "id": 7,
+      "itemId": 5,
+      "claimId": 5,
+      "publisherId": 2,
+      "applicantId": 3,
+      "proposerId": 3,
+      "itemTitle": "白色蓝牙耳机",
+      "startAt": "2026-12-20T10:00:00.000+08:00",
+      "endAt": "2026-12-20T11:00:00.000+08:00",
+      "place": "图书馆一楼服务台旁",
+      "note": "LF033已确认后再改约-西门快递柜",
+      "appointmentStatus": "PENDING_REPLY",
+      "createdAt": "2026-12-17T22:47:26.184+08:00",
+      "cancelReason": null
+    },
+    "traceId": "20261217-224726-de3bfae0230f34f6"
+  },
+  "mid": [
+    {
+      "id": 1,
+      "appointment_status": "SUPERSEDED",
+      "place": "图书馆一楼服务台旁",
+      "start_at": "2026-12-18T06:00:00.000Z",
+      "end_at": "2026-12-18T07:00:00.000Z",
+      "replaces_appointment_id": null
+    },
+    {
+      "id": 6,
+      "appointment_status": "CONFIRMED",
+      "place": "图书馆一楼服务台旁",
+      "start_at": "2026-12-19T07:00:00.000Z",
+      "end_at": "2026-12-19T08:00:00.000Z",
+      "replaces_appointment_id": 1
+    },
+    {
+      "id": 7,
+      "appointment_status": "PENDING_REPLY",
+      "place": "图书馆一楼服务台旁",
+      "start_at": "2026-12-20T02:00:00.000Z",
+      "end_at": "2026-12-20T03:00:00.000Z",
+      "replaces_appointment_id": 6
+    }
+  ],
+  "intact": true,
+  "accept2": {
+    "code": 0,
+    "message": "ok",
+    "data": {
+      "id": 7,
+      "itemId": 5,
+      "claimId": 5,
+      "publisherId": 2,
+      "applicantId": 3,
+      "proposerId": 3,
+      "itemTitle": "白色蓝牙耳机",
+      "startAt": "2026-12-20T10:00:00.000+08:00",
+      "endAt": "2026-12-20T11:00:00.000+08:00",
+      "place": "图书馆一楼服务台旁",
+      "note": "LF033已确认后再改约-西门快递柜",
+      "appointmentStatus": "CONFIRMED",
+      "createdAt": "2026-12-17T22:47:26.184+08:00",
+      "cancelReason": null,
+      "handoverId": 6
+    },
+    "traceId": "20261217-224726-af3adaec5bb834e4"
+  },
+  "after": [
+    {
+      "id": 1,
+      "appointment_status": "SUPERSEDED",
+      "place": "图书馆一楼服务台旁",
+      "start_at": "2026-12-18T06:00:00.000Z",
+      "end_at": "2026-12-18T07:00:00.000Z"
+    },
+    {
+      "id": 6,
+      "appointment_status": "SUPERSEDED",
+      "place": "图书馆一楼服务台旁",
+      "start_at": "2026-12-19T07:00:00.000Z",
+      "end_at": "2026-12-19T08:00:00.000Z"
+    },
+    {
+      "id": 7,
+      "appointment_status": "CONFIRMED",
+      "place": "图书馆一楼服务台旁",
+      "start_at": "2026-12-20T02:00:00.000Z",
+      "end_at": "2026-12-20T03:00:00.000Z"
+    }
+  ],
+  "itemMid": {
+    "id": 5,
+    "item_status": "PENDING_HANDOVER"
+  },
+  "itemAfter": {
+    "id": 5,
+    "item_status": "PENDING_HANDOVER"
+  },
+  "liNew": {
+    "id": 7,
+    "itemId": 5,
+    "claimId": 5,
+    "publisherId": 2,
+    "applicantId": 3,
+    "proposerId": 3,
+    "itemTitle": "白色蓝牙耳机",
+    "startAt": "2026-12-20T10:00:00.000+08:00",
+    "endAt": "2026-12-20T11:00:00.000+08:00",
+    "place": "图书馆一楼服务台旁",
+    "note": "LF033已确认后再改约-西门快递柜",
+    "appointmentStatus": "CONFIRMED",
+    "createdAt": "2026-12-17T22:47:26.184+08:00",
+    "cancelReason": null,
+    "handoverId": 6
+  },
+  "wangNew": {
+    "id": 7,
+    "itemId": 5,
+    "claimId": 5,
+    "publisherId": 2,
+    "applicantId": 3,
+    "proposerId": 3,
+    "itemTitle": "白色蓝牙耳机",
+    "startAt": "2026-12-20T10:00:00.000+08:00",
+    "endAt": "2026-12-20T11:00:00.000+08:00",
+    "place": "图书馆一楼服务台旁",
+    "note": "LF033已确认后再改约-西门快递柜",
+    "appointmentStatus": "CONFIRMED",
+    "createdAt": "2026-12-17T22:47:26.184+08:00",
+    "cancelReason": null,
+    "handoverId": 6
+  }
+}

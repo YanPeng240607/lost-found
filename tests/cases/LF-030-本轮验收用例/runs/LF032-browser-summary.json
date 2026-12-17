@@ -1,0 +1,52 @@
+{
+  "task": "LF-032-BROWSER",
+  "results": [
+    {
+      "ac": "V02-AC2-UI",
+      "status": "PASS",
+      "detail": "公开详情无预约字段 leak=false returnedHint=false",
+      "extra": null
+    },
+    {
+      "ac": "V02-AC5-UI-PUBLISHER",
+      "status": "PASS",
+      "detail": "发布者我的发布可见闭环结果",
+      "extra": null
+    },
+    {
+      "ac": "V02-AC5-UI-CLAIMANT",
+      "status": "PASS",
+      "detail": "认领方我的认领可见完成态",
+      "extra": null
+    },
+    {
+      "ac": "V02-AC3-UI",
+      "status": "PASS",
+      "detail": "寻找者交接页不展示码明文（截图取证）; sixDigitMatch=false",
+      "extra": null
+    },
+    {
+      "ac": "V02-AC3-UI-PUBLISHER",
+      "status": "PASS",
+      "detail": "发布者开始交接后可见码; codeInStorageSuspected=false",
+      "extra": null
+    },
+    {
+      "ac": "V02-AC3-UI-CLAIMANT",
+      "status": "PASS",
+      "detail": "寻找者页无 code 节点 count=0",
+      "extra": null
+    },
+    {
+      "ac": "V02-AC4-UI",
+      "status": "PASS",
+      "detail": "确认领取固定原文可见 confirmSeen=true",
+      "extra": null
+    }
+  ],
+  "counts": {
+    "PASS": 7,
+    "FAIL": 0,
+    "BLOCKED": 0
+  }
+}

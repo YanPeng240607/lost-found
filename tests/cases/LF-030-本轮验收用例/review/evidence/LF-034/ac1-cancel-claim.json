@@ -1,0 +1,48 @@
+{
+  "before": {
+    "id": 5,
+    "item_status": "PENDING_HANDOVER",
+    "custody_confirmed": 1
+  },
+  "bad": {
+    "code": 30006,
+    "message": "请先由发布者确认物品仍在手中，并排除未决争议",
+    "data": null,
+    "traceId": "20261217-225219-779c9717eec69e76"
+  },
+  "mid": {
+    "id": 5,
+    "item_status": "PENDING_HANDOVER"
+  },
+  "good": {
+    "code": 0,
+    "message": "ok",
+    "data": {
+      "id": 5,
+      "itemId": 5,
+      "applicantId": 3,
+      "applicantName": "小王",
+      "lostDate": "2026-12-10",
+      "lostPlace": "操场东侧看台",
+      "description": "右耳有小星星贴纸",
+      "claimStatus": "ENDED",
+      "supplementReason": null,
+      "rejectReason": null,
+      "endReason": "对方未到场，确认物品仍在发布者手中",
+      "appealedAt": null,
+      "appealReason": null,
+      "completedAt": null,
+      "createdAt": "2026-12-17T22:52:19.400+08:00"
+    },
+    "traceId": "20261217-225219-9064f849fd04535a"
+  },
+  "after": {
+    "id": 5,
+    "item_status": "AVAILABLE"
+  },
+  "claimAfter": {
+    "id": 5,
+    "claim_status": "ENDED",
+    "end_reason": "对方未到场，确认物品仍在发布者手中"
+  }
+}

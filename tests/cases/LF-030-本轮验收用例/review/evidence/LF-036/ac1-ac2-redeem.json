@@ -1,0 +1,180 @@
+{
+  "getBefore": {
+    "code": 0,
+    "message": "ok",
+    "data": {
+      "id": 1,
+      "itemId": 6,
+      "claimId": 7,
+      "appointmentId": 2,
+      "publisherId": 2,
+      "applicantId": 3,
+      "itemTitle": "科学计算器",
+      "startedAt": "2026-12-17T23:02:36.759+08:00",
+      "redeemedAt": null,
+      "disputedAt": null,
+      "createdAt": "2026-12-17T23:02:36.272+08:00",
+      "codeExpiresAt": "2026-12-17T23:17:36.763+08:00",
+      "codeAttemptsLeft": 4,
+      "place": "图书馆一楼服务台旁",
+      "startAt": "2026-12-18T14:00:00.000+08:00",
+      "endAt": "2026-12-18T15:00:00.000+08:00",
+      "itemStatus": "PENDING_HANDOVER",
+      "claimStatus": "SELECTED",
+      "redeemedBy": null
+    },
+    "traceId": "20261217-230236-ea2daf2f4299e5fe"
+  },
+  "first": {
+    "code": 0,
+    "message": "ok",
+    "data": {
+      "id": 1,
+      "itemId": 6,
+      "claimId": 7,
+      "appointmentId": 2,
+      "publisherId": 2,
+      "applicantId": 3,
+      "itemTitle": "科学计算器",
+      "startedAt": "2026-12-17T23:02:36.759+08:00",
+      "redeemedAt": "2026-12-17T23:02:36.773+08:00",
+      "disputedAt": null,
+      "createdAt": "2026-12-17T23:02:36.272+08:00",
+      "place": "图书馆一楼服务台旁",
+      "startAt": "2026-12-18T14:00:00.000+08:00",
+      "endAt": "2026-12-18T15:00:00.000+08:00",
+      "itemStatus": "RETURNED",
+      "claimStatus": "COMPLETED",
+      "redeemedBy": 3,
+      "completedAt": "2026-12-17T23:02:36.773+08:00",
+      "endedClaimCount": 1
+    },
+    "traceId": "20261217-230236-65742b14afc49c3c"
+  },
+  "getAfter": {
+    "code": 0,
+    "message": "ok",
+    "data": {
+      "id": 1,
+      "itemId": 6,
+      "claimId": 7,
+      "appointmentId": 2,
+      "publisherId": 2,
+      "applicantId": 3,
+      "itemTitle": "科学计算器",
+      "startedAt": "2026-12-17T23:02:36.759+08:00",
+      "redeemedAt": "2026-12-17T23:02:36.773+08:00",
+      "disputedAt": null,
+      "createdAt": "2026-12-17T23:02:36.272+08:00",
+      "place": "图书馆一楼服务台旁",
+      "startAt": "2026-12-18T14:00:00.000+08:00",
+      "endAt": "2026-12-18T15:00:00.000+08:00",
+      "itemStatus": "RETURNED",
+      "claimStatus": "COMPLETED",
+      "redeemedBy": 3
+    },
+    "traceId": "20261217-230236-2c0cb4b83044f02c"
+  },
+  "replay": {
+    "code": 0,
+    "message": "ok",
+    "data": {
+      "id": 1,
+      "itemId": 6,
+      "claimId": 7,
+      "appointmentId": 2,
+      "publisherId": 2,
+      "applicantId": 3,
+      "itemTitle": "科学计算器",
+      "startedAt": "2026-12-17T23:02:36.759+08:00",
+      "redeemedAt": "2026-12-17T23:02:36.773+08:00",
+      "disputedAt": null,
+      "createdAt": "2026-12-17T23:02:36.272+08:00",
+      "place": "图书馆一楼服务台旁",
+      "startAt": "2026-12-18T14:00:00.000+08:00",
+      "endAt": "2026-12-18T15:00:00.000+08:00",
+      "itemStatus": "RETURNED",
+      "claimStatus": "COMPLETED",
+      "redeemedBy": 3,
+      "completedAt": "2026-12-17T23:02:36.773+08:00",
+      "endedClaimCount": 1
+    },
+    "traceId": "20261217-230236-e32efd670ac805e4"
+  },
+  "concurrent": {
+    "c1": {
+      "code": 0,
+      "message": "ok",
+      "data": {
+        "id": 1,
+        "itemId": 6,
+        "claimId": 7,
+        "appointmentId": 2,
+        "publisherId": 2,
+        "applicantId": 3,
+        "itemTitle": "科学计算器",
+        "startedAt": "2026-12-17T23:02:36.759+08:00",
+        "redeemedAt": "2026-12-17T23:02:36.773+08:00",
+        "disputedAt": null,
+        "createdAt": "2026-12-17T23:02:36.272+08:00",
+        "place": "图书馆一楼服务台旁",
+        "startAt": "2026-12-18T14:00:00.000+08:00",
+        "endAt": "2026-12-18T15:00:00.000+08:00",
+        "itemStatus": "RETURNED",
+        "claimStatus": "COMPLETED",
+        "redeemedBy": 3,
+        "completedAt": "2026-12-17T23:02:36.773+08:00",
+        "endedClaimCount": 1
+      },
+      "traceId": "20261217-230236-86deda4fe19bd52c"
+    },
+    "c2": {
+      "code": 0,
+      "message": "ok",
+      "data": {
+        "id": 1,
+        "itemId": 6,
+        "claimId": 7,
+        "appointmentId": 2,
+        "publisherId": 2,
+        "applicantId": 3,
+        "itemTitle": "科学计算器",
+        "startedAt": "2026-12-17T23:02:36.759+08:00",
+        "redeemedAt": "2026-12-17T23:02:36.773+08:00",
+        "disputedAt": null,
+        "createdAt": "2026-12-17T23:02:36.272+08:00",
+        "place": "图书馆一楼服务台旁",
+        "startAt": "2026-12-18T14:00:00.000+08:00",
+        "endAt": "2026-12-18T15:00:00.000+08:00",
+        "itemStatus": "RETURNED",
+        "claimStatus": "COMPLETED",
+        "redeemedBy": 3,
+        "completedAt": "2026-12-17T23:02:36.773+08:00",
+        "endedClaimCount": 1
+      },
+      "traceId": "20261217-230236-f8edd84f2db5294e"
+    }
+  },
+  "newKey": {
+    "code": 30005,
+    "message": "交接已完成，不可重复核销",
+    "data": null,
+    "traceId": "20261217-230236-e9ee44c82ce24c4e"
+  },
+  "item6": {
+    "id": 6,
+    "item_status": "RETURNED"
+  },
+  "beforeHos": [
+    {
+      "id": 1,
+      "redeemed_at": null
+    }
+  ],
+  "afterHos": [
+    {
+      "id": 1,
+      "redeemed_at": "2026-12-17T15:02:36.773Z"
+    }
+  ]
+}

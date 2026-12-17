@@ -1,0 +1,43 @@
+{
+  "task": "LF-034-API",
+  "sutSha": "570f7d8574392489f2a6d86569cc751f0ed49cad",
+  "base": "http://127.0.0.1:3000",
+  "dbPath": "/tmp/lf034-1797519136.db",
+  "results": [
+    {
+      "ac": "V04-AC2",
+      "status": "PASS",
+      "detail": "PENDING_REPLY→EXPIRED; item=CLAIMING selected=1 apt=EXPIRED replyNotice=true",
+      "extra": null
+    },
+    {
+      "ac": "V04-AC2-REPROPOSE",
+      "status": "PASS",
+      "detail": "待回复超时后可重约 code=0",
+      "extra": null
+    },
+    {
+      "ac": "V04-AC1",
+      "status": "PASS",
+      "detail": "到点未交接不自动归还; item=PENDING_HANDOVER apt=EXPIRED repropose=0 overdueNotice=true",
+      "extra": null
+    },
+    {
+      "ac": "V04-AC1-CANCEL",
+      "status": "PASS",
+      "detail": "无保管确认不恢复待认领 code=30006 mid=PENDING_HANDOVER; 确认后 code=0 item=AVAILABLE",
+      "extra": null
+    },
+    {
+      "ac": "V04-AC3",
+      "status": "PASS",
+      "detail": "争议/保管不清不得自动待认领; disputeCancel=30006 item7=PENDING_HANDOVER startedCancel=30006 item6=PENDING_HANDOVER",
+      "extra": null
+    }
+  ],
+  "counts": {
+    "PASS": 5,
+    "FAIL": 0,
+    "BLOCKED": 0
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "task": "LF-031-API",
+  "sutSha": "93391544ecf0d819148151e674cf7582d30f33db",
+  "baseUrl": "http://127.0.0.1:3000",
+  "dbPath": "/tmp/lf031-rerun-1797517948.db",
+  "results": [
+    {
+      "ac": "V01-AC1",
+      "status": "PASS",
+      "detail": "建单含公开拾得地/日与隐藏核验信息 id=13 status=PENDING_AUDIT",
+      "extra": null
+    },
+    {
+      "ac": "V01-AC3-API-NEG",
+      "status": "PASS",
+      "detail": "未确认涂抹被拒绝 code=10001",
+      "extra": null
+    },
+    {
+      "ac": "V01-AC3-API-POS",
+      "status": "PASS",
+      "detail": "确认后上传并回填成功 url=/uploads/items/13_3e1ae75d-6126-4bd4-ba95-4b75269ba593.jpg",
+      "extra": null
+    },
+    {
+      "ac": "V01-AC4",
+      "status": "PASS",
+      "detail": "自建 id=13 status=PENDING_AUDIT inHall=false",
+      "extra": null
+    },
+    {
+      "ac": "V01-AC5",
+      "status": "PASS",
+      "detail": "退回含原因可见并重提回 PENDING_AUDIT，不在大厅 id=13",
+      "extra": null
+    },
+    {
+      "ac": "V01-AC6",
+      "status": "PASS",
+      "detail": "通过后 AVAILABLE 进大厅且隐藏字段裁剪正确 id=13",
+      "extra": null
+    }
+  ],
+  "counts": {
+    "PASS": 6,
+    "FAIL": 0,
+    "BLOCKED": 0
+  }
+}

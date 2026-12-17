@@ -1,0 +1,12 @@
+{
+  "cancel": {
+    "code": 30006,
+    "message": "交接存在未决争议，请等待管理员核查",
+    "data": null,
+    "traceId": "20261217-230759-0e639f9457ab26b9"
+  },
+  "item7": {
+    "id": 7,
+    "item_status": "PENDING_HANDOVER"
+  }
+}

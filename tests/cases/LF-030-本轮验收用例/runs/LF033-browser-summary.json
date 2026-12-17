@@ -1,0 +1,34 @@
+{
+  "task": "LF-033-BROWSER",
+  "results": [
+    {
+      "ac": "V03-AC2-UI-LI",
+      "status": "PASS",
+      "detail": "发布者预约页可见时间地点; hasPlace=true hasConfirmHint=true",
+      "extra": null
+    },
+    {
+      "ac": "V03-AC2-UI-WANG",
+      "status": "PASS",
+      "detail": "认领方预约页可见更新后时间地点; hasPlace=true",
+      "extra": null
+    },
+    {
+      "ac": "V03-AC1-UI",
+      "status": "PASS",
+      "detail": "预约页截图已取证；并行第二份待回复由 API 30007 覆盖（UI 不提供双开入口） wangCanDoublePropose=false",
+      "extra": null
+    },
+    {
+      "ac": "V03-AC3-UI",
+      "status": "PASS",
+      "detail": "无关学生大厅/详情不暴露预约时间地点; leak=false",
+      "extra": null
+    }
+  ],
+  "counts": {
+    "PASS": 4,
+    "FAIL": 0,
+    "BLOCKED": 0
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "item8": {
+    "id": 8,
+    "item_status": "RETURNED"
+  },
+  "claims8": [
+    {
+      "id": 10,
+      "claim_status": "COMPLETED",
+      "end_reason": null,
+      "completed_at": "2026-12-17T15:07:58.817Z"
+    },
+    {
+      "id": 9,
+      "claim_status": "ENDED",
+      "end_reason": "物品已归还",
+      "completed_at": null
+    }
+  ],
+  "completed": [
+    {
+      "id": 10,
+      "claim_status": "COMPLETED",
+      "end_reason": null,
+      "completed_at": "2026-12-17T15:07:58.817Z"
+    }
+  ],
+  "ended": [
+    {
+      "id": 9,
+      "claim_status": "ENDED",
+      "end_reason": "物品已归还",
+      "completed_at": null
+    }
+  ]
+}

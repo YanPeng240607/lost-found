@@ -1,0 +1,45 @@
+{
+  "start": {
+    "code": "095790",
+    "hasCode": true,
+    "codeLen": 6
+  },
+  "wangDetail": {
+    "code": 0,
+    "message": "ok",
+    "data": {
+      "id": 5,
+      "itemId": 13,
+      "claimId": 15,
+      "appointmentId": 6,
+      "publisherId": 2,
+      "applicantId": 3,
+      "itemTitle": "LF032闭环验收徽章",
+      "startedAt": "2026-12-17T22:55:51.748+08:00",
+      "redeemedAt": null,
+      "disputedAt": null,
+      "createdAt": "2026-12-17T22:55:51.738+08:00",
+      "codeExpiresAt": "2026-12-17T23:10:51.748+08:00",
+      "codeAttemptsLeft": 5,
+      "place": "图书馆一楼服务台旁",
+      "startAt": "2026-12-18T14:00:00.000+08:00",
+      "endAt": "2026-12-18T15:00:00.000+08:00",
+      "itemStatus": "PENDING_HANDOVER",
+      "claimStatus": "SELECTED",
+      "redeemedBy": null
+    },
+    "traceId": "20261217-225551-640d83df2466018c"
+  },
+  "adminStart": {
+    "code": 20002,
+    "message": "该操作仅限学生用户",
+    "data": null,
+    "traceId": "20261217-225551-b3734a71a2dcac91"
+  },
+  "adminRedeem": {
+    "code": 20002,
+    "message": "该操作仅限学生用户",
+    "data": null,
+    "traceId": "20261217-225551-11adf2c370ddc6ae"
+  }
+}

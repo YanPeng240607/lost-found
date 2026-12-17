@@ -1,0 +1,146 @@
+{
+  "wrong": {
+    "code": 30004,
+    "message": "交接码错误或已失效，请核对最新交接码",
+    "data": null,
+    "traceId": "20261217-225551-984c8cfe2e9c723c"
+  },
+  "first": {
+    "code": 0,
+    "message": "ok",
+    "data": {
+      "id": 5,
+      "itemId": 13,
+      "claimId": 15,
+      "appointmentId": 6,
+      "publisherId": 2,
+      "applicantId": 3,
+      "itemTitle": "LF032闭环验收徽章",
+      "startedAt": "2026-12-17T22:55:51.748+08:00",
+      "redeemedAt": "2026-12-17T22:55:51.762+08:00",
+      "disputedAt": null,
+      "createdAt": "2026-12-17T22:55:51.738+08:00",
+      "place": "图书馆一楼服务台旁",
+      "startAt": "2026-12-18T14:00:00.000+08:00",
+      "endAt": "2026-12-18T15:00:00.000+08:00",
+      "itemStatus": "RETURNED",
+      "claimStatus": "COMPLETED",
+      "redeemedBy": 3,
+      "completedAt": "2026-12-17T22:55:51.762+08:00",
+      "endedClaimCount": 1
+    },
+    "traceId": "20261217-225551-8ad9f94664ea4a01"
+  },
+  "replay": {
+    "code": 0,
+    "message": "ok",
+    "data": {
+      "id": 5,
+      "itemId": 13,
+      "claimId": 15,
+      "appointmentId": 6,
+      "publisherId": 2,
+      "applicantId": 3,
+      "itemTitle": "LF032闭环验收徽章",
+      "startedAt": "2026-12-17T22:55:51.748+08:00",
+      "redeemedAt": "2026-12-17T22:55:51.762+08:00",
+      "disputedAt": null,
+      "createdAt": "2026-12-17T22:55:51.738+08:00",
+      "place": "图书馆一楼服务台旁",
+      "startAt": "2026-12-18T14:00:00.000+08:00",
+      "endAt": "2026-12-18T15:00:00.000+08:00",
+      "itemStatus": "RETURNED",
+      "claimStatus": "COMPLETED",
+      "redeemedBy": 3,
+      "completedAt": "2026-12-17T22:55:51.762+08:00",
+      "endedClaimCount": 1
+    },
+    "traceId": "20261217-225551-cebea10ec0df14f4"
+  },
+  "concurrent": {
+    "c1": {
+      "code": 0,
+      "message": "ok",
+      "data": {
+        "id": 5,
+        "itemId": 13,
+        "claimId": 15,
+        "appointmentId": 6,
+        "publisherId": 2,
+        "applicantId": 3,
+        "itemTitle": "LF032闭环验收徽章",
+        "startedAt": "2026-12-17T22:55:51.748+08:00",
+        "redeemedAt": "2026-12-17T22:55:51.762+08:00",
+        "disputedAt": null,
+        "createdAt": "2026-12-17T22:55:51.738+08:00",
+        "place": "图书馆一楼服务台旁",
+        "startAt": "2026-12-18T14:00:00.000+08:00",
+        "endAt": "2026-12-18T15:00:00.000+08:00",
+        "itemStatus": "RETURNED",
+        "claimStatus": "COMPLETED",
+        "redeemedBy": 3,
+        "completedAt": "2026-12-17T22:55:51.762+08:00",
+        "endedClaimCount": 1
+      },
+      "traceId": "20261217-225551-345da190f8744779"
+    },
+    "c2": {
+      "code": 0,
+      "message": "ok",
+      "data": {
+        "id": 5,
+        "itemId": 13,
+        "claimId": 15,
+        "appointmentId": 6,
+        "publisherId": 2,
+        "applicantId": 3,
+        "itemTitle": "LF032闭环验收徽章",
+        "startedAt": "2026-12-17T22:55:51.748+08:00",
+        "redeemedAt": "2026-12-17T22:55:51.762+08:00",
+        "disputedAt": null,
+        "createdAt": "2026-12-17T22:55:51.738+08:00",
+        "place": "图书馆一楼服务台旁",
+        "startAt": "2026-12-18T14:00:00.000+08:00",
+        "endAt": "2026-12-18T15:00:00.000+08:00",
+        "itemStatus": "RETURNED",
+        "claimStatus": "COMPLETED",
+        "redeemedBy": 3,
+        "completedAt": "2026-12-17T22:55:51.762+08:00",
+        "endedClaimCount": 1
+      },
+      "traceId": "20261217-225551-88be5ee01643c124"
+    }
+  },
+  "newKey": {
+    "code": 30005,
+    "message": "交接已完成，不可重复核销",
+    "data": null,
+    "traceId": "20261217-225551-67ffa1e3c03f266f"
+  },
+  "item": {
+    "id": 13,
+    "item_status": "RETURNED"
+  },
+  "claims": [
+    {
+      "id": 15,
+      "claim_status": "COMPLETED",
+      "end_reason": null,
+      "completed_at": "2026-12-17T14:55:51.762Z"
+    },
+    {
+      "id": 16,
+      "claim_status": "ENDED",
+      "end_reason": "物品已归还",
+      "completed_at": null
+    }
+  ],
+  "hos": [
+    {
+      "id": 5,
+      "redeemed_at": "2026-12-17T14:55:51.762Z",
+      "redeemed_by": 3,
+      "voided_at": null
+    }
+  ]
+}

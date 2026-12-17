@@ -1,0 +1,15 @@
+{
+  "noConfirm": {
+    "code": 10001,
+    "message": "确认表示你已实际收到物品，请勿提前操作。",
+    "data": null,
+    "traceId": "20261217-225551-c44dc7ce136965c7"
+  },
+  "missing": {
+    "code": 10001,
+    "message": "确认表示你已实际收到物品，请勿提前操作。",
+    "data": null,
+    "traceId": "20261217-225551-6936461c54fde39e"
+  },
+  "expectedText": "确认表示你已实际收到物品，请勿提前操作。"
+}

@@ -1,0 +1,27 @@
+{
+  "item": {
+    "id": 6,
+    "item_status": "PENDING_HANDOVER"
+  },
+  "claims": [
+    {
+      "id": 7,
+      "user_id": 3,
+      "claim_status": "SELECTED"
+    },
+    {
+      "id": 6,
+      "user_id": 4,
+      "claim_status": "SUSPENDED"
+    }
+  ],
+  "handovers": [
+    {
+      "id": 1,
+      "appointment_id": 2,
+      "started_at": null,
+      "redeemed_at": null,
+      "voided_at": null
+    }
+  ]
+}
