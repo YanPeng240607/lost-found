@@ -1,0 +1,18 @@
+{
+  "item5": {
+    "id": 5,
+    "item_status": "CLAIMING",
+    "publisher_id": 2
+  },
+  "apts": [
+    {
+      "id": 1,
+      "appointment_status": "PENDING_REPLY",
+      "proposer_id": 2,
+      "place": "图书馆一楼服务台旁",
+      "start_at": "2026-12-18T06:00:00.000Z",
+      "end_at": "2026-12-18T07:00:00.000Z",
+      "replaces_appointment_id": null
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "task": "LF-033",
+  "case": "V03",
+  "executedAt": "2026-12-17 22:47:58 +0800",
+  "sutSha": "7efb84e464a6ec542f6c64e0a3c35ddb8ee671bb",
+  "baseUrl": "http://127.0.0.1:3000",
+  "dbPath": "/tmp/lf033-1797518840.db",
+  "counts": {
+    "PASS": 13,
+    "FAIL": 0,
+    "BLOCKED": 0
+  },
+  "api": {
+    "task": "LF-033-API",
+    "sutSha": "7efb84e464a6ec542f6c64e0a3c35ddb8ee671bb",
+    "base": "http://127.0.0.1:3000",
+    "dbPath": "/tmp/lf033-1797518840.db",
+    "results": [
+      {
+        "ac": "V03-AC1",
+        "status": "PASS",
+        "detail": "seq=30007 concurrent=30007/30007 pendingCount=1",
+        "extra": null
+      },
+      {
+        "ac": "V03-SEQ03",
+        "status": "PASS",
+        "detail": "后到/并发均 30007 且仅一份 PENDING_REPLY; count=1",
+        "extra": null
+      },
+      {
+        "ac": "V03-AC2-RESCHEDULE-PENDING",
+        "status": "PASS",
+        "detail": "改约后新方案 PENDING_REPLY、原方案 SUPERSEDED; resched=0 old=SUPERSEDED newId=6",
+        "extra": null
+      },
+      {
+        "ac": "V03-AC2-SELF-ACCEPT",
+        "status": "PASS",
+        "detail": "不能接受自己提出的方案 code=20003 msg=不能接受自己提出的方案，请由对方确认",
+        "extra": null
+      },
+      {
+        "ac": "V03-AC2-ADMIN-DENY",
+        "status": "PASS",
+        "detail": "管理员不可代提/改/接受; codes=20002/20002/20002",
+        "extra": null
+      },
+      {
+        "ac": "V03-AC2-ACCEPT",
+        "status": "PASS",
+        "detail": "对方接受后新时间地点生效且双方可见; item=PENDING_HANDOVER confirmedId=6",
+        "extra": null
+      },
+      {
+        "ac": "V03-AC2-CONFIRMED-INTACT",
+        "status": "PASS",
+        "detail": "已确认预约在对方接受前仍为 CONFIRMED 且时间地点未改写; pendingNew=7",
+        "extra": null
+      },
+      {
+        "ac": "V03-AC2-CONFIRMED-ACCEPT",
+        "status": "PASS",
+        "detail": "接受改约后旧方案 SUPERSEDED、新方案 CONFIRMED 双方可见; item=PENDING_HANDOVER",
+        "extra": null
+      },
+      {
+        "ac": "V03-AC3",
+        "status": "PASS",
+        "detail": "大厅/公开详情无预约字段; leak=false chenApptsCode=20003",
+        "extra": null
+      }
+    ],
+    "counts": {
+      "PASS": 9,
+      "FAIL": 0,
+      "BLOCKED": 0
+    }
+  },
+  "browser": {
+    "task": "LF-033-BROWSER",
+    "results": [
+      {
+        "ac": "V03-AC2-UI-LI",
+        "status": "PASS",
+        "detail": "发布者预约页可见时间地点; hasPlace=true hasConfirmHint=true",
+        "extra": null
+      },
+      {
+        "ac": "V03-AC2-UI-WANG",
+        "status": "PASS",
+        "detail": "认领方预约页可见更新后时间地点; hasPlace=true",
+        "extra": null
+      },
+      {
+        "ac": "V03-AC1-UI",
+        "status": "PASS",
+        "detail": "预约页截图已取证；并行第二份待回复由 API 30007 覆盖（UI 不提供双开入口） wangCanDoublePropose=false",
+        "extra": null
+      },
+      {
+        "ac": "V03-AC3-UI",
+        "status": "PASS",
+        "detail": "无关学生大厅/详情不暴露预约时间地点; leak=false",
+        "extra": null
+      }
+    ],
+    "counts": {
+      "PASS": 4,
+      "FAIL": 0,
+      "BLOCKED": 0
+    }
+  }
+}
