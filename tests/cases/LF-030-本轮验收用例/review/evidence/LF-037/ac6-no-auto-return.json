@@ -1,0 +1,11 @@
+{
+  "item5": {
+    "id": 5,
+    "item_status": "CLAIMING"
+  },
+  "expiredCount": 0,
+  "item7": {
+    "id": 7,
+    "item_status": "PENDING_HANDOVER"
+  }
+}

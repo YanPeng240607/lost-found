@@ -9,3 +9,4 @@
 | 2026-12-17 22:52:36 +0800 | LF-034 / V04-* | API+Playwright 实跑 | PASS 8 / FAIL 0 | 见 tests/reports/LF-034-V04到点未交接验收.md |
 | 2026-12-17 22:57:28 +0800 | LF-032 / V02-* | API+Playwright 实跑 | PASS 14 / FAIL 0 | 见 tests/reports/LF-032-V02正常归还闭环验收.md |
 | 2026-12-17 23:02:58 +0800 | LF-036 / V06-* | API+Playwright 实跑 | PASS 13 / FAIL 0 | 见 tests/reports/LF-036-V06已交物但确认失败验收.md |
+| 2026-12-17 23:08:32 +0800 | LF-037 / NFR-* | API+重启+Playwright 实跑 | PASS 17 / FAIL 0 | 见 tests/reports/LF-037-非功能专项验收.md |

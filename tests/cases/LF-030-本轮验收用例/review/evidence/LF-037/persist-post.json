@@ -1,0 +1,198 @@
+{
+  "snap": {
+    "users": 7,
+    "items": [
+      {
+        "id": 1,
+        "item_status": "PENDING_AUDIT"
+      },
+      {
+        "id": 2,
+        "item_status": "SENT_BACK"
+      },
+      {
+        "id": 3,
+        "item_status": "AVAILABLE"
+      },
+      {
+        "id": 4,
+        "item_status": "AVAILABLE"
+      },
+      {
+        "id": 5,
+        "item_status": "CLAIMING"
+      },
+      {
+        "id": 6,
+        "item_status": "PENDING_HANDOVER"
+      },
+      {
+        "id": 7,
+        "item_status": "PENDING_HANDOVER"
+      },
+      {
+        "id": 8,
+        "item_status": "RETURNED"
+      },
+      {
+        "id": 9,
+        "item_status": "CLOSED"
+      },
+      {
+        "id": 10,
+        "item_status": "CLOSED_ABNORMAL"
+      },
+      {
+        "id": 11,
+        "item_status": "AVAILABLE"
+      },
+      {
+        "id": 12,
+        "item_status": "AVAILABLE"
+      },
+      {
+        "id": 13,
+        "item_status": "PENDING_AUDIT"
+      }
+    ],
+    "claims": [
+      {
+        "id": 1,
+        "item_id": 3,
+        "claim_status": "PENDING_VERIFY"
+      },
+      {
+        "id": 2,
+        "item_id": 3,
+        "claim_status": "PENDING_VERIFY"
+      },
+      {
+        "id": 3,
+        "item_id": 4,
+        "claim_status": "PENDING_SUPPLEMENT"
+      },
+      {
+        "id": 4,
+        "item_id": 5,
+        "claim_status": "SUSPENDED"
+      },
+      {
+        "id": 5,
+        "item_id": 5,
+        "claim_status": "SELECTED"
+      },
+      {
+        "id": 6,
+        "item_id": 6,
+        "claim_status": "SUSPENDED"
+      },
+      {
+        "id": 7,
+        "item_id": 6,
+        "claim_status": "SELECTED"
+      },
+      {
+        "id": 8,
+        "item_id": 7,
+        "claim_status": "SELECTED"
+      },
+      {
+        "id": 9,
+        "item_id": 8,
+        "claim_status": "ENDED"
+      },
+      {
+        "id": 10,
+        "item_id": 8,
+        "claim_status": "COMPLETED"
+      },
+      {
+        "id": 11,
+        "item_id": 9,
+        "claim_status": "ENDED"
+      },
+      {
+        "id": 12,
+        "item_id": 10,
+        "claim_status": "ENDED"
+      },
+      {
+        "id": 13,
+        "item_id": 11,
+        "claim_status": "UNDER_REVIEW"
+      },
+      {
+        "id": 14,
+        "item_id": 12,
+        "claim_status": "REJECTED"
+      }
+    ],
+    "apts": [
+      {
+        "id": 1,
+        "item_id": 5,
+        "appointment_status": "PENDING_REPLY"
+      },
+      {
+        "id": 2,
+        "item_id": 6,
+        "appointment_status": "CONFIRMED"
+      },
+      {
+        "id": 3,
+        "item_id": 7,
+        "appointment_status": "CONFIRMED"
+      },
+      {
+        "id": 4,
+        "item_id": 8,
+        "appointment_status": "CONFIRMED"
+      },
+      {
+        "id": 5,
+        "item_id": 10,
+        "appointment_status": "CANCELLED"
+      }
+    ],
+    "hos": [
+      {
+        "id": 1,
+        "item_id": 6,
+        "redeemed_at": null,
+        "disputed_at": null
+      },
+      {
+        "id": 2,
+        "item_id": 7,
+        "redeemed_at": null,
+        "disputed_at": "2026-12-17T15:07:58.809Z"
+      },
+      {
+        "id": 3,
+        "item_id": 8,
+        "redeemed_at": "2026-12-17T15:07:58.817Z",
+        "disputed_at": null
+      },
+      {
+        "id": 4,
+        "item_id": 10,
+        "redeemed_at": null,
+        "disputed_at": "2026-12-17T15:07:58.822Z"
+      }
+    ],
+    "logs": 102,
+    "reports": 4
+  },
+  "marker": [
+    {
+      "id": 13,
+      "title": "LF037持久化标记-1797520079472",
+      "item_status": "PENDING_AUDIT"
+    }
+  ],
+  "priorMarker": {
+    "id": 13,
+    "title": "LF037持久化标记-1797520079472",
+    "item_status": "PENDING_AUDIT"
+  }
+}

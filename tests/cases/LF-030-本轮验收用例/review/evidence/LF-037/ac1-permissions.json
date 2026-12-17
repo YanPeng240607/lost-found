@@ -1,0 +1,56 @@
+{
+  "unauth": {
+    "code": 20001,
+    "http": 401
+  },
+  "studentAdmin": {
+    "code": 20002,
+    "message": "仅管理员可以访问管理后台",
+    "data": null,
+    "traceId": "20261217-230759-b2ef5db0f55bc336"
+  },
+  "studentApprove": {
+    "code": 20002,
+    "message": "仅管理员可以访问管理后台",
+    "data": null,
+    "traceId": "20261217-230759-276cc301f67dc54d"
+  },
+  "otherPatch": {
+    "code": 20003,
+    "message": "只有本物品发布者能执行该操作",
+    "data": null,
+    "traceId": "20261217-230759-243638e2917d85ef"
+  },
+  "selfClaim": {
+    "code": 30002,
+    "message": "不能认领自己发布的物品",
+    "data": null,
+    "traceId": "20261217-230759-3a323b1079a3f6df"
+  },
+  "chenRedeem": {
+    "code": 20003,
+    "message": "仅本次交接的认领人可以确认领取",
+    "data": null,
+    "traceId": "20261217-230759-5d256b2335e9d647"
+  },
+  "adminStart": {
+    "code": 20002,
+    "message": "该操作仅限学生用户",
+    "data": null,
+    "traceId": "20261217-230759-caa60f8d7b50cc4f"
+  },
+  "selfAccept": {
+    "code": 20003,
+    "message": "不能接受自己提出的方案，请由对方确认",
+    "data": null,
+    "traceId": "20261217-230759-6a73c79bc2648b6a"
+  },
+  "chenAppt": {
+    "code": 20003,
+    "message": "只有预约双方和管理员可查看预约",
+    "data": null,
+    "traceId": "20261217-230759-03655859fd610a3d"
+  },
+  "leakHidden": false,
+  "leakAppt": false
+}

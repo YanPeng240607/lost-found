@@ -1,0 +1,19 @@
+{
+  "task": "LF-037-API-POST",
+  "sutSha": "8bf6cf204d02f9c128cdd136b59df8de23f18950",
+  "base": "http://127.0.0.1:3000",
+  "dbPath": "/tmp/lf037-1797520075.db",
+  "results": [
+    {
+      "ac": "NFR-AC3-RESTART",
+      "status": "PASS",
+      "detail": "同库重启后标记物品仍在 id=13 logs=102→102",
+      "extra": null
+    }
+  ],
+  "counts": {
+    "PASS": 1,
+    "FAIL": 0,
+    "BLOCKED": 0
+  }
+}
