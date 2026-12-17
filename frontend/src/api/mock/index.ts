@@ -12,7 +12,7 @@
  * 未命中 mock 的请求会原样转发给真实后端，不会静默返回假数据。
  */
 import type { ApiResponse } from '@/api/types'
-import { MOCK_DELAY_MS } from '@/constants/config'
+import { MOCK_DELAY_MS, USE_MOCK } from '@/constants/config'
 import { MESSAGES } from '@/constants/messages'
 import { itemMockRoutes } from './items.mock'
 import { authMockRoutes } from './auth.mock'
@@ -125,10 +125,7 @@ function readModuleWhitelist(): Set<string> | null {
 
 /** mock 总开关：显式 false 优先；未配置时开发环境自动开启，生产构建默认关闭 */
 export function isMockEnabled(): boolean {
-  const flag = import.meta.env.VITE_USE_MOCK
-  if (flag === 'false') return false
-  if (flag === 'true') return true
-  return import.meta.env.DEV
+  return USE_MOCK
 }
 
 function isModuleEnabled(module: MockModuleKey): boolean {

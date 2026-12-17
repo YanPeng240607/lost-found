@@ -1,0 +1,11 @@
+{
+  "name": "lost-found-browser-check",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "test": "node real-flow.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1"
+  }
+}

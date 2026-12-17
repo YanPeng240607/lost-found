@@ -145,16 +145,16 @@ async function onSubmit(): Promise<void> {
   submitting.value = true
 
   try {
-    const result = await login({ account: trimmedAccount, password: password.value }, { silent: true })
+    const result = await login({ account: trimmedAccount, password: password.value, expectedRole: props.role }, { silent: true })
 
-    // 后端只按学号+密码发凭据，入口角色由前端把关，否则学生可从后台入口进管理页
+    // 服务端以实际角色签发会话，前端同样检查入口。
     if (result.user.role !== props.role) {
       clearSession()
       errorText.value = copy.value.roleMismatch
       return
     }
 
-    setSession(result.token, result.user)
+    setSession(result.token, result.user, result.expiresAt)
     toast.success(MESSAGES.LOGIN_SUCCESS)
     await router.replace(resolveTarget())
   } catch (error) {

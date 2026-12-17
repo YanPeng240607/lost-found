@@ -89,6 +89,7 @@
         </p>
 
         <p class="adm__text">{{ report.description }}</p>
+        <AdminEvidencePanel v-if="!USE_MOCK && report.itemId" :item-id="report.itemId" />
 
         <!-- 已处理：只展示结论。动作名 + 说明，不改写成「已解决」这种没有信息的说法 -->
         <p v-if="report.handled" class="adm__result">
@@ -126,8 +127,9 @@
 
     <AdminActionDialog
       v-if="dialog"
-      :title="MESSAGES.ADMIN_REPORT_HANDLE_TITLE"
-      :desc="MESSAGES.ADMIN_REPORT_HANDLE_DESC"
+      :title="reviewing ? MESSAGES.ADMIN_REVIEW_TITLE : MESSAGES.ADMIN_REPORT_HANDLE_TITLE"
+      :check-custody="!USE_MOCK"
+      :desc="reviewing ? MESSAGES.ADMIN_REVIEW_DESC : MESSAGES.ADMIN_REPORT_HANDLE_DESC"
       :options="dialogOptions"
       :max-length="ADMIN_REASON_MAX"
       :confirm-text="MESSAGES.ADMIN_CONFIRM"
@@ -142,14 +144,16 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
+import AdminEvidencePanel from '@/components/AdminEvidencePanel.vue'
 import AdminActionDialog from '@/components/AdminActionDialog.vue'
-import { fetchAdminReports, handleReport } from '@/api/admin'
+import { fetchAdminReports, handleReport, reviewClaim } from '@/api/admin'
 import type { Report } from '@/api/types'
 import {
   ADMIN_HOME_ROUTE,
   ADMIN_PAGE_SIZE,
   ADMIN_REASON_MAX,
   HALL_ROUTE,
+  USE_MOCK,
 } from '@/constants/config'
 import {
   HANDOVER_ABNORMAL_REASON_LABEL,
@@ -157,6 +161,7 @@ import {
   REPORT_HANDLE_ACTIONS_BY_TYPE,
   REPORT_TYPE_LABEL,
   ReportHandleAction,
+  ReportType,
 } from '@/constants/enums'
 import {
   MESSAGES,
@@ -201,11 +206,21 @@ interface DialogOption {
 }
 
 /** 动作按举报类型过滤：交接类才有冻结/解冻，物品类只能标记、改判或限号 */
+const reviewing = computed(() => !USE_MOCK && dialog.value?.reportType === ReportType.CLAIM_APPEAL)
 const dialogOptions = computed<DialogOption[]>(() => {
   const report = dialog.value
   if (!report) return []
+  if (reviewing.value) return [
+    { value: 'MAINTAIN_REJECT', label: MESSAGES.ADMIN_REVIEW_UPHOLD },
+    { value: 'REOPEN_VERIFY', label: MESSAGES.ADMIN_REVIEW_REOPEN },
+  ]
   const actions = REPORT_HANDLE_ACTIONS_BY_TYPE[report.reportType] ?? []
-  return actions.map((value) => ({ value, label: REPORT_HANDLE_ACTION_LABEL[value] }))
+  return actions.map((value) => ({
+    value,
+    label: value === ReportHandleAction.RESTRICT_ACCOUNT && report.peerId
+      ? `限制对方账号（${report.peerName || '学生'} #${report.peerId}）`
+      : REPORT_HANDLE_ACTION_LABEL[value],
+  }))
 })
 
 async function load(): Promise<void> {
@@ -248,17 +263,22 @@ function closeDialog(): void {
   dialogError.value = ''
 }
 
-async function onDialogConfirm(payload: { action?: string; reason: string }): Promise<void> {
+async function onDialogConfirm(payload: { action?: string; reason: string; custodyConfirmed?: boolean }): Promise<void> {
   const target = dialog.value
   if (!target || dialogSubmitting.value) return
 
   dialogSubmitting.value = true
   dialogError.value = ''
   try {
-    await handleReport(target.id, {
-      action: payload.action as ReportHandleAction,
-      reason: payload.reason,
-    })
+    if (reviewing.value && target.claimId && (payload.action === 'MAINTAIN_REJECT' || payload.action === 'REOPEN_VERIFY')) {
+      await reviewClaim(target.claimId, payload.action, payload.reason)
+    } else {
+      await handleReport(target.id, {
+        action: payload.action as ReportHandleAction,
+        reason: payload.reason,
+        custodyConfirmed: payload.custodyConfirmed,
+      })
+    }
     toast.success(MESSAGES.ADMIN_REPORT_DONE)
     dialog.value = null
     // 默认筛选「待处理」：处理完这条就从列表消失，重新拉一次才不会留下过期行

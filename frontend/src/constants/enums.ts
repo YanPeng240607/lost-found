@@ -24,6 +24,7 @@ export enum ReportType {
   FAKE_PUBLISH = 'FAKE_PUBLISH',
   /** 认领复核：仍走原申请内的 /claims/:id/appeal，不复用 /reports（见 03-api §3.6） */
   CLAIM_APPEAL = 'CLAIM_APPEAL',
+  POST_HANDOVER_APPEAL = 'POST_HANDOVER_APPEAL',
   /**
    * 恶意拖延（《规格》§5.1.10 第 7 条把它与「虚假发布」并列）。
    * 「已交出但未确认」不新增类型，归入交接异常的原因选项（见 HandoverAbnormalReason）。
@@ -35,6 +36,7 @@ export const REPORT_TYPE_LABEL: Record<ReportType, string> = {
   [ReportType.HANDOVER_ABNORMAL]: '交接异常',
   [ReportType.FAKE_PUBLISH]: '虚假发布',
   [ReportType.CLAIM_APPEAL]: '认领复核',
+  [ReportType.POST_HANDOVER_APPEAL]: '核销后申诉',
   [ReportType.MALICIOUS_DELAY]: '恶意拖延',
 }
 
@@ -150,6 +152,11 @@ export const REPORT_HANDLE_ACTIONS_BY_TYPE: Readonly<
     ReportHandleAction.RESTRICT_ACCOUNT,
   ],
   [ReportType.MALICIOUS_DELAY]: [
+    ReportHandleAction.MARK_DISPUTED,
+    ReportHandleAction.CORRECT_RESULT,
+    ReportHandleAction.RESTRICT_ACCOUNT,
+  ],
+  [ReportType.POST_HANDOVER_APPEAL]: [
     ReportHandleAction.MARK_DISPUTED,
     ReportHandleAction.CORRECT_RESULT,
     ReportHandleAction.RESTRICT_ACCOUNT,

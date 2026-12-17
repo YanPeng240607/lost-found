@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="768" height="576" viewBox="0 0 320 240">
+  <title>头戴耳机 · 合成演示图</title>
+  <defs>
+    <linearGradient id="paper" x2="0.78" y2="1">
+      <stop stop-color="#f1eeff"/><stop offset="1" stop-color="#d1c6ec"/>
+    </linearGradient>
+    <linearGradient id="body" x1="0" x2=".88" y2="1">
+      <stop stop-color="#546682"/><stop offset="1" stop-color="#151f36"/>
+    </linearGradient>
+    <linearGradient id="metal" x2="1" y2=".35">
+      <stop stop-color="#768696"/><stop offset=".19" stop-color="#dfe8ee"/><stop offset=".43" stop-color="#fff"/>
+      <stop offset=".82" stop-color="#bbc5d0"/><stop offset="1" stop-color="#8f9daf"/>
+    </linearGradient>
+    <radialGradient id="shadow"><stop stop-color="#152d46" stop-opacity=".22"/><stop offset="1" stop-color="#24394c" stop-opacity="0"/></radialGradient>
+  </defs>
+  <path fill="url(#paper)" d="M0 0h320v240H0z"/>
+  <path fill="#fff" fill-opacity=".12" d="M0 0H220L0 168zM319 75v164H100z"/>
+  <ellipse fill="url(#shadow)" cx="162" cy="207" rx="95" ry="13"/>
+  <g transform="rotate(-12 160 120)" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M87 152V119a73 73 0 1 1 146 0v33" fill="none" stroke="#182941" stroke-width="13"/>
+    <path d="M94 86q19-43 66-43t66 43" fill="none" stroke="url(#body)" stroke-width="22"/>
+    <g transform="translate(0 0) scale(1 1) rotate(-12 100 152)">
+      <rect x="72" y="121" width="44" height="67" rx="20" fill="url(#body)" stroke="#152740" stroke-width="2"/>
+      <rect x="100" y="115" width="24" height="82" rx="12" fill="#1c273d"/>
+      <path d="M84 142v25" stroke="#b3c2ce" stroke-width="4"/>
+    </g>
+    <g transform="translate(320 0) scale(-1 1) rotate(-12 100 152)">
+      <rect x="72" y="121" width="44" height="67" rx="20" fill="url(#body)" stroke="#152740" stroke-width="2"/>
+      <rect x="100" y="115" width="24" height="82" rx="12" fill="#1c273d"/>
+      <path d="M84 142v25" stroke="#b3c2ce" stroke-width="4"/>
+    </g>
+  </g>
+</svg>

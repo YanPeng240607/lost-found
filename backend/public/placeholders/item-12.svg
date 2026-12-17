@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="768" height="576" viewBox="0 0 320 240">
+  <title>金属旋转存储盘 · 合成演示图</title>
+  <defs>
+    <linearGradient id="paper" x2="0.78" y2="1">
+      <stop stop-color="#e0f3f0"/><stop offset="1" stop-color="#a9d6d6"/>
+    </linearGradient>
+    <linearGradient id="body" x1="0" x2=".88" y2="1">
+      <stop stop-color="#54697b"/><stop offset="1" stop-color="#182e42"/>
+    </linearGradient>
+    <linearGradient id="metal" x2="1" y2=".35">
+      <stop stop-color="#768696"/><stop offset=".19" stop-color="#dfe8ee"/><stop offset=".43" stop-color="#fff"/>
+      <stop offset=".82" stop-color="#bbc5d0"/><stop offset="1" stop-color="#8f9daf"/>
+    </linearGradient>
+    <radialGradient id="shadow"><stop stop-color="#152d46" stop-opacity=".22"/><stop offset="1" stop-color="#24394c" stop-opacity="0"/></radialGradient>
+  </defs>
+  <path fill="url(#paper)" d="M0 0h320v240H0z"/>
+  <path fill="#fff" fill-opacity=".12" d="M0 0H220L0 168zM319 75v164H100z"/>
+  <ellipse fill="url(#shadow)" cx="162" cy="203" rx="95" ry="13"/>
+  <g transform="rotate(-31 160 120)" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M91 111q-45-22-48-1t14 29l34-15" stroke="#365064" stroke-width="5" fill="none"/>
+    <rect x="192" y="100" width="68" height="42" rx="2" fill="#75889a"/>
+    <rect x="192" y="98" width="67" height="40" rx="2" fill="url(#metal)"/>
+    <path d="M235 105h11v8h-11zm0 17h11v8h-11z" fill="#41556a"/>
+    <rect x="80" y="91" width="126" height="57" rx="16" fill="url(#body)"/>
+    <rect x="169" y="109" width="22" height="6" rx="3" fill="#61cfc2"/>
+    <g transform="rotate(-36 111 119)">
+      <path d="M111 91h91v58h-91a29 29 0 0 1 0-58" fill="#7b8b9d"/>
+      <path d="M111 87h91v58h-91a29 29 0 0 1 0-58" fill="url(#metal)" stroke="#a8b9bf"/>
+      <circle cx="111" cy="116" r="20" fill="#76899c"/>
+      <circle cx="111" cy="116" r="17" fill="url(#metal)"/>
+      <circle cx="111" cy="116" r="9" fill="#415467"/>
+      <path d="M151 97h41" stroke="#fff" stroke-width="2"/>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="768" height="576" viewBox="0 0 320 240">
+  <title>计算器 · 合成演示图</title>
+  <defs>
+    <linearGradient id="paper" x2="0.78" y2="1">
+      <stop stop-color="#e6f1ff"/><stop offset="1" stop-color="#bad5ef"/>
+    </linearGradient>
+    <linearGradient id="body" x1="0" x2=".88" y2="1">
+      <stop stop-color="#48576f"/><stop offset="1" stop-color="#172538"/>
+    </linearGradient>
+    <linearGradient id="metal" x2="1" y2=".35">
+      <stop stop-color="#768696"/><stop offset=".19" stop-color="#dfe8ee"/><stop offset=".43" stop-color="#fff"/>
+      <stop offset=".82" stop-color="#bbc5d0"/><stop offset="1" stop-color="#8f9daf"/>
+    </linearGradient>
+    <radialGradient id="shadow"><stop stop-color="#152d46" stop-opacity=".22"/><stop offset="1" stop-color="#24394c" stop-opacity="0"/></radialGradient>
+  </defs>
+  <path fill="url(#paper)" d="M0 0h320v240H0z"/>
+  <path fill="#fff" fill-opacity=".12" d="M0 0H220L0 168zM319 75v164H100z"/>
+  <ellipse fill="url(#shadow)" cx="162" cy="210" rx="95" ry="13"/>
+  <g transform="rotate(13 160 120)" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="108" y="38" width="107" height="167" rx="14" fill="#192339"/>
+    <rect x="105" y="32" width="107" height="168" rx="13" fill="url(#body)"/>
+    <rect x="115" y="45" width="87" height="36" rx="4" fill="#0b1826"/>
+    <rect x="118" y="49" width="81" height="28" rx="2" fill="#c1ddd1"/>
+    <path d="M183 57h8v13h-8z" fill="none" stroke="#345149" stroke-width="2"/>
+    <path d="M118 90h28m-28 4h16" stroke="#acbbce" stroke-width="2"/>
+    <rect x="115" y="101" width="14" height="12" rx="3" fill="#6f849e"/>
+    <rect x="133" y="101" width="14" height="12" rx="3" fill="#6f849e"/>
+    <rect x="151" y="101" width="14" height="12" rx="3" fill="#6f849e"/>
+    <rect x="169" y="101" width="14" height="12" rx="3" fill="#6f849e"/>
+    <rect x="187" y="101" width="14" height="12" rx="3" fill="#f8af59"/>
+    <rect x="115" y="119" width="14" height="12" rx="3" fill="#e1e8f1"/>
+    <rect x="133" y="119" width="14" height="12" rx="3" fill="#e1e8f1"/>
+    <rect x="151" y="119" width="14" height="12" rx="3" fill="#e1e8f1"/>
+    <rect x="169" y="119" width="14" height="12" rx="3" fill="#6f849e"/>
+    <rect x="187" y="119" width="14" height="12" rx="3" fill="#6f849e"/>
+    <rect x="115" y="137" width="14" height="12" rx="3" fill="#e1e8f1"/>
+    <rect x="133" y="137" width="14" height="12" rx="3" fill="#e1e8f1"/>
+    <rect x="151" y="137" width="14" height="12" rx="3" fill="#e1e8f1"/>
+    <rect x="169" y="137" width="14" height="12" rx="3" fill="#6f849e"/>
+    <rect x="187" y="137" width="14" height="12" rx="3" fill="#6f849e"/>
+    <rect x="115" y="155" width="14" height="12" rx="3" fill="#e1e8f1"/>
+    <rect x="133" y="155" width="14" height="12" rx="3" fill="#e1e8f1"/>
+    <rect x="151" y="155" width="14" height="12" rx="3" fill="#e1e8f1"/>
+    <rect x="169" y="155" width="14" height="12" rx="3" fill="#6f849e"/>
+    <rect x="187" y="155" width="14" height="12" rx="3" fill="#6f849e"/>
+    <rect x="115" y="173" width="14" height="12" rx="3" fill="#e1e8f1"/>
+    <rect x="133" y="173" width="14" height="12" rx="3" fill="#e1e8f1"/>
+    <rect x="151" y="173" width="14" height="12" rx="3" fill="#e1e8f1"/>
+    <rect x="169" y="173" width="14" height="12" rx="3" fill="#6f849e"/>
+    <rect x="187" y="173" width="14" height="12" rx="3" fill="#f8af59"/>
+    <path d="M190 177h7m-7 3h7" stroke="#4b331e" stroke-width="1.7"/>
+  </g>
+</svg>

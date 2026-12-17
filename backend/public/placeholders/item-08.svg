@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="768" height="576" viewBox="0 0 320 240">
+  <title>眼镜 · 合成演示图</title>
+  <defs>
+    <linearGradient id="paper" x2="0.78" y2="1">
+      <stop stop-color="#e8ede1"/><stop offset="1" stop-color="#aac8bc"/>
+    </linearGradient>
+    <linearGradient id="body" x1="0" x2=".88" y2="1">
+      <stop stop-color="#364458"/><stop offset="1" stop-color="#182331"/>
+    </linearGradient>
+    <linearGradient id="metal" x2="1" y2=".35">
+      <stop stop-color="#768696"/><stop offset=".19" stop-color="#dfe8ee"/><stop offset=".43" stop-color="#fff"/>
+      <stop offset=".82" stop-color="#bbc5d0"/><stop offset="1" stop-color="#8f9daf"/>
+    </linearGradient>
+    <radialGradient id="shadow"><stop stop-color="#152d46" stop-opacity=".22"/><stop offset="1" stop-color="#24394c" stop-opacity="0"/></radialGradient>
+  </defs>
+  <path fill="url(#paper)" d="M0 0h320v240H0z"/>
+  <path fill="#fff" fill-opacity=".12" d="M0 0H220L0 168zM319 75v164H100z"/>
+  <ellipse fill="url(#shadow)" cx="162" cy="189" rx="95" ry="13"/>
+  <g transform="rotate(-9 160 120)" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M57 117l159-51q14-6 23 3M264 114L107 69q-18-6-29 2" fill="none" stroke="#3a4454" stroke-width="7"/>
+    <path d="M50 111h10q4 54 39 54t47-45c9-7 19-7 28 0q9 45 45 45t42-54h9M56 109q33-12 91 0t29 0q51-12 88 0" fill="none" stroke="#172131" stroke-width="7"/>
+    <path d="M61 111q39-11 84 0-4 52-43 52t-41-52M176 111q41-11 83 0-3 52-43 52t-40-52" fill="#f0fafb" fill-opacity=".5" stroke="url(#body)" stroke-width="6"/>
+    <path d="M77 130l15-14m-4 19 20-19m85 14 15-14" stroke="#fff" stroke-width="4" opacity=".8"/>
+  </g>
+</svg>

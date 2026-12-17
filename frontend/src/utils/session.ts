@@ -5,9 +5,10 @@
  * 本项目按 Bearer 实现：登录成功写入 token + user，request.ts 统一注入 Authorization。
  * 若后端最终改为 Cookie，只需删掉 request.ts 里的 Authorization 注入，本文件保留 user 兜底。
  */
+import { resetIdempotencyKeys } from '@/utils/idempotency'
 import { shallowRef } from 'vue'
 import { UserRole } from '@/constants/enums'
-import { SESSION_TTL_HOURS } from '@/constants/config'
+import { SESSION_TTL_HOURS, USE_MOCK } from '@/constants/config'
 
 export interface SessionUser {
   id: number
@@ -24,7 +25,7 @@ export interface AuthSession {
   expiresAt: number
 }
 
-const STORAGE_KEY = 'lf.session'
+const STORAGE_KEY = USE_MOCK ? 'lf.session' : 'lf.api.session'
 
 let cached: AuthSession | null | undefined
 
@@ -47,11 +48,13 @@ function isSession(value: unknown): value is AuthSession {
     !!user &&
     // 结构变更（如 name → nickname）时把旧会话判为无效，要求重新登录，
     // 否则页面会读到 undefined 的昵称
-    typeof user.nickname === 'string'
+    typeof user.nickname === 'string' &&
+    typeof candidate.expiresAt === 'number' && Number.isFinite(candidate.expiresAt)
   )
 }
 
 export function getSession(): AuthSession | null {
+  if (cached && cached.expiresAt <= Date.now()) clearSession()
   if (cached !== undefined) return cached
 
   try {
@@ -71,11 +74,12 @@ export function getSession(): AuthSession | null {
   return cached
 }
 
-export function setSession(token: string, user: SessionUser): AuthSession {
+export function setSession(token: string, user: SessionUser, expiresAt?: string): AuthSession {
+  resetIdempotencyKeys()
   const session: AuthSession = {
     token,
     user,
-    expiresAt: Date.now() + SESSION_TTL_HOURS * 60 * 60 * 1000,
+    expiresAt: expiresAt ? Date.parse(expiresAt) : Date.now() + SESSION_TTL_HOURS * 60 * 60 * 1000,
   }
   window.localStorage.setItem(STORAGE_KEY, JSON.stringify(session))
   cached = session
@@ -84,6 +88,7 @@ export function setSession(token: string, user: SessionUser): AuthSession {
 }
 
 export function clearSession(): void {
+  resetIdempotencyKeys()
   window.localStorage.removeItem(STORAGE_KEY)
   cached = null
   sessionState.value = null

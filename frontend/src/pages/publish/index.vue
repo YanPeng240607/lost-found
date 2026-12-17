@@ -14,8 +14,8 @@
       <p class="publish__desc">{{ MESSAGES.PUBLISH_DESC }}</p>
     </header>
 
-    <form class="publish__form" novalidate @submit.prevent="onSubmit">
-      <ItemFormFields v-model="fields">
+    <form class="publish__form" :inert="submitting" novalidate @submit.prevent="onSubmit">
+      <ItemFormFields v-model="fields" :locked="createdId !== null">
         <section class="publish__images">
           <h2 class="publish__images-title">{{ MESSAGES.PUBLISH_SECTION_IMAGE }}</h2>
           <MaskEditorStep v-model="drafts" />
@@ -62,8 +62,7 @@ const submitting = ref(false)
 
 /** 建单成功后记住 id：传图失败重试时只补图，不再建单 */
 const createdId = ref<number | null>(null)
-const uploadedUrls = ref<string[]>([])
-const uploadedDraftIds = ref<string[]>([])
+const uploadedUrls = new WeakMap<Blob, string>()
 const uploadFailed = ref(false)
 
 const allMasked = computed(
@@ -77,8 +76,8 @@ const submitLabel = computed(() => {
 })
 
 // 换图/删图后原来勾过的确认不再成立，必须重新看一遍
-watch(allMasked, (value) => {
-  if (!value) confirmed.value = false
+watch(drafts, () => {
+  confirmed.value = false
 })
 
 function validate(): string | null {
@@ -90,18 +89,19 @@ function validate(): string | null {
   return null
 }
 
-/** 只传还没传成功的图片，重试不会重复上传同一张 */
+// 仅回填本次选择的照片。重新涂抹会生成新 Blob，沿用同一草稿编号也要重新上传。
 async function uploadPending(itemId: number): Promise<string[]> {
-  const pending = drafts.value.filter(
-    (draft) => draft.masked && !uploadedDraftIds.value.includes(draft.id),
-  )
-  for (const draft of pending) {
-    if (!draft.masked) continue
-    const { url } = await uploadItemImage(itemId, draft.masked, true)
-    uploadedDraftIds.value = [...uploadedDraftIds.value, draft.id]
-    uploadedUrls.value = [...uploadedUrls.value, url]
+  const urls = new Set<string>()
+  for (const { masked } of drafts.value) {
+    if (!masked) continue
+    let url = uploadedUrls.get(masked.blob)
+    if (!url) {
+      url = (await uploadItemImage(itemId, masked, true)).url
+      uploadedUrls.set(masked.blob, url)
+    }
+    urls.add(url)
   }
-  return uploadedUrls.value
+  return [...urls]
 }
 
 async function onSubmit(): Promise<void> {
@@ -124,7 +124,17 @@ async function onSubmit(): Promise<void> {
 
     const urls = await uploadPending(itemId)
     // 图片挂在物品 id 上，建单时没有图可填，只能建单后把路径回填
-    if (urls.length) await updateItem(itemId, { images: urls })
+    if (urls.length) {
+      try {
+        await updateItem(itemId, { images: urls })
+      } catch (error) {
+        // 临时图已过期时再次上传，后端按图片内容去重。
+        for (const draft of drafts.value) {
+          if (draft.masked) uploadedUrls.delete(draft.masked.blob)
+        }
+        throw error
+      }
+    }
 
     uploadFailed.value = false
     toast.success(MESSAGES.PUBLISH_SUCCESS)

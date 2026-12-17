@@ -24,16 +24,7 @@
     </div>
 
     <article v-else-if="detail" class="detail__card">
-      <div class="detail__cover">
-        <img
-          v-if="detail.coverImageUrl && !imageFailed"
-          class="detail__img"
-          :src="detail.coverImageUrl"
-          :alt="detail.title"
-          @error="imageFailed = true"
-        />
-        <span v-else class="detail__placeholder">{{ MESSAGES.DETAIL_NO_IMAGE }}</span>
-      </div>
+      <ItemPhotos :item="detail" />
 
       <div class="detail__body">
         <header class="detail__head">
@@ -172,10 +163,10 @@
             class="detail__btn detail__btn--primary"
             :to="{ path: `/handovers/${handoverLink}` }"
           >
-            {{ MESSAGES.HANDOVER_ENTRY }}
+            {{ detail.itemStatus === ItemStatus.RETURNED ? MESSAGES.HANDOVER_HISTORY : MESSAGES.HANDOVER_ENTRY }}
           </RouterLink>
           <RouterLink
-            v-else-if="canArrange && (isPublisher || myClaim)"
+            v-else-if="canArrange && (isPublisher || myClaim?.claimStatus === ClaimStatus.SELECTED)"
             class="detail__btn detail__btn--primary"
             :to="{ path: `/appointments/${detail.id}` }"
           >
@@ -269,7 +260,8 @@ import {
 } from '@/constants/config'
 import { MESSAGES } from '@/constants/messages'
 import { ErrorCode } from '@/constants/error-code'
-import { ItemStatus, canSubmitClaim } from '@/constants/status'
+import ItemPhotos from '@/components/ItemPhotos.vue'
+import { ClaimStatus, ItemStatus, canSubmitClaim } from '@/constants/status'
 import { getSession, sessionState } from '@/utils/session'
 import { ApiError } from '@/utils/request'
 import { toast } from '@/utils/toast'
@@ -292,7 +284,6 @@ const detail = ref<ItemDetail | null>(null)
 const loading = ref(false)
 const errorText = ref('')
 const notFound = ref(false)
-const imageFailed = ref(false)
 /** 登录态读响应式镜像：从详情页登录回来时「申请认领」按钮立即出现，不用刷新 */
 const loggedIn = computed(() => sessionState.value !== null)
 
@@ -301,7 +292,9 @@ const isPublisher = computed(() => {
   return Boolean(session && detail.value && session.user.id === detail.value.publisherId)
 })
 
-const canClaim = computed(() => (detail.value ? canSubmitClaim(detail.value.itemStatus) : false))
+const canClaim = computed(() =>
+  sessionState.value?.user.role !== UserRole.ADMIN && Boolean(detail.value && canSubmitClaim(detail.value.itemStatus)),
+)
 
 /**
  * 能谈预约：物品进入「认领处理中」或「待交接」。
@@ -321,7 +314,7 @@ const myClaim = computed(() => detail.value?.myClaim ?? null)
  */
 const handoverLink = computed(() => {
   const record = detail.value
-  if (!record || record.itemStatus !== ItemStatus.PENDING_HANDOVER) return 0
+  if (!record || ![ItemStatus.PENDING_HANDOVER, ItemStatus.RETURNED].includes(record.itemStatus)) return 0
   if (!record.handoverId) return 0
   return isPublisher.value || myClaim.value ? record.handoverId : 0
 })
@@ -331,7 +324,7 @@ const reportDialog = ref<'close' | 'report' | null>(null)
 
 /** 只有大厅可见的三种状态能关闭；终态不重复给入口（服务端仍会幂等兜底） */
 const canClose = computed(() => {
-  if (!isPublisher.value || !detail.value) return false
+  if (!isPublisher.value || !detail.value || detail.value.handoverDisputed) return false
   const status = detail.value.itemStatus
   return (
     status === ItemStatus.AVAILABLE ||
@@ -526,28 +519,6 @@ onMounted(() => {
   .detail__card {
     grid-template-columns: 1fr;
   }
-}
-
-.detail__cover {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  aspect-ratio: 4 / 3;
-  border: 1px solid var(--lf-color-border);
-  border-radius: var(--lf-radius-md);
-  background: var(--lf-color-bg);
-  overflow: hidden;
-}
-
-.detail__img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.detail__placeholder {
-  color: var(--lf-color-text-muted);
-  font-size: var(--lf-font-size-sm);
 }
 
 .detail__body {

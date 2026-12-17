@@ -5,7 +5,7 @@
 - 前缀统一 `/api/v1`，资源名小写复数，动作用子路径而非动词式 URL。
 - `GET` 查询、`POST` 创建与动作、`PATCH` 局部修改、`DELETE` 仅用于草稿未提交的数据；业务记录不得物理删除（§05 红线）。
 - 所有接口默认返回 JSON；上传图片用 `multipart/form-data`。
-- 鉴权：登录成功后下发会话凭据（Cookie 或 `Authorization: Bearer`，二选一由后端定，前端不写死两套），服务端每次请求校验身份、角色、归属。
+- 登录成功后下发令牌，客户端统一发送 `Authorization: Bearer <token>`。服务端每次请求校验身份、角色和归属。
 
 ## 2. 统一响应体
 
@@ -41,6 +41,8 @@
 | POST | `/auth/logout` | 退出 | 登录态 |
 | GET | `/auth/me` | 当前身份与角色 | 登录态 |
 
+登录提交 `{ account, password, expectedRole? }`。两个登录页分别传 `STUDENT` 和 `ADMIN`，与账号身份不符返回 `20002`，不签发会话。注册与登录都返回 `{ token, user, expiresAt }`。`GET /auth/me` 返回用户资料。退出后当前令牌失效，账号受限时撤销该账号全部会话。
+
 ### 3.2 拾物信息与大厅
 
 | 方法 | 路径 | 说明 | 校验 |
@@ -49,23 +51,24 @@
 | GET | `/items/mine` | 我的发布：本人发布的全部状态，含待审核、已退回、已关闭 | 登录 + 仅本人；`itemStatus` 可传逗号分隔多状态；按 `createdAt` 倒序，分页 |
 | GET | `/items/:id` | 详情；发布者/管理员额外返回隐藏核验信息 | 按角色裁剪字段 |
 | POST | `/items` | 提交拾物信息，进入 `PENDING_AUDIT` | 登录 + 必填项 + 涂抹确认 |
-| PATCH | `/items/:id` | 修改被退回的发布（`SENT_BACK`） | 归属人 + 状态 |
+| PATCH | `/items/:id` | 退回后修改，或首次回填处理图 | 归属人。`PENDING_AUDIT` 只允许回填 `images`，`SENT_BACK` 允许修改表单 |
 | POST | `/items/:id/resubmit` | 修改后重新提交，回到 `PENDING_AUDIT` | 归属人 + 状态 |
 | POST | `/items/:id/close` | 关闭发布，进入 `CLOSED`（终态），需原因分类 | 归属人 + `declaration` 必填 + 状态白名单 |
 | POST | `/items/:id/images` | 上传**处理后的**图片 | 拒绝原图标记、大小与数量按配置 |
 
 大厅不返回：隐藏核验信息、申请材料、预约时间地点（《规格》§5.1.2）。
 
-**我的发布（LF-052 补，D1）：** `GET /items/mine` 只列 `publisher_id = 当前登录人` 的物品，与大厅的差别是**不按状态裁剪**——待审核、已退回、已关闭都要让发布者自己看得见，否则「我发布的东西去哪了」无从回答。返回在公开摘要之外多两个字段，且都只对本人返回：
+**我的发布（LF-052 补，D1）：** `GET /items/mine` 只列 `publisher_id = 当前登录人` 的物品，与大厅的差别是**不按状态裁剪**——待审核、已退回、已关闭都要让发布者自己看得见，否则「我发布的东西去哪了」无从回答。返回在公开摘要之外多三个字段，且都只对本人返回：
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
 | `sendBackReason` | string \| null | 退回原因；**仅 `SENT_BACK` 时给值**，状态推进后置空，避免被读成「还能改稿」 |
 | `handoverId` | number \| null | 待交接时的交接单 id，用于列表直达交接页；其余状态为空 |
+| `handoverDisputed` | boolean | 当前交接是否冻结，用于禁用关闭等操作 |
 
 管理员不走这里（返回 `20002`）：后台列表有自己的字段口径（含隐藏核验信息与发布者昵称），两处混用会各说一套。
 
-**关闭发布（LF-029 实现口径，待 R3 确认后并入表格「校验」列）：**
+**关闭发布（LF-029、LF-047）**
 
 `POST /items/:id/close` 请求体 `{ declaration, reason? }`：
 
@@ -74,11 +77,16 @@
 - 同事务四改：物品 `CLOSED` + `close_reason`、该物品所有未结束申请转 `ENDED`（`end_reason` 写明关闭原因）、未核销交接单作废、未结束预约作废。
 - 允许状态 `AVAILABLE` / `CLAIMING` / `PENDING_HANDOVER`；已是 `CLOSED` 时按 §5 幂等返回成功且不重复写；存在未决争议时拒绝关闭（`10002`），交管理员核查。
 
-**图片与建单的时序（LF-023 实现口径，待 R3 确认后并入表格「校验」列）：**
+**图片与建单的时序（LF-023、LF-042）**
+
 图片挂在物品 id 上，建单时无 id 可挂，故 `POST /items` 的 `images` 字段可选、可为空；
 建单成功后逐张 `POST /items/:id/images`，再 `PATCH /items/:id` 回填 `images`。
 因此 `PATCH /items/:id` 有两个允许分支：① 状态 `PENDING_AUDIT` 且**只改 `images`**（回填，属同一次提交）；
 ② 状态 `SENT_BACK` 且为归属人（修改被退回的发布）。其它情况一律 `10002`。
+
+建单带 `photoMaskConfirmed: true`。上传采用 multipart，每次包含一个 `file` 和 `photoMaskConfirmed=true`，成功返回 `{ url }`。文件按内容去重，回填的相对路径必须属于本单。未回填时暂不进入审核队列，可从「我的发布」继续传图。再次提交已完成的同一组路径只返回原结果。读取 `/uploads/items/:name` 时按物品可见性鉴权。
+
+普通详情中 `publisherId` 用于判断本人。已登录的其他学生可收到自己的 `myClaim` 摘要。仅发布者、选定或完成认领的本人和管理员可见详情中的 `handoverId` 和 `handoverDisputed`。交接地点与时间另走受限接口。
 
 ### 3.3 认领申请
 
@@ -92,6 +100,7 @@
 | POST | `/claims/:id/approve` | 通过该申请 | 发布者 + 物品 `AVAILABLE` + 状态 `PENDING_VERIFY`，事务内改物品与其余申请状态 |
 | POST | `/claims/:id/reject` | 拒绝，需不泄露隐藏特征的原因 | 发布者 + 状态 `PENDING_VERIFY` / `PENDING_SUPPLEMENT`；`reason` 必填，≤ `CLAIM_REASON_MAX` |
 | POST | `/claims/:id/appeal` | 申请管理员复核 | 申请人 + 状态 `REJECTED`；`reason` 必填；**每份申请只允许一次**（`appealedAt` 非空即拒绝），防止靠反复提交试出隐藏特征 |
+| POST | `/claims/:id/cancel` | 取消本次选定 | 选定双方，必填 `reason`。发布者须传 `custodyConfirmed: true`。已开始交接后寻找者不能单方面恢复认领 |
 
 通过操作必须在**同一事务**内完成：物品 `AVAILABLE → CLAIMING`、该申请 `→ SELECTED`、其余有效申请 `→ SUSPENDED`、后续暂停新申请。因此**同时只能选定一人**：物品已不处于 `AVAILABLE` 时，再通过其他申请返回 `10002`。`PENDING_SUPPLEMENT → SELECTED` 不存在，必须先补充回到 `PENDING_VERIFY`。
 
@@ -113,14 +122,14 @@
 
 | 方法 | 路径 | 说明 | 校验 |
 | --- | --- | --- | --- |
-| POST | `/items/:id/appointments` | 发布者提出预约方案 | 发布者 + 物品 `CLAIMING` + 无待回复方案 |
+| POST | `/items/:id/appointments` | 发布者提出预约方案 | 发布者 + 物品 `CLAIMING` 或未交接超时的 `PENDING_HANDOVER`，无待回复与生效方案 |
 | GET | `/items/:id/appointments` | 查看当前方案与历史 | 仅双方与管理员 |
 | POST | `/appointments/:id/accept` | 接受，预约生效 | 对方 + 待回复状态 |
 | POST | `/appointments/:id/reschedule` | 提交改约方案，替换待回复原方案 | 双方任一方 + 旧方案置为失效 |
-| POST | `/appointments/:id/cancel` | 取消已确认预约，需通知对方 | 双方任一方 + 原因 |
+| POST | `/appointments/:id/cancel` | 取消待回复或已确认预约并通知对方 | 双方任一方 + 原因。交接已开始时还须发布者核实保管 |
 | POST | `/appointments/:id/abandon` | 放弃本次认领，需原因 | 寻找者 + 原因 |
 
-约束：同一物品同时只有 1 条待回复方案；改约未接受前原方案（或原已确认预约）仍有效；接受后物品 `CLAIMING → PENDING_HANDOVER`；超时只让该提案失效，不取消认领、不改物品状态。
+约束：同一物品同时只有 1 条待回复方案；改约替代待回复方案，但只有改约被接受后才替换原已确认预约；接受后物品 `CLAIMING → PENDING_HANDOVER`；超时只让该提案失效，不取消认领、不改物品状态。
 
 `appointments` 字段（状态取值见 04-status.md §8）：
 
@@ -158,11 +167,12 @@
 | `appointmentId` | number | 关联预约 |
 | `publisherId` / `applicantId` | number | 双方 id，页面据此判断当前登录人是哪一方 |
 | `itemTitle` | string | 物品标题，页面直接展示，不必再拉详情 |
-| `code` | string \| 缺省 | 6 位数字明文。**只对发布者返回**；寻找者、管理员、任何列表都拿不到；核销后不再返回 |
+| `code` | string \| 缺省 | 6 位数字明文。**仅在发布者调用 `start` 或 `code` 时返回**；寻找者、管理员、任何列表都拿不到；核销后不再返回 |
 | `codeExpiresAt` | string \| 缺省 | 交接码失效时间（ISO）。`HANDOVER_CODE_TTL_MINUTES` 为暂定值（06 §3） |
 | `codeAttemptsLeft` | number \| 缺省 | 剩余尝试次数，双方都可见。为 `0` 时只能重新生成 |
 | `startedAt` | string \| null | 开始交接的时间；为空表示未开始 |
 | `redeemedAt` | string \| null | 核销完成时间；有值即终态 |
+| `statementReportId` | number 或缺省 | 未决异常的另一方待补充说明时可见 |
 | `disputedAt` | string \| null | 进入争议处理的时间（提交交接异常时写入）；有值即冻结本单（LF-029） |
 | `createdAt` | string | 生成时间 |
 | `place` / `startAt` / `endAt` | string | 取自关联预约，现场照着这个见面（仅双方与管理员可见） |
@@ -170,14 +180,14 @@
 核销接口规则：
 
 1. 交接码只对发布者返回明文，任何列表/详情接口不得带出（《规格》§5.1.9）。
-2. 必须幂等：请求带 `Idempotency-Key`，同一 key 重复提交返回首次结果，不产生第二条交接记录。
+2. 必须幂等：请求带 `Idempotency-Key`，同一账号以相同 key 和相同内容重试时重放首次已保存的成功或错误结果。换内容须换 key，冲突返回 `10001`。已成功后换 key 重新核销返回 `30005`。
 3. 成功响应同时体现：物品 `RETURNED`、该申请 `COMPLETED`、其余 `SUSPENDED` 申请以「物品已归还」结束、记录双方与完成时间。
 4. 失败必须区分「码错误/已过期」「已核销」「次数超限」，前端据此提示，不得统一成「操作失败」：分别返回 `30004` / `30005` / `30009`。
 5. 核销前置校验：若存在未决争议或「可能已交出」标记，禁止恢复到可认领状态，返回 `30006`。
-6. `POST /handovers/redeem` 的请求体是 `{ handoverId, code }`：次数与有效期都挂在单上，只凭 6 位码全局反查会让次数限制无处记账。
+6. `POST /handovers/redeem` 必传 `{ handoverId, code, confirmedReceived: true }`。寻找者实际收到物品后才可确认。`code` 为字符串，保留前导零。
 7. `POST /handovers/:id/start` 的幂等语义：已有**有效**交接码时原样返回，不换码（否则发布者重复点一下就把刚告知对方的码弄失效）；要换码必须显式调 `/code`。
 8. 预约被取消、或寻找者放弃认领后，未核销的交接单作废（连同交接码），不得再核销。
-9. `disputedAt` 有值即冻结本单：`start` / `code` / `redeem` 与预约的改约、取消、放弃一律拒绝（`10002` / `30006`）；物品保持 `PENDING_HANDOVER`，**不自动恢复待认领**。解冻只由管理员在 `/admin/reports/:id/handle` 裁定。
+9. `disputedAt` 有值即冻结本单：`start` / `code` / `redeem` 与预约的改约、取消、放弃一律拒绝（`10002` / `30006`）；物品保持 `PENDING_HANDOVER`，**不自动恢复待认领**。管理员通过举报处理裁定解冻。若原处理意见维持冻结，后续核实保管可走单独的解冻接口。
 
 ### 3.6 异常、举报与后台
 
@@ -195,7 +205,7 @@
 
 管理员接口全部走 `requireAdmin`；管理员不审批单次认领，不代替发布者做特征核验（《规格》§5.2）。
 
-**`POST /reports` 请求体与规则（LF-029 实现口径，待 R3 确认）：**
+**`POST /reports` 请求体与规则（LF-029、LF-047）**
 
 请求体 `{ reportType, itemId?, handoverId?, abnormalReason?, description }`，`description` 必填，上限见 06 §3。
 
@@ -204,6 +214,7 @@
 | `HANDOVER_ABNORMAL` | `handoverId` + `abnormalReason` | 交接异常。只给交接双方提交；原因四选一（对方未到场 / 已交出但对方未确认 / 怀疑被冒领 / 其他）。提交后该单写 `disputedAt` 冻结，物品状态不动 |
 | `FAKE_PUBLISH` | `itemId` | 虚假发布投诉 |
 | `MALICIOUS_DELAY` | `itemId` | 恶意拖延举报（《规格》§5.1.10 第 7 条与虚假发布并列） |
+| `POST_HANDOVER_APPEAL` | `handoverId` | 已核销交接的当事人申诉，保留原结果 |
 | `CLAIM_APPEAL` | — | **不从这里提**，走原申请内的 `/claims/:id/appeal`（每份申请只给一次） |
 
 规则：
@@ -213,7 +224,7 @@
 3. 不能举报自己发布的物品；管理员不能在前台代提交（`20002`）；已核销的交接单不接受异常上报。
 4. 后台列表与处理接口（`GET /admin/reports`、`POST /admin/reports/:id/handle`）由 LF-050 接入页面，口径见下。
 
-**后台接口口径（LF-050 实现口径，待 R3 确认）：**
+**后台接口口径（LF-048、LF-050）**
 
 `GET /admin/items` 支持 `itemStatus`（物品状态枚举，不传即全部）、`page`、`size`，返回 `ItemDetail` 列表（管理员可见隐藏核验信息）。排序：待审核按 `createdAt` 正序（先来先审），其余按最新在前。每行额外补 `publisherName`（发布者昵称，查不到时留空，由页面回退成 `用户 #id`）——只给 id 的话，管理员判断不了「这个人是不是刚被举报过」。
 
@@ -239,9 +250,9 @@
 | `approve` | `PENDING_AUDIT → AVAILABLE` | 无；重复调用幂等返回成功 |
 | `send-back` | `PENDING_AUDIT → SENT_BACK` | 写 `send_back_reason`，发布者可修改后重新提交 |
 | `takedown` | `AVAILABLE / CLAIMING / PENDING_HANDOVER → CLOSED` | 未结束申请置 `ENDED`、未核销交接单作废、未结束预约作废；**不写** `publisherDeclaredReturned` |
-| `close-abnormal` | 同上 → `CLOSED_ABNORMAL` | 同上；用于「可能已交出但证据不足」，**不得**判为已归还 |
+| `close-abnormal` | `CLAIMING / PENDING_HANDOVER → CLOSED_ABNORMAL` | 同上；用于「可能已交出但证据不足」，**不得**判为已归还 |
 
-存在未决交接争议（`handovers.disputedAt` 非空）时，`takedown` 返回 `10002` 并提示改用 `close-abnormal`：下架会作废交接单，等于把待核查的证据一并删掉。
+存在未决交接争议（`handovers.disputedAt` 非空）时，`takedown` 返回 `10002` 并提示改用 `close-abnormal`：保留交接记录和原争议证据，异常关闭会标记未核销交接单作废。
 
 **`POST /admin/reports/:id/handle` 的 `action` 与 `reason` 均必填：**
 
@@ -249,16 +260,33 @@
 | --- | --- | --- |
 | `FREEZE_HANDOVER` | 交接单写/保持 `disputedAt`，物品状态不动 | 交接异常 |
 | `UNFREEZE_HANDOVER` | 清 `disputedAt`，双方可继续核销或重新生成码 | 交接异常 |
-| `MARK_DISPUTED` | 举报标记「争议成立」，只留结论 | 全部 |
-| `CORRECT_RESULT` | 记录改判依据，只留结论 | 全部 |
-| `RESTRICT_ACCOUNT` | 记录 `restrictedUserId`，真实封禁由后端执行 | 全部 |
+| `MARK_DISPUTED` | 举报标记「争议成立」，只留结论 | 复核以外 |
+| `CORRECT_RESULT` | 记录改判依据，只留结论 | 复核以外 |
+| `RESTRICT_ACCOUNT` | `targetUserId` 仅限涉事学生，限制后撤销其会话并记录 `restrictedUserId` | 复核以外 |
 
 `reports` 的处理字段：`handled`、`handledAt`、`handleAction`、`handleReason`、`restrictedUserId`（仅 `RESTRICT_ACCOUNT` 有值）。
 
 5. 处理动作只结案留结论，**不直接改物品、申请、预约状态**；物品结局统一走 `takedown` / `close-abnormal`，避免两个入口写出互相矛盾的结论。
 6. 已处理的举报不可重复处理（`10002`）。
-7. 冻结/解冻必须带 `handoverId`；已核销的交接单不接受冻结或解冻。
+7. 冻结或解冻使用异常单已绑定的 `handoverId`。已核销或作废的交接单禁止操作。保管不明时须核实并传 `custodyConfirmed: true` 才可解冻。
 8. 操作记录只增不改：只提供 `GET`，后台页面不提供任何编辑或删除入口（05-security-privacy）。
+
+### 3.7 凭据、证据与站内消息的补充接口
+
+| 方法 | 路径 | 返回或约束 |
+| --- | --- | --- |
+| GET | `/health` | 公开存活检查，返回 `{ status: "up" }` |
+| GET | `/items/:id/reports` | 学生仅查看本人提交记录，管理员可查该物品全部举报 |
+| POST | `/reports/:id/statement` | 交接异常未处理时，另一方补一份 `{ description }`，供管理员核查 |
+| GET | `/admin/items/:id` | 管理员核查数据含 `item, claims, appointments, handover, reports, logs`，交接不带码 |
+| POST | `/admin/items/:id/correct` | 已归还或关闭后追加 `{ reason }`，不得传 `targetStatus` |
+| POST | `/admin/items/:id/unfreeze` | 待处理异常已结案且仍冻结，传 `{ reason, custodyConfirmed: true }`，原结论保留 |
+| POST | `/admin/claims/:id/review` | `CLAIM_APPEAL` 专用。传 `{ action, reason }`，`MAINTAIN_REJECT` 维持拒绝并结束，`REOPEN_VERIFY` 退回发布者核验 |
+| GET | `/admin/claims`、`/admin/users`、`/admin/logs` | 管理员只读分页查询。日志可选 `entityType`、`entityId` |
+| GET | `/notifications` | 仅本人，支持 `unreadOnly=true` 和分页，附 `unreadCount` |
+| POST | `/notifications/:id/read`、`/notifications/read-all` | 标记本人一条或全部已读 |
+
+管理员取证可见异常另一方的 `peerName`、`statement` 与 `statementAt`。站内消息不附申请材料和交接码。接口的操作角色与验收证据见 [服务端检查说明](../delivery/服务端权限与状态校验说明.md)。
 
 ## 4. 错误码
 
@@ -295,7 +323,7 @@
 | --- | --- |
 | 提交拾物信息 | 前端按钮提交后禁用；服务端对同一用户短时间重复提交做去重 |
 | 提交认领申请 | 数据库唯一索引保证「同一人同一物品仅一条有效申请」 |
-| 通过认领申请 | 事务 + 行锁，保证「同一物品仅一名被选定认领者」 |
+| 通过认领申请 | SQLite `BEGIN IMMEDIATE` 写事务内重新检查状态，加部分唯一索引，保证同一物品同时仅选定一人 |
 | 核销交接码 | `Idempotency-Key` + 唯一索引，保证不产生第二条交接记录 |
 | 驳回/关闭/取消 | 幂等：对已是目标状态的请求返回成功且不重复写操作记录 |
 

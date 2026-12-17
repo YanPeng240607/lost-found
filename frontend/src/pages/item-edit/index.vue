@@ -1,7 +1,7 @@
 <!--
   退回后修改发布（`/items/:id/edit`，需求 §5.1.3、V01）。
 
-  只有 `SENT_BACK` 状态可改（03-api §3.2 的 PATCH 校验），其它状态直接给出口返回详情。
+  只有 `SENT_BACK` 可编辑文字。`PENDING_AUDIT` 且未回填处理图时，允许继续传图。
   流转：`PATCH /items/:id` 保存 → `POST /items/:id/resubmit` 重新提交，回到待审核。
 
   涂抹确认口径：只是改文字不要求重新勾选；本次有新增/替换图片才要求重新勾选，
@@ -22,7 +22,7 @@
       </div>
     </section>
 
-    <section v-else-if="!isSentBack" class="item-edit__state">
+    <section v-else-if="!isSentBack && !resumePhotos" class="item-edit__state">
       <h1 class="item-edit__title">{{ MESSAGES.EDIT_TITLE }}</h1>
       <p class="item-edit__state-desc">{{ MESSAGES.EDIT_NOT_ALLOWED }}</p>
       <RouterLink class="item-edit__link" :to="detailRoute">{{ MESSAGES.EDIT_BACK_DETAIL }}</RouterLink>
@@ -30,7 +30,8 @@
 
     <template v-else>
       <header class="item-edit__head">
-        <h1 class="item-edit__title">{{ MESSAGES.EDIT_TITLE }}</h1>
+        <h1 class="item-edit__title">{{ resumePhotos ? MESSAGES.PUBLISH_RESUME : MESSAGES.EDIT_TITLE }}</h1>
+        <p v-if="resumePhotos" class="item-edit__hint">{{ MESSAGES.PUBLISH_RESUME_TIP }}</p>
       </header>
 
       <aside v-if="sendBackReason" class="item-edit__banner" role="status">
@@ -38,15 +39,15 @@
         <p class="item-edit__banner-text">{{ sendBackReason }}</p>
       </aside>
 
-      <form class="item-edit__form" novalidate @submit.prevent="save(false)">
-        <ItemFormFields v-model="fields">
+      <form class="item-edit__form" :inert="busy" novalidate @submit.prevent="save(resumePhotos)">
+        <ItemFormFields v-model="fields" :locked="resumePhotos">
           <section class="item-edit__images">
             <h2 class="item-edit__images-title">{{ MESSAGES.PUBLISH_SECTION_IMAGE }}</h2>
             <p class="item-edit__hint">{{ MESSAGES.EDIT_IMAGE_TIP }}</p>
 
             <ul v-if="keptImages.length" class="item-edit__uploaded">
               <li v-for="url in keptImages" :key="url" class="item-edit__uploaded-item">
-                <img class="item-edit__thumb" :src="url" :alt="MESSAGES.MASK_IMAGE_ALT" />
+                <img class="item-edit__thumb" v-item-image="url" :alt="MESSAGES.MASK_IMAGE_ALT" />
                 <button type="button" class="item-edit__link item-edit__link--danger" @click="removeImage(url)">
                   {{ MESSAGES.PUBLISH_IMAGE_DELETE }}
                 </button>
@@ -66,11 +67,11 @@
           <p v-else class="item-edit__hint">{{ MESSAGES.EDIT_IMAGE_TIP }}</p>
 
           <div class="item-edit__actions">
-            <button type="submit" class="item-edit__ghost" :disabled="busy">
+            <button v-if="!resumePhotos" type="submit" class="item-edit__ghost" :disabled="busy">
               {{ busy ? MESSAGES.EDIT_SAVING : MESSAGES.EDIT_SAVE }}
             </button>
             <button type="button" class="item-edit__submit" :disabled="busy" @click="save(true)">
-              {{ busy ? MESSAGES.EDIT_SAVING : MESSAGES.EDIT_RESUBMIT }}
+              {{ busy ? MESSAGES.EDIT_SAVING : resumePhotos ? MESSAGES.PUBLISH_SUBMIT : MESSAGES.EDIT_RESUBMIT }}
             </button>
           </div>
         </footer>
@@ -80,7 +81,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import ItemFormFields from '@/components/ItemFormFields.vue'
 import MaskEditorStep from '@/pages/mask-editor/index.vue'
@@ -111,6 +112,12 @@ const confirmed = ref(false)
 const busy = ref(false)
 
 const isSentBack = computed(() => detail.value?.itemStatus === ItemStatus.SENT_BACK)
+// 若上次建单后中断，仅补交图片。原单未回填前不在管理员审核列表中。
+const resumePhotos = computed(() =>
+  detail.value?.itemStatus === ItemStatus.PENDING_AUDIT &&
+  !!detail.value.hiddenFeature && !detail.value.coverImageUrl && !detail.value.images?.length,
+)
+watch(newDrafts, () => { confirmed.value = false })
 const sendBackReason = computed(() => detail.value?.sendBackReason ?? '')
 /** 已有图占名额，新增图不能超过总上限 */
 const remainingSlots = computed(() => Math.max(0, UPLOAD_MAX_COUNT - keptImages.value.length))
@@ -172,9 +179,15 @@ async function save(resubmit: boolean): Promise<void> {
     for (const draft of newDrafts.value) {
       if (!draft.masked) continue
       const { url } = await uploadItemImage(id, draft.masked, true)
-      images.push(url)
+      if (!images.includes(url)) images.push(url)
     }
 
+    if (resumePhotos.value) {
+      await updateItem(id, { images })
+      toast.success(MESSAGES.PUBLISH_SUCCESS)
+      void router.push(MY_ITEMS_ROUTE)
+      return
+    }
     const payload: UpdateItemPayload = {
       title: fields.value.title.trim(),
       category: fields.value.category,
@@ -185,6 +198,8 @@ async function save(resubmit: boolean): Promise<void> {
       images,
     }
     await updateItem(id, payload)
+    keptImages.value = images
+    newDrafts.value = []
 
     if (!resubmit) {
       toast.success(MESSAGES.EDIT_SAVED)

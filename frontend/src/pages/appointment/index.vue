@@ -297,7 +297,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
-import { RouterLink, useRoute } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 import StatusTag from '@/components/StatusTag.vue'
 import ReportDialog from '@/components/ReportDialog.vue'
 import {
@@ -308,13 +308,16 @@ import {
   fetchAppointments,
   rescheduleAppointment,
 } from '@/api/appointments'
+import { cancelClaim } from '@/api/claims'
 import { fetchItemDetail } from '@/api/items'
 import type { Appointment, ItemDetail } from '@/api/types'
 import {
+  MY_CLAIMS_ROUTE,
   APPOINTMENT_NOTE_MAX,
   APPOINTMENT_PLACE_MAX,
   APPOINTMENT_REASON_MAX,
   APPOINTMENT_REPLY_HOURS,
+  USE_MOCK,
 } from '@/constants/config'
 import { MESSAGES, formatAppointmentReplyHint, formatCharCount } from '@/constants/messages'
 import { AppointmentStatus, ClaimStatus, ItemStatus } from '@/constants/status'
@@ -335,6 +338,7 @@ type DialogKind = 'accept' | 'cancel' | 'abandon'
 type Action = 'propose' | 'reschedule' | 'accept' | 'cancel' | 'abandon'
 
 const route = useRoute()
+const router = useRouter()
 /** 路由参数可能是 string[]（重复段），统一收敛成单值 */
 const itemId = computed(() => {
   const raw = route.params.id
@@ -420,7 +424,7 @@ const abnormalHandoverId = computed(
 
 /** 只给双方、且已有交接单、且未提交异常时显示入口 */
 const canReportAbnormal = computed(
-  () => myRole.value !== 'other' && abnormalHandoverId.value > 0 && !disputed.value,
+  () => arrangeable.value && myRole.value !== 'other' && abnormalHandoverId.value > 0 && !disputed.value,
 )
 
 /** 按角色与状态给出可用操作；服务端仍会再校验一次，这里只负责不显示无效按钮 */
@@ -430,6 +434,9 @@ const actions = computed<Action[]>(() => {
   const state = current.value?.appointmentStatus
 
   if (canPropose.value) result.push('propose')
+  if (!USE_MOCK && !current.value && myRole.value === 'finder' && item.value?.myClaim?.claimStatus === ClaimStatus.SELECTED) {
+    result.push('abandon')
+  }
 
   if (current.value && (state === AppointmentStatus.PENDING_REPLY || state === AppointmentStatus.CONFIRMED)) {
     // 改约：双方都能提，新方案要对方接受才生效
@@ -450,7 +457,7 @@ const actions = computed<Action[]>(() => {
  * 没这个字段就说明还没生效，不给入口。
  */
 const handoverEntry = computed(() => {
-  const record = current.value
+  const record = list.value.find((row) => row.appointmentStatus === AppointmentStatus.CONFIRMED && row.handoverId)
   if (!record?.handoverId) return 0
   if (record.appointmentStatus !== AppointmentStatus.CONFIRMED) return 0
   // 核销后物品已归还，交接单只剩记录，不再给「去交接」的入口
@@ -600,7 +607,7 @@ function closeDialog(): void {
 async function confirmDialog(): Promise<void> {
   const kind = dialog.value
   const target = current.value
-  if (!kind || !target) return
+  if (!kind || (!target && kind !== 'abandon')) return
 
   if (kind !== 'accept') {
     const trimmed = reason.value.trim()
@@ -617,15 +624,23 @@ async function confirmDialog(): Promise<void> {
   submitting.value = true
   dialogError.value = ''
   try {
+    if (kind === 'abandon') {
+      const payload = { reason: reason.value.trim() }
+      if (target) await abandonAppointment(target.id, payload, { silent: true })
+      else if (item.value?.myClaim) await cancelClaim(item.value.myClaim.id, payload, { silent: true })
+      else return
+      toast.success(MESSAGES.APPOINTMENT_ABANDON_DONE)
+      dialog.value = null
+      await router.replace(MY_CLAIMS_ROUTE)
+      return
+    }
+    if (!target) return
     if (kind === 'accept') {
       await acceptAppointment(target.id, { silent: true })
       toast.success(MESSAGES.APPOINTMENT_ACCEPTED)
     } else if (kind === 'cancel') {
       await cancelAppointment(target.id, { reason: reason.value.trim() }, { silent: true })
       toast.success(MESSAGES.APPOINTMENT_CANCEL_DONE)
-    } else {
-      await abandonAppointment(target.id, { reason: reason.value.trim() }, { silent: true })
-      toast.success(MESSAGES.APPOINTMENT_ABANDON_DONE)
     }
     dialog.value = null
     reason.value = ''

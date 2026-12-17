@@ -1,3 +1,4 @@
+import { itemImage } from '@/api/item-image'
 import { createApp } from 'vue'
 import App from '@/App.vue'
 import router from '@/router'
@@ -15,4 +16,4 @@ setUnauthorizedHandler(() => {
   })
 })
 
-createApp(App).use(router).mount('#app')
+createApp(App).directive('item-image', itemImage).use(router).mount('#app')

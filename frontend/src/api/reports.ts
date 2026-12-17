@@ -12,6 +12,12 @@ import { http } from '@/utils/request'
 import type { RequestOptions } from '@/utils/request'
 import type { CreateReportPayload, Report } from './types'
 
+export function addStatement(reportId: number, description: string) {
+  return http.post<{ reportId: number; submittedAt: string }>(
+    `/reports/${reportId}/statement`, { description }, { silent: true },
+  )
+}
+
 /** 提交交接异常、虚假发布投诉、恶意拖延举报，说明与类型必填 */
 export function submitReport(
   payload: CreateReportPayload,

@@ -34,7 +34,7 @@
             <img
               v-if="claim.itemCoverImageUrl && !brokenCovers.has(claim.id)"
               class="my-claims__img"
-              :src="claim.itemCoverImageUrl"
+              v-item-image="claim.itemCoverImageUrl"
               :alt="claim.itemTitle || ''"
               loading="lazy"
               @error="markCoverBroken(claim.id)"
@@ -44,7 +44,10 @@
 
           <div class="my-claims__body">
             <div class="my-claims__row">
-              <RouterLink class="my-claims__item" :to="`/items/${claim.itemId}`">
+              <span v-if="claim.itemStatus && [ItemStatus.CLOSED, ItemStatus.CLOSED_ABNORMAL, ItemStatus.RETURNED].includes(claim.itemStatus) && claim.claimStatus !== ClaimStatus.COMPLETED">
+                {{ claim.itemTitle || MESSAGES.MY_CLAIMS_ITEM_GONE }}
+              </span>
+              <RouterLink v-else class="my-claims__item" :to="`/items/${claim.itemId}`">
                 {{ claim.itemTitle || MESSAGES.MY_CLAIMS_ITEM_GONE }}
               </RouterLink>
               <StatusTag :status="claim.claimStatus" kind="claim" />
@@ -84,7 +87,7 @@
             </div>
             <!-- 复核：每份被拒申请只有一次机会，已用过就不再给入口 -->
             <div
-              v-else-if="claim.claimStatus === ClaimStatus.REJECTED && !claim.appealedAt"
+              v-else-if="claim.claimStatus === ClaimStatus.REJECTED && !claim.appealedAt && (!claim.itemStatus || claim.itemStatus === ItemStatus.AVAILABLE)"
               class="my-claims__actions"
             >
               <button class="my-claims__btn" type="button" @click="startAppeal(claim.id)">
@@ -229,7 +232,7 @@ import {
   PAGE_SIZE_MAX,
 } from '@/constants/config'
 import { MESSAGES } from '@/constants/messages'
-import { ClaimStatus } from '@/constants/status'
+import { ClaimStatus, ItemStatus } from '@/constants/status'
 import { toast } from '@/utils/toast'
 import { ApiError } from '@/utils/request'
 import { formatDate, formatDateTime } from '@/utils/time'

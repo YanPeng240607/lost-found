@@ -91,6 +91,14 @@
 
           <div v-if="actionsFor(claim).length > 0" class="verify__actions">
             <button
+              v-if="actionsFor(claim).includes('cancel')"
+              class="verify__btn verify__btn--danger"
+              type="button"
+              @click="openDialog('cancel', claim)"
+            >
+              {{ MESSAGES.VERIFY_CANCEL_CLAIM }}
+            </button>
+            <button
               v-if="actionsFor(claim).includes('supplement')"
               class="verify__btn"
               type="button"
@@ -140,7 +148,7 @@
               class="verify__textarea"
               rows="3"
               :maxlength="CLAIM_REASON_MAX"
-              :placeholder="dialog.kind === 'supplement'
+              :placeholder="dialog.kind === 'cancel' ? MESSAGES.VERIFY_CANCEL_REASON : dialog.kind === 'supplement'
                 ? MESSAGES.VERIFY_SUPPLEMENT_PLACEHOLDER
                 : MESSAGES.VERIFY_REJECT_PLACEHOLDER"
               :disabled="submitting"
@@ -150,8 +158,12 @@
               <span class="verify__count">{{ formatCharCount(reason.length, CLAIM_REASON_MAX) }}</span>
             </span>
           </div>
-          <p v-if="reasonError" class="verify__error">{{ reasonError }}</p>
+          <label v-if="dialog.kind === 'cancel'" class="verify__dialog-text">
+            <input v-model="custody" type="checkbox" :disabled="submitting" />
+            {{ MESSAGES.VERIFY_CANCEL_CONFIRM }}
+          </label>
         </template>
+        <p v-if="reasonError" class="verify__error" role="alert">{{ reasonError }}</p>
 
         <div class="verify__dialog-actions">
           <button class="verify__btn" type="button" :disabled="submitting" @click="closeDialog">
@@ -175,17 +187,17 @@
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import StatusTag from '@/components/StatusTag.vue'
-import { approveClaim, fetchItemClaims, rejectClaim, requestClaimSupplement } from '@/api/claims'
+import { approveClaim, cancelClaim, fetchItemClaims, rejectClaim, requestClaimSupplement } from '@/api/claims'
 import { fetchItemDetail } from '@/api/items'
 import type { Claim, ItemDetail } from '@/api/types'
-import { CLAIM_REASON_MAX } from '@/constants/config'
+import { CLAIM_REASON_MAX, USE_MOCK } from '@/constants/config'
 import { MESSAGES, formatCharCount } from '@/constants/messages'
 import { ItemStatus, ClaimStatus } from '@/constants/status'
 import { ApiError } from '@/utils/request'
 import { formatDate, formatDateTime } from '@/utils/time'
 import { toast } from '@/utils/toast'
 
-type DialogKind = 'supplement' | 'approve' | 'reject'
+type DialogKind = 'supplement' | 'approve' | 'reject' | 'cancel'
 
 interface DialogState {
   kind: DialogKind
@@ -206,6 +218,7 @@ const errorText = ref('')
 
 const dialog = ref<DialogState | null>(null)
 const reason = ref('')
+const custody = ref(false)
 const reasonError = ref('')
 const submitting = ref(false)
 
@@ -231,6 +244,9 @@ const canArrange = computed(
 
 /** 三颗按钮按 04-status.md §4 的白名单给，不在这里自由发挥 */
 function actionsFor(claim: Claim): DialogKind[] {
+  if (!USE_MOCK && canArrange.value && !item.value?.handoverDisputed && claim.claimStatus === ClaimStatus.SELECTED) {
+    return ['cancel']
+  }
   if (!canOperate.value) return []
   if (claim.claimStatus === ClaimStatus.PENDING_VERIFY) return ['supplement', 'approve', 'reject']
   // 待补充必须先补充回到待核验才能通过，这里只留「拒绝」
@@ -240,6 +256,7 @@ function actionsFor(claim: Claim): DialogKind[] {
 
 const dialogTitle = computed(() => {
   if (!dialog.value) return ''
+  if (dialog.value.kind === 'cancel') return MESSAGES.VERIFY_CANCEL_CLAIM
   if (dialog.value.kind === 'approve') return MESSAGES.VERIFY_CONFIRM_APPROVE_TITLE
   if (dialog.value.kind === 'supplement') return MESSAGES.VERIFY_SUPPLEMENT_TITLE
   return MESSAGES.VERIFY_REJECT_TITLE
@@ -271,6 +288,7 @@ async function load(): Promise<void> {
 
 function openDialog(kind: DialogKind, claim: Claim): void {
   dialog.value = { kind, claim }
+  custody.value = false
   reason.value = ''
   reasonError.value = ''
 }
@@ -286,6 +304,10 @@ function closeDialog(): void {
 async function onConfirm(): Promise<void> {
   if (!dialog.value) return
   const current = dialog.value
+  if (current.kind === 'cancel' && !custody.value) {
+    reasonError.value = '请先核实物品仍在手中。若可能已经交出，请上报交接异常。'
+    return
+  }
 
   if (current.kind !== 'approve') {
     const trimmed = reason.value.trim()
@@ -302,7 +324,10 @@ async function onConfirm(): Promise<void> {
   submitting.value = true
   reasonError.value = ''
   try {
-    if (current.kind === 'approve') {
+    if (current.kind === 'cancel') {
+      await cancelClaim(current.claim.id, { reason: reason.value.trim(), custodyConfirmed: custody.value }, { silent: true })
+      toast.success(MESSAGES.VERIFY_CANCEL_DONE)
+    } else if (current.kind === 'approve') {
       const updated = await approveClaim(current.claim.id, { silent: true })
       applyUpdated(updated)
       toast.success(MESSAGES.VERIFY_APPROVED)

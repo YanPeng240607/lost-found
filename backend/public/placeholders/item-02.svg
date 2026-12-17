@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="768" height="576" viewBox="0 0 320 240">
+  <title>长柄伞 · 合成演示图</title>
+  <defs>
+    <linearGradient id="paper" x2="0.78" y2="1">
+      <stop stop-color="#faf1dd"/><stop offset="1" stop-color="#e9d5af"/>
+    </linearGradient>
+    <linearGradient id="body" x1="0" x2=".88" y2="1">
+      <stop stop-color="#446eb1"/><stop offset="1" stop-color="#14294e"/>
+    </linearGradient>
+    <linearGradient id="metal" x2="1" y2=".35">
+      <stop stop-color="#768696"/><stop offset=".19" stop-color="#dfe8ee"/><stop offset=".43" stop-color="#fff"/>
+      <stop offset=".82" stop-color="#bbc5d0"/><stop offset="1" stop-color="#8f9daf"/>
+    </linearGradient>
+    <radialGradient id="shadow"><stop stop-color="#152d46" stop-opacity=".22"/><stop offset="1" stop-color="#24394c" stop-opacity="0"/></radialGradient>
+  </defs>
+  <path fill="url(#paper)" d="M0 0h320v240H0z"/>
+  <path fill="#fff" fill-opacity=".12" d="M0 0H220L0 168zM319 75v164H100z"/>
+  <ellipse fill="url(#shadow)" cx="162" cy="198" rx="95" ry="13"/>
+  <g transform="rotate(-34 160 120)" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M160 41v147q0 21 15 21t15-15" fill="none" stroke="#92623e" stroke-width="10"/>
+    <path d="M162 176v13q0 15 13 16t12-13" fill="none" stroke="#ce9665" stroke-width="3"/>
+    <path d="M160 20v20" stroke="#30465c" stroke-width="6"/>
+    <path d="M160 32q-17 65-32 131l16-7 12 13 12-11 18 9q-5-76-26-135" fill="url(#body)"/>
+    <path d="M160 33l-16 123 12 13zm0 0 8 125 18 9z" fill="#122540" opacity=".54"/>
+    <rect x="135" y="116" width="49" height="13" rx="4" fill="#6d87a9"/>
+    <circle cx="169" cy="122" r="3" fill="#d7c6a4"/>
+  </g>
+</svg>

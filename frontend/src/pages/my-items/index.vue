@@ -62,7 +62,7 @@
             <img
               v-if="item.coverImageUrl && !brokenCovers.has(item.id)"
               class="my-items__img"
-              :src="item.coverImageUrl"
+              v-item-image="item.coverImageUrl"
               :alt="item.title"
               loading="lazy"
               @error="markCoverBroken(item.id)"
@@ -75,7 +75,8 @@
               <RouterLink class="my-items__name" :to="`/items/${item.id}`">
                 {{ item.title }}
               </RouterLink>
-              <StatusTag :status="item.itemStatus" kind="item" />
+              <StatusTag v-if="!needsImages(item)" :status="item.itemStatus" kind="item" />
+              <span v-else class="my-items__reason">{{ MESSAGES.PUBLISH_RESUME_TIP }}</span>
             </div>
 
             <dl class="my-items__meta">
@@ -105,11 +106,11 @@
 
             <div class="my-items__actions">
               <RouterLink
-                v-if="item.itemStatus === ItemStatus.SENT_BACK"
+                v-if="item.itemStatus === ItemStatus.SENT_BACK || needsImages(item)"
                 class="my-items__btn my-items__btn--primary"
                 :to="`/items/${item.id}/edit`"
               >
-                {{ MESSAGES.MY_ITEMS_EDIT }}
+                {{ needsImages(item) ? MESSAGES.PUBLISH_RESUME : MESSAGES.MY_ITEMS_EDIT }}
               </RouterLink>
 
               <RouterLink
@@ -186,6 +187,10 @@ import { ApiError } from '@/utils/request'
 import { formatDate, formatDateTime } from '@/utils/time'
 import { toast } from '@/utils/toast'
 
+function needsImages(item: MyItemSummary): boolean {
+  return item.itemStatus === ItemStatus.PENDING_AUDIT && !item.coverImageUrl
+}
+
 /**
  * 筛选项：按「审核中 / 可认领 / 认领中 / 待交接 / 已结束」组织。
  * 「已结束」把三个终态合成一项，一次请求取回，避免逐个状态各点一次。
@@ -247,6 +252,7 @@ function markCoverBroken(id: number): void {
 /** 有没有收到的申请：认领中、待交接与三个终态都可能留有申请记录 */
 function hasClaims(item: MyItemSummary): boolean {
   return (
+    item.itemStatus === ItemStatus.AVAILABLE ||
     item.itemStatus === ItemStatus.CLAIMING ||
     item.itemStatus === ItemStatus.PENDING_HANDOVER ||
     item.itemStatus === ItemStatus.RETURNED ||
@@ -257,6 +263,7 @@ function hasClaims(item: MyItemSummary): boolean {
 
 /** 与详情页同口径：只有还能继续推进的状态给关闭入口，终态不复给 */
 function canClose(item: MyItemSummary): boolean {
+  if (item.handoverDisputed) return false
   return (
     item.itemStatus === ItemStatus.AVAILABLE ||
     item.itemStatus === ItemStatus.CLAIMING ||

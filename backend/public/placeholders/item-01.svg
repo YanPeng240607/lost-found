@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="768" height="576" viewBox="0 0 320 240">
+  <title>双肩包 · 合成演示图</title>
+  <defs>
+    <linearGradient id="paper" x2="0.78" y2="1">
+      <stop stop-color="#eaf2ff"/><stop offset="1" stop-color="#c6d9f4"/>
+    </linearGradient>
+    <linearGradient id="body" x1="0" x2=".88" y2="1">
+      <stop stop-color="#496793"/><stop offset="1" stop-color="#152a4b"/>
+    </linearGradient>
+    <linearGradient id="metal" x2="1" y2=".35">
+      <stop stop-color="#768696"/><stop offset=".19" stop-color="#dfe8ee"/><stop offset=".43" stop-color="#fff"/>
+      <stop offset=".82" stop-color="#bbc5d0"/><stop offset="1" stop-color="#8f9daf"/>
+    </linearGradient>
+    <radialGradient id="shadow"><stop stop-color="#152d46" stop-opacity=".22"/><stop offset="1" stop-color="#24394c" stop-opacity="0"/></radialGradient>
+  </defs>
+  <path fill="url(#paper)" d="M0 0h320v240H0z"/>
+  <path fill="#fff" fill-opacity=".12" d="M0 0H220L0 168zM319 75v164H100z"/>
+  <ellipse fill="url(#shadow)" cx="162" cy="202" rx="95" ry="13"/>
+  <g transform="rotate(-7 160 120)" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M137 58q0-40 45 0M105 96Q76 124 99 177M209 96q36 36 11 81" fill="none" stroke="#1d324d" stroke-width="11"/>
+    <path fill="#162947" d="M97 96q0-48 63-48t63 48v82q0 19-19 19h-88q-19 0-19-19z"/>
+    <rect x="102" y="53" width="116" height="139" rx="43" fill="url(#body)"/>
+    <path d="M111 119V96q0-36 49-36t49 36v23" fill="none" stroke="#91acd3" stroke-width="2.5"/>
+    <rect x="148" y="78" width="24" height="26" rx="5" transform="rotate(45 160 91)" fill="#d5a676"/>
+    <path d="M156 86v10m8-10v10" stroke="#966733" stroke-width="2.5"/>
+    <rect x="111" y="123" width="99" height="60" rx="13" fill="#142640"/>
+    <rect x="111" y="119" width="98" height="60" rx="13" fill="url(#body)"/>
+    <path d="M119 137h82" stroke="#121e32" stroke-width="3"/>
+    <path d="M187 138v8" stroke="url(#metal)" stroke-width="5"/>
+    <circle cx="187" cy="152" r="6" fill="#f8ac49"/>
+  </g>
+</svg>
