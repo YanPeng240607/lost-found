@@ -1,0 +1,14 @@
+{
+  "seed1": {
+    "id": 1,
+    "title": "藏蓝色双肩包",
+    "item_status": "PENDING_AUDIT",
+    "hidden_feature": "内袋有蓝色书签"
+  },
+  "seed2": {
+    "id": 2,
+    "title": "深蓝长柄伞",
+    "item_status": "SENT_BACK",
+    "send_back_reason": "请补充大致拾得位置，并检查伞柄处的姓名是否已遮挡"
+  }
+}

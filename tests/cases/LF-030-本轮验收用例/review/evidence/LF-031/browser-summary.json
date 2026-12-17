@@ -1,0 +1,63 @@
+{
+  "task": "LF-031-BROWSER",
+  "browser": true,
+  "results": [
+    {
+      "ac": "V01-AC1-UI",
+      "status": "PASS",
+      "detail": "{\"hasPublic\":true,\"hasHidden\":true,\"hasPickupTip\":true}",
+      "extra": null
+    },
+    {
+      "ac": "V01-AC2",
+      "status": "PASS",
+      "detail": "touch+brush(20->28)+undo+reset+preview; blur=false ocr=false mosaicLabels=0 (spec allows solid OR mosaic; impl=solid)",
+      "extra": null
+    },
+    {
+      "ac": "V01-AC3",
+      "status": "PASS",
+      "detail": "confirmText=1 blocked=true createCode=0 uploads=1 onlyProcessed=true",
+      "extra": {
+        "uploadBodies": [
+          {
+            "url": "http://127.0.0.1:3000/api/v1/items/14/images",
+            "hasPrivateName": false,
+            "hasConfirmTrue": true,
+            "size": 32592
+          }
+        ],
+        "createJson": {
+          "code": 0,
+          "message": "ok",
+          "data": {
+            "id": 14,
+            "title": "LF031浏览器涂抹验收包",
+            "category": "生活用品",
+            "pickupPlace": "理科楼大厅",
+            "pickupDate": "2026-12-16",
+            "description": "黑色双肩包，侧面有反光条。",
+            "itemStatus": "PENDING_AUDIT",
+            "coverImageUrl": null,
+            "createdAt": "2026-12-17T22:32:37.967+08:00",
+            "publisherId": 2,
+            "images": [],
+            "hiddenFeature": "夹层有蓝色校徽钥匙扣",
+            "sendBackReason": null,
+            "closeReason": null,
+            "publisherDeclaredReturned": false,
+            "custodyConfirmed": true,
+            "handoverId": null,
+            "handoverDisputed": false
+          },
+          "traceId": "20261217-223237-dcff1514aa9c74e0"
+        }
+      }
+    }
+  ],
+  "counts": {
+    "PASS": 3,
+    "FAIL": 0,
+    "BLOCKED": 0
+  }
+}

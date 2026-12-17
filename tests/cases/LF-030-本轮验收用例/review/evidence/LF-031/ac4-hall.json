@@ -1,0 +1,13 @@
+{
+  "dbStatus": "PENDING_AUDIT",
+  "inHall": false,
+  "hallIds": [
+    12,
+    11,
+    7,
+    6,
+    5,
+    4,
+    3
+  ]
+}
