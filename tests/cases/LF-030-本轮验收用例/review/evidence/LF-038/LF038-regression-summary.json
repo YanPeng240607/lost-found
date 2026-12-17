@@ -1,0 +1,39 @@
+{
+  "task": "LF-038",
+  "productSutSha": "8a5874b1a7a1450cdd34a0dd7336df19d3ef2e0c",
+  "base": "http://127.0.0.1:3000",
+  "dbPath": "/tmp/lf038-1797520479.db",
+  "results": [
+    {
+      "ac": "LF038-SMOKE",
+      "status": "PASS",
+      "detail": "health=up hall=7 logins=ok",
+      "extra": null
+    },
+    {
+      "ac": "LF038-KEY-REGRESSION",
+      "status": "PASS",
+      "detail": "SEQ04+隐私+选定唯一+固定原文+争议非归还",
+      "extra": null
+    },
+    {
+      "ac": "LF038-AC-MATRIX",
+      "status": "PASS",
+      "detail": "acs.json 36 ACs bound; missingEvidence=0",
+      "extra": null
+    },
+    {
+      "ac": "LF038-PRODUCT-SUT",
+      "status": "PASS",
+      "detail": "backend/frontend/database/shared/start-demo identical to 8a5874b1a7a1450cdd34a0dd7336df19d3ef2e0c",
+      "extra": null
+    }
+  ],
+  "matrixCount": 36,
+  "matrixMissing": 0,
+  "counts": {
+    "PASS": 4,
+    "FAIL": 0,
+    "BLOCKED": 0
+  }
+}

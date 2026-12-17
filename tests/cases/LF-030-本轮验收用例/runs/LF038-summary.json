@@ -1,0 +1,39 @@
+{
+  "task": "LF-038",
+  "case": "最终回归复验与验收记录签收",
+  "executedAt": "2026-12-17 23:15:03 +0800",
+  "productSutSha": "8a5874b1a7a1450cdd34a0dd7336df19d3ef2e0c",
+  "baseUrl": "http://127.0.0.1:3000",
+  "dbPath": "/tmp/lf038-1797520479.db",
+  "node": "v24.24.0",
+  "selfReview": {
+    "ok": true,
+    "acCount": 36
+  },
+  "verifyApiDb": {
+    "failed": 0,
+    "sutSha": "8a5874b1a7a1450cdd34a0dd7336df19d3ef2e0c"
+  },
+  "regression": {
+    "PASS": 4,
+    "FAIL": 0
+  },
+  "acs": {
+    "total": 36,
+    "PASS": 36,
+    "FAIL": 0,
+    "BLOCKED": 0
+  },
+  "checksAcrossLF031to038": {
+    "PASS": 89,
+    "FAIL": 0
+  },
+  "signOffRecommendation": "R1: approve V01–V06 + §7.2 for candidate 8a5874b; do not claim LF-051/main merge/LF-060/LF-061 done",
+  "pendingExternal": [
+    "LF-051",
+    "dev→main merge",
+    "LF-060",
+    "LF-061"
+  ],
+  "blockingDefects": []
+}

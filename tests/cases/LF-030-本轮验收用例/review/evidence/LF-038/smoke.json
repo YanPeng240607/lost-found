@@ -1,0 +1,17 @@
+{
+  "health": {
+    "code": 0,
+    "message": "ok",
+    "data": {
+      "status": "up"
+    },
+    "traceId": "20261217-231444-853e4eb6d6d21e67"
+  },
+  "hallCount": 7,
+  "logins": {
+    "li": true,
+    "wang": true,
+    "chen": true,
+    "admin": true
+  }
+}
