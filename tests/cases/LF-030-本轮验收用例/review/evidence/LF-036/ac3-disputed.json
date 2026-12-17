@@ -1,0 +1,58 @@
+{
+  "detail": {
+    "code": 0,
+    "message": "ok",
+    "data": {
+      "id": 2,
+      "itemId": 7,
+      "claimId": 8,
+      "appointmentId": 3,
+      "publisherId": 2,
+      "applicantId": 3,
+      "itemTitle": "金属钥匙串",
+      "startedAt": null,
+      "redeemedAt": null,
+      "disputedAt": "2026-12-17T23:02:36.275+08:00",
+      "createdAt": "2026-12-17T23:02:36.275+08:00",
+      "place": "图书馆一楼服务台旁",
+      "startAt": "2026-12-17T23:00:00.000+08:00",
+      "endAt": "2026-12-17T23:59:59.999+08:00",
+      "itemStatus": "PENDING_HANDOVER",
+      "claimStatus": "SELECTED",
+      "redeemedBy": null
+    },
+    "traceId": "20261217-230236-d74881935d8c3e73"
+  },
+  "item7": {
+    "id": 7,
+    "item_status": "PENDING_HANDOVER",
+    "custody_confirmed": 0
+  },
+  "ho2": {
+    "id": 2,
+    "disputed_at": "2026-12-17T15:02:36.275Z",
+    "redeemed_at": null,
+    "voided_at": null
+  },
+  "cancel": {
+    "code": 30006,
+    "message": "交接存在未决争议，请等待管理员核查",
+    "data": null,
+    "traceId": "20261217-230236-42b50b741f34edc9"
+  },
+  "itemAfter": {
+    "id": 7,
+    "item_status": "PENDING_HANDOVER"
+  },
+  "auditKeys": [
+    "item",
+    "handover",
+    "claims",
+    "appointments",
+    "reports",
+    "logs"
+  ],
+  "hasLogs": true,
+  "hasAppts": true,
+  "hasReports": true
+}

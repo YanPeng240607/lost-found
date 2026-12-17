@@ -1,0 +1,394 @@
+{
+  "item10": {
+    "id": 10,
+    "item_status": "CLOSED_ABNORMAL",
+    "close_reason": "双方说法不一致，现有材料无法确认交付"
+  },
+  "force": {
+    "code": 10002,
+    "message": "更正只能追加终态说明，不允许指定新的物品状态",
+    "data": null,
+    "traceId": "20261217-230236-8f98400a479b3560"
+  },
+  "itemAfterForce": {
+    "id": 10,
+    "item_status": "CLOSED_ABNORMAL"
+  },
+  "logsBefore": [
+    {
+      "id": 27,
+      "action": "CREATE",
+      "to_status": "PENDING_AUDIT",
+      "reason": "创建拾物信息，等待图片回填"
+    },
+    {
+      "id": 28,
+      "action": "ATTACH_IMAGES",
+      "to_status": null,
+      "reason": "完成处理图回填"
+    },
+    {
+      "id": 29,
+      "action": "AUDIT_APPROVE",
+      "to_status": "AVAILABLE",
+      "reason": "内容及隐私审核通过"
+    },
+    {
+      "id": 83,
+      "action": "APPROVE_CLAIM",
+      "to_status": "CLAIMING",
+      "reason": "已选定一名认领者，等待预约"
+    },
+    {
+      "id": 86,
+      "action": "ACCEPT_APPOINTMENT",
+      "to_status": "PENDING_HANDOVER",
+      "reason": "预约生效，等待当面交接"
+    },
+    {
+      "id": 94,
+      "action": "CLOSE_ABNORMAL",
+      "to_status": "CLOSED_ABNORMAL",
+      "reason": "双方说法不一致，现有材料无法确认交付"
+    }
+  ],
+  "logsAfter": [
+    {
+      "id": 27,
+      "action": "CREATE",
+      "to_status": "PENDING_AUDIT",
+      "reason": "创建拾物信息，等待图片回填"
+    },
+    {
+      "id": 28,
+      "action": "ATTACH_IMAGES",
+      "to_status": null,
+      "reason": "完成处理图回填"
+    },
+    {
+      "id": 29,
+      "action": "AUDIT_APPROVE",
+      "to_status": "AVAILABLE",
+      "reason": "内容及隐私审核通过"
+    },
+    {
+      "id": 83,
+      "action": "APPROVE_CLAIM",
+      "to_status": "CLAIMING",
+      "reason": "已选定一名认领者，等待预约"
+    },
+    {
+      "id": 86,
+      "action": "ACCEPT_APPOINTMENT",
+      "to_status": "PENDING_HANDOVER",
+      "reason": "预约生效，等待当面交接"
+    },
+    {
+      "id": 94,
+      "action": "CLOSE_ABNORMAL",
+      "to_status": "CLOSED_ABNORMAL",
+      "reason": "双方说法不一致，现有材料无法确认交付"
+    }
+  ],
+  "audit": {
+    "code": 0,
+    "message": "ok",
+    "data": {
+      "item": {
+        "id": 10,
+        "title": "头戴式耳机",
+        "category": "数码产品",
+        "pickupPlace": "大学生活动中心",
+        "pickupDate": "2026-12-13",
+        "description": "深色耳罩，可折叠收纳。",
+        "itemStatus": "CLOSED_ABNORMAL",
+        "coverImageUrl": "/uploads/items/10_demo.jpg",
+        "createdAt": "2026-12-17T23:02:36.259+08:00",
+        "publisherId": 5,
+        "images": [
+          "/uploads/items/10_demo.jpg"
+        ],
+        "hiddenFeature": "头梁内侧有刻字",
+        "sendBackReason": null,
+        "closeReason": "双方说法不一致，现有材料无法确认交付",
+        "publisherDeclaredReturned": false,
+        "custodyConfirmed": false,
+        "publisherName": "小周"
+      },
+      "handover": null,
+      "claims": [
+        {
+          "id": 12,
+          "itemId": 10,
+          "applicantId": 2,
+          "applicantName": "小李",
+          "lostDate": "2026-12-10",
+          "lostPlace": "大学生活动中心",
+          "description": "头梁内侧有刻字",
+          "claimStatus": "ENDED",
+          "supplementReason": null,
+          "rejectReason": null,
+          "endReason": "管理员异常关闭，未认定归还。",
+          "appealedAt": null,
+          "appealReason": null,
+          "completedAt": null,
+          "createdAt": "2026-12-17T23:02:36.286+08:00"
+        }
+      ],
+      "appointments": [
+        {
+          "id": 5,
+          "itemId": 10,
+          "claimId": 12,
+          "publisherId": 5,
+          "applicantId": 2,
+          "proposerId": 5,
+          "itemTitle": "头戴式耳机",
+          "startAt": "2026-12-17T23:00:00.000+08:00",
+          "endAt": "2026-12-17T23:59:59.999+08:00",
+          "place": "图书馆一楼服务台旁",
+          "note": "请带上能证明归属的材料",
+          "appointmentStatus": "CANCELLED",
+          "createdAt": "2026-12-17T23:02:36.287+08:00",
+          "cancelReason": "管理员异常关闭，未认定归还。"
+        }
+      ],
+      "reports": [
+        {
+          "id": 2,
+          "reportType": "HANDOVER_ABNORMAL",
+          "itemId": 10,
+          "claimId": 12,
+          "handoverId": 4,
+          "abnormalReason": "OTHER",
+          "description": "双方对是否交付说法不一致，请核查。",
+          "reporterId": 5,
+          "reporterName": "小周",
+          "statement": null,
+          "statementAt": null,
+          "peerId": 2,
+          "peerName": "小李",
+          "createdAt": "2026-12-17T23:02:36.292+08:00",
+          "handled": true,
+          "handledAt": "2026-12-17T23:02:36.293+08:00",
+          "handleAction": "MARK_DISPUTED",
+          "handleReason": "证据不足，保留争议记录",
+          "restrictedUserId": null
+        }
+      ],
+      "logs": [
+        {
+          "id": 27,
+          "entityType": "ITEM",
+          "entityId": 10,
+          "itemId": 10,
+          "action": "CREATE",
+          "fromStatus": null,
+          "toStatus": "PENDING_AUDIT",
+          "operatorId": 5,
+          "operatorName": "小周",
+          "reason": "创建拾物信息，等待图片回填",
+          "createdAt": "2026-12-17T23:02:36.259+08:00"
+        },
+        {
+          "id": 28,
+          "entityType": "ITEM",
+          "entityId": 10,
+          "itemId": 10,
+          "action": "ATTACH_IMAGES",
+          "fromStatus": null,
+          "toStatus": null,
+          "operatorId": 5,
+          "operatorName": "小周",
+          "reason": "完成处理图回填",
+          "createdAt": "2026-12-17T23:02:36.260+08:00"
+        },
+        {
+          "id": 29,
+          "entityType": "ITEM",
+          "entityId": 10,
+          "itemId": 10,
+          "action": "AUDIT_APPROVE",
+          "fromStatus": "PENDING_AUDIT",
+          "toStatus": "AVAILABLE",
+          "operatorId": 1,
+          "operatorName": "管理员",
+          "reason": "内容及隐私审核通过",
+          "createdAt": "2026-12-17T23:02:36.260+08:00"
+        },
+        {
+          "id": 81,
+          "entityType": "CLAIM",
+          "entityId": 12,
+          "action": "CREATE",
+          "fromStatus": null,
+          "toStatus": "PENDING_VERIFY",
+          "operatorId": 2,
+          "operatorName": "小李",
+          "reason": "提交认领申请",
+          "createdAt": "2026-12-17T23:02:36.286+08:00"
+        },
+        {
+          "id": 82,
+          "entityType": "CLAIM",
+          "entityId": 12,
+          "action": "APPROVE",
+          "fromStatus": "PENDING_VERIFY",
+          "toStatus": "SELECTED",
+          "operatorId": 5,
+          "operatorName": "小周",
+          "reason": "对照实物核验通过",
+          "createdAt": "2026-12-17T23:02:36.286+08:00"
+        },
+        {
+          "id": 83,
+          "entityType": "ITEM",
+          "entityId": 10,
+          "itemId": 10,
+          "action": "APPROVE_CLAIM",
+          "fromStatus": "AVAILABLE",
+          "toStatus": "CLAIMING",
+          "operatorId": 5,
+          "operatorName": "小周",
+          "reason": "已选定一名认领者，等待预约",
+          "createdAt": "2026-12-17T23:02:36.286+08:00"
+        },
+        {
+          "id": 84,
+          "entityType": "APPOINTMENT",
+          "entityId": 5,
+          "action": "CREATE",
+          "fromStatus": null,
+          "toStatus": "PENDING_REPLY",
+          "operatorId": 5,
+          "operatorName": "小周",
+          "reason": "等待对方确认预约方案",
+          "createdAt": "2026-12-17T23:02:36.287+08:00"
+        },
+        {
+          "id": 85,
+          "entityType": "APPOINTMENT",
+          "entityId": 5,
+          "action": "ACCEPT",
+          "fromStatus": "PENDING_REPLY",
+          "toStatus": "CONFIRMED",
+          "operatorId": 2,
+          "operatorName": "小李",
+          "reason": "对方接受预约",
+          "createdAt": "2026-12-17T23:02:36.288+08:00"
+        },
+        {
+          "id": 86,
+          "entityType": "ITEM",
+          "entityId": 10,
+          "itemId": 10,
+          "action": "ACCEPT_APPOINTMENT",
+          "fromStatus": "CLAIMING",
+          "toStatus": "PENDING_HANDOVER",
+          "operatorId": 2,
+          "operatorName": "小李",
+          "reason": "预约生效，等待当面交接",
+          "createdAt": "2026-12-17T23:02:36.288+08:00"
+        },
+        {
+          "id": 87,
+          "entityType": "HANDOVER",
+          "entityId": 4,
+          "action": "CREATE",
+          "fromStatus": null,
+          "toStatus": null,
+          "operatorId": 2,
+          "operatorName": "小李",
+          "reason": "双方确认预约，创建交接单",
+          "createdAt": "2026-12-17T23:02:36.288+08:00"
+        },
+        {
+          "id": 88,
+          "entityType": "HANDOVER",
+          "entityId": 4,
+          "action": "FREEZE",
+          "fromStatus": null,
+          "toStatus": null,
+          "operatorId": 5,
+          "operatorName": "小周",
+          "reason": "当事人提交异常，暂时冻结交接",
+          "createdAt": "2026-12-17T23:02:36.292+08:00"
+        },
+        {
+          "id": 89,
+          "entityType": "REPORT",
+          "entityId": 2,
+          "action": "CREATE",
+          "fromStatus": null,
+          "toStatus": "OPEN",
+          "operatorId": 5,
+          "operatorName": "小周",
+          "reason": "提交举报或交接异常",
+          "createdAt": "2026-12-17T23:02:36.292+08:00"
+        },
+        {
+          "id": 90,
+          "entityType": "REPORT",
+          "entityId": 2,
+          "action": "MARK_DISPUTED",
+          "fromStatus": "OPEN",
+          "toStatus": "HANDLED",
+          "operatorId": 1,
+          "operatorName": "管理员",
+          "reason": "证据不足，保留争议记录",
+          "createdAt": "2026-12-17T23:02:36.293+08:00"
+        },
+        {
+          "id": 91,
+          "entityType": "CLAIM",
+          "entityId": 12,
+          "action": "END_BY_CLOSE",
+          "fromStatus": "SELECTED",
+          "toStatus": "ENDED",
+          "operatorId": 1,
+          "operatorName": "管理员",
+          "reason": "管理员异常关闭，未认定归还。",
+          "createdAt": "2026-12-17T23:02:36.294+08:00"
+        },
+        {
+          "id": 92,
+          "entityType": "APPOINTMENT",
+          "entityId": 5,
+          "action": "CANCEL",
+          "fromStatus": "CONFIRMED",
+          "toStatus": "CANCELLED",
+          "operatorId": 1,
+          "operatorName": "管理员",
+          "reason": "管理员异常关闭，未认定归还。",
+          "createdAt": "2026-12-17T23:02:36.294+08:00"
+        },
+        {
+          "id": 93,
+          "entityType": "HANDOVER",
+          "entityId": 4,
+          "action": "VOID",
+          "fromStatus": null,
+          "toStatus": null,
+          "operatorId": 1,
+          "operatorName": "管理员",
+          "reason": "管理员异常关闭，未认定归还。",
+          "createdAt": "2026-12-17T23:02:36.294+08:00"
+        },
+        {
+          "id": 94,
+          "entityType": "ITEM",
+          "entityId": 10,
+          "itemId": 10,
+          "action": "CLOSE_ABNORMAL",
+          "fromStatus": "PENDING_HANDOVER",
+          "toStatus": "CLOSED_ABNORMAL",
+          "operatorId": 1,
+          "operatorName": "管理员",
+          "reason": "双方说法不一致，现有材料无法确认交付",
+          "createdAt": "2026-12-17T23:02:36.294+08:00"
+        }
+      ]
+    },
+    "traceId": "20261217-230236-75acc32dc349503b"
+  }
+}

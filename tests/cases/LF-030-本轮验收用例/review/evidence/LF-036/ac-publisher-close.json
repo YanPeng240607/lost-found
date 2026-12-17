@@ -1,0 +1,44 @@
+{
+  "item9": {
+    "id": 9,
+    "item_status": "CLOSED",
+    "close_reason": "线下已归还（发布者声明）",
+    "publisher_declared_returned": 1
+  },
+  "closed": {
+    "code": 0,
+    "message": "ok",
+    "data": {
+      "id": 14,
+      "title": "LF036关闭声明测物",
+      "category": "生活用品",
+      "pickupPlace": "食堂",
+      "pickupDate": "2026-12-12",
+      "description": "用于发布者声明关闭",
+      "itemStatus": "CLOSED",
+      "coverImageUrl": "/uploads/items/14_b9dba8c9-c2db-4b8a-8353-8f6bbd0d43f0.jpg",
+      "createdAt": "2026-12-17T23:02:36.907+08:00",
+      "publisherId": 2,
+      "images": [
+        "/uploads/items/14_b9dba8c9-c2db-4b8a-8353-8f6bbd0d43f0.jpg"
+      ],
+      "hiddenFeature": "底部贴纸 LF036-CLOSE",
+      "sendBackReason": null,
+      "closeReason": "线下已归还（发布者声明），已当面交还失主",
+      "publisherDeclaredReturned": true,
+      "custodyConfirmed": false,
+      "handoverId": null,
+      "handoverDisputed": false
+    },
+    "traceId": "20261217-230236-6e80b4bc2a125292"
+  },
+  "closedRow": {
+    "id": 14,
+    "item_status": "CLOSED",
+    "close_reason": "线下已归还（发布者声明），已当面交还失主",
+    "publisher_declared_returned": 1
+  },
+  "platformRedeemReason": {
+    "reason": "平台核销完成"
+  }
+}

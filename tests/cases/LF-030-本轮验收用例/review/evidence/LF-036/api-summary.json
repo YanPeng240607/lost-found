@@ -1,0 +1,67 @@
+{
+  "task": "LF-036-API",
+  "sutSha": "2d6a7e2146091d1ed27379ed57826c0049530987",
+  "base": "http://127.0.0.1:3000",
+  "dbPath": "/tmp/lf036-1797519753.db",
+  "results": [
+    {
+      "ac": "V06-AC2-REGEN",
+      "status": "PASS",
+      "detail": "旧码核销=30004 codesDiffer=true",
+      "extra": null
+    },
+    {
+      "ac": "V06-AC1",
+      "status": "PASS",
+      "detail": "同 key 幂等且仅一条核销; redeemedRows=1 item=RETURNED",
+      "extra": null
+    },
+    {
+      "ac": "V06-AC2-AFTER-SUCCESS",
+      "status": "PASS",
+      "detail": "成功后再核销 code=30005 (expect 30005)",
+      "extra": null
+    },
+    {
+      "ac": "V06-SEQ02",
+      "status": "PASS",
+      "detail": "SEQ-02 同 key 一致 / 换 key→30005",
+      "extra": null
+    },
+    {
+      "ac": "V06-AC2-30009",
+      "status": "PASS",
+      "detail": "次数用尽 code=30009 regen=0",
+      "extra": null
+    },
+    {
+      "ac": "V06-AC3",
+      "status": "PASS",
+      "detail": "争议冻结不伪造成功/不开放认领; item=PENDING_HANDOVER cancel=30006 logs=12",
+      "extra": null
+    },
+    {
+      "ac": "V06-AC4",
+      "status": "PASS",
+      "detail": "异常关闭保持 CLOSED_ABNORMAL 不能硬判归还; forceCode=10002 status=CLOSED_ABNORMAL logs=6→6",
+      "extra": null
+    },
+    {
+      "ac": "V06-PUBLISHER-CLOSE",
+      "status": "PASS",
+      "detail": "发布者声明关闭≠平台核销; close=线下已归还（发布者声明），已当面交还失主 declared=1 redeemLog=平台核销完成",
+      "extra": null
+    },
+    {
+      "ac": "V06-A004",
+      "status": "PASS",
+      "detail": "管理员可限制账号+下架; handle=0 user=LIMITED item=CLOSED",
+      "extra": null
+    }
+  ],
+  "counts": {
+    "PASS": 9,
+    "FAIL": 0,
+    "BLOCKED": 0
+  }
+}

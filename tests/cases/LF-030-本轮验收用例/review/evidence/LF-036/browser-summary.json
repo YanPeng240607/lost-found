@@ -1,0 +1,34 @@
+{
+  "task": "LF-036-BROWSER",
+  "results": [
+    {
+      "ac": "V06-AC3-UI",
+      "status": "PASS",
+      "detail": "交接单2异常冻结态可见且非伪造成功归还",
+      "extra": null
+    },
+    {
+      "ac": "V06-AC3-ADMIN-UI",
+      "status": "PASS",
+      "detail": "管理端举报/异常列表可打开",
+      "extra": null
+    },
+    {
+      "ac": "V06-CLOSE-UI",
+      "status": "PASS",
+      "detail": "我的发布可见关闭/归还结果",
+      "extra": null
+    },
+    {
+      "ac": "V06-AC4-UI",
+      "status": "PASS",
+      "detail": "物品10异常关闭态展示",
+      "extra": null
+    }
+  ],
+  "counts": {
+    "PASS": 4,
+    "FAIL": 0,
+    "BLOCKED": 0
+  }
+}

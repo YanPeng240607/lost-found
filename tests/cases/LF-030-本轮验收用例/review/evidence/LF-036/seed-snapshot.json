@@ -1,0 +1,72 @@
+{
+  "item6": {
+    "id": 6,
+    "item_status": "PENDING_HANDOVER"
+  },
+  "ho1": {
+    "id": 1,
+    "item_id": 6,
+    "started_at": null,
+    "redeemed_at": null,
+    "disputed_at": null,
+    "voided_at": null
+  },
+  "item7": {
+    "id": 7,
+    "item_status": "PENDING_HANDOVER",
+    "custody_confirmed": 0
+  },
+  "ho2": {
+    "id": 2,
+    "item_id": 7,
+    "started_at": null,
+    "redeemed_at": null,
+    "disputed_at": "2026-12-17T15:02:36.275Z",
+    "voided_at": null
+  },
+  "item9": {
+    "id": 9,
+    "item_status": "CLOSED",
+    "close_reason": "线下已归还（发布者声明）",
+    "publisher_declared_returned": 1
+  },
+  "item10": {
+    "id": 10,
+    "item_status": "CLOSED_ABNORMAL",
+    "close_reason": "双方说法不一致，现有材料无法确认交付"
+  },
+  "reports": [
+    {
+      "id": 1,
+      "report_type": "HANDOVER_ABNORMAL",
+      "item_id": 7,
+      "handover_id": 2,
+      "abnormal_reason": "HANDED_NOT_CONFIRMED",
+      "handled_at": null
+    },
+    {
+      "id": 2,
+      "report_type": "HANDOVER_ABNORMAL",
+      "item_id": 10,
+      "handover_id": 4,
+      "abnormal_reason": "OTHER",
+      "handled_at": "2026-12-17T15:02:36.293Z"
+    },
+    {
+      "id": 3,
+      "report_type": "CLAIM_APPEAL",
+      "item_id": 11,
+      "handover_id": null,
+      "abnormal_reason": null,
+      "handled_at": null
+    },
+    {
+      "id": 4,
+      "report_type": "FAKE_PUBLISH",
+      "item_id": 12,
+      "handover_id": null,
+      "abnormal_reason": null,
+      "handled_at": null
+    }
+  ]
+}

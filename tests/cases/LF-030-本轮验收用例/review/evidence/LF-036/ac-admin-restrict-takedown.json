@@ -1,0 +1,81 @@
+{
+  "fake": {
+    "id": 4,
+    "item_id": 12,
+    "report_type": "FAKE_PUBLISH",
+    "handled_at": null,
+    "reporter_id": 3
+  },
+  "handle": {
+    "code": 0,
+    "message": "ok",
+    "data": {
+      "id": 4,
+      "reportType": "FAKE_PUBLISH",
+      "itemId": 12,
+      "claimId": null,
+      "handoverId": null,
+      "abnormalReason": null,
+      "description": "同一物品疑似重复发布，请管理员核实。",
+      "reporterId": 3,
+      "reporterName": "小王",
+      "statement": null,
+      "statementAt": null,
+      "peerId": 6,
+      "peerName": "阿宁",
+      "createdAt": "2026-12-17T23:02:36.297+08:00",
+      "handled": true,
+      "handledAt": "2026-12-17T23:02:36.947+08:00",
+      "handleAction": "RESTRICT_ACCOUNT",
+      "handleReason": "核实存在虚假发布，限制账号",
+      "restrictedUserId": 6
+    },
+    "traceId": "20261217-230236-d2061d5e71307926"
+  },
+  "beforeUser": {
+    "id": 6,
+    "account_status": "ACTIVE"
+  },
+  "afterUser": {
+    "id": 6,
+    "account_status": "LIMITED"
+  },
+  "takedown": {
+    "code": 0,
+    "message": "ok",
+    "data": {
+      "id": 12,
+      "title": "银色 U 盘",
+      "category": "数码产品",
+      "pickupPlace": "信息楼机房",
+      "pickupDate": "2026-12-11",
+      "description": "银色旋转式外壳，带短挂绳。",
+      "itemStatus": "CLOSED",
+      "coverImageUrl": "/uploads/items/12_demo.jpg",
+      "createdAt": "2026-12-17T23:02:36.261+08:00",
+      "publisherId": 6,
+      "images": [
+        "/uploads/items/12_demo.jpg"
+      ],
+      "hiddenFeature": "尾部贴着红色圆点",
+      "sendBackReason": null,
+      "closeReason": "虚假发布下架处理",
+      "publisherDeclaredReturned": false,
+      "custodyConfirmed": false,
+      "publisherName": "阿宁"
+    },
+    "traceId": "20261217-230236-f2629c86bb783d55"
+  },
+  "itemAfter": {
+    "id": 12,
+    "item_status": "CLOSED"
+  },
+  "restrictLog": [
+    {
+      "id": 124,
+      "action": "RESTRICT_ACCOUNT",
+      "to_status": "LIMITED",
+      "reason": "核实存在虚假发布，限制账号"
+    }
+  ]
+}
