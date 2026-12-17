@@ -1,0 +1,122 @@
+{
+  "task": "LF-032",
+  "case": "V02",
+  "executedAt": "2026-12-17 22:57:28 +0800",
+  "sutSha": "869197690ed87d02cf5a921a54325f29086a8cc6",
+  "baseUrl": "http://127.0.0.1:3000",
+  "dbPath": "/tmp/lf032-1797519347.db",
+  "counts": {
+    "PASS": 14,
+    "FAIL": 0,
+    "BLOCKED": 0
+  },
+  "api": {
+    "task": "LF-032-API",
+    "sutSha": "869197690ed87d02cf5a921a54325f29086a8cc6",
+    "base": "http://127.0.0.1:3000",
+    "dbPath": "/tmp/lf032-1797519347.db",
+    "itemId": 13,
+    "handoverId": 5,
+    "results": [
+      {
+        "ac": "V02-AC1",
+        "status": "PASS",
+        "detail": "self=30002 item=CLAIMING selected=1 suspended=1 has冒领=false",
+        "extra": null
+      },
+      {
+        "ac": "V02-AC2",
+        "status": "PASS",
+        "detail": "item=PENDING_HANDOVER handoverId=5 hallLeak=false chenAppts=20003",
+        "extra": null
+      },
+      {
+        "ac": "V02-AC3",
+        "status": "PASS",
+        "detail": "publisherGotCode=true wangSeesCode=false adminStart=20002 adminRedeem=20002",
+        "extra": null
+      },
+      {
+        "ac": "V02-AC4",
+        "status": "PASS",
+        "detail": "noConfirm=10001 missing=10001 msg=确认表示你已实际收到物品，请勿提前操作。",
+        "extra": null
+      },
+      {
+        "ac": "V02-AC5",
+        "status": "PASS",
+        "detail": "item=RETURNED selected=COMPLETED ended归还=1 redeemedRows=1 wrongCode=30004",
+        "extra": null
+      },
+      {
+        "ac": "V02-SEQ02",
+        "status": "PASS",
+        "detail": "idem replay/concurrent ok; newKey=30005 (expect 30005)",
+        "extra": null
+      },
+      {
+        "ac": "V02-SEED6-INTACT",
+        "status": "PASS",
+        "detail": "seed item6/handover1 未被动核销 item6=PENDING_HANDOVER redeemed=false",
+        "extra": null
+      }
+    ],
+    "counts": {
+      "PASS": 7,
+      "FAIL": 0,
+      "BLOCKED": 0
+    }
+  },
+  "browser": {
+    "task": "LF-032-BROWSER",
+    "results": [
+      {
+        "ac": "V02-AC2-UI",
+        "status": "PASS",
+        "detail": "公开详情无预约字段 leak=false returnedHint=false",
+        "extra": null
+      },
+      {
+        "ac": "V02-AC5-UI-PUBLISHER",
+        "status": "PASS",
+        "detail": "发布者我的发布可见闭环结果",
+        "extra": null
+      },
+      {
+        "ac": "V02-AC5-UI-CLAIMANT",
+        "status": "PASS",
+        "detail": "认领方我的认领可见完成态",
+        "extra": null
+      },
+      {
+        "ac": "V02-AC3-UI",
+        "status": "PASS",
+        "detail": "寻找者交接页不展示码明文（截图取证）; sixDigitMatch=false",
+        "extra": null
+      },
+      {
+        "ac": "V02-AC3-UI-PUBLISHER",
+        "status": "PASS",
+        "detail": "发布者开始交接后可见码; codeInStorageSuspected=false",
+        "extra": null
+      },
+      {
+        "ac": "V02-AC3-UI-CLAIMANT",
+        "status": "PASS",
+        "detail": "寻找者页无 code 节点 count=0",
+        "extra": null
+      },
+      {
+        "ac": "V02-AC4-UI",
+        "status": "PASS",
+        "detail": "确认领取固定原文可见 confirmSeen=true",
+        "extra": null
+      }
+    ],
+    "counts": {
+      "PASS": 7,
+      "FAIL": 0,
+      "BLOCKED": 0
+    }
+  }
+}

@@ -1,0 +1,114 @@
+{
+  "proposed": {
+    "code": 0,
+    "message": "ok",
+    "data": {
+      "id": 6,
+      "itemId": 13,
+      "claimId": 15,
+      "publisherId": 2,
+      "applicantId": 3,
+      "proposerId": 2,
+      "itemTitle": "LF032闭环验收徽章",
+      "startAt": "2026-12-18T14:00:00.000+08:00",
+      "endAt": "2026-12-18T15:00:00.000+08:00",
+      "place": "图书馆一楼服务台旁",
+      "note": "LF032闭环预约",
+      "appointmentStatus": "PENDING_REPLY",
+      "createdAt": "2026-12-17T22:55:51.735+08:00",
+      "cancelReason": null
+    },
+    "traceId": "20261217-225551-b7810968997ae2f3"
+  },
+  "accepted": {
+    "code": 0,
+    "message": "ok",
+    "data": {
+      "id": 6,
+      "itemId": 13,
+      "claimId": 15,
+      "publisherId": 2,
+      "applicantId": 3,
+      "proposerId": 2,
+      "itemTitle": "LF032闭环验收徽章",
+      "startAt": "2026-12-18T14:00:00.000+08:00",
+      "endAt": "2026-12-18T15:00:00.000+08:00",
+      "place": "图书馆一楼服务台旁",
+      "note": "LF032闭环预约",
+      "appointmentStatus": "CONFIRMED",
+      "createdAt": "2026-12-17T22:55:51.735+08:00",
+      "cancelReason": null,
+      "handoverId": 5
+    },
+    "traceId": "20261217-225551-ab1fc47ed09b0d38"
+  },
+  "item": {
+    "id": 13,
+    "item_status": "PENDING_HANDOVER"
+  },
+  "pub": {
+    "id": 13,
+    "title": "LF032闭环验收徽章",
+    "category": "生活用品",
+    "pickupPlace": "一教大厅",
+    "pickupDate": "2026-12-10",
+    "description": "圆形金属校徽徽章",
+    "itemStatus": "PENDING_HANDOVER",
+    "coverImageUrl": "/uploads/items/13_fd424753-abd6-4b4c-98c9-8163189459a2.jpg",
+    "createdAt": "2026-12-17T22:55:51.632+08:00"
+  },
+  "detail": {
+    "code": 0,
+    "message": "ok",
+    "data": {
+      "id": 13,
+      "title": "LF032闭环验收徽章",
+      "category": "生活用品",
+      "pickupPlace": "一教大厅",
+      "pickupDate": "2026-12-10",
+      "description": "圆形金属校徽徽章",
+      "itemStatus": "PENDING_HANDOVER",
+      "coverImageUrl": "/uploads/items/13_fd424753-abd6-4b4c-98c9-8163189459a2.jpg",
+      "createdAt": "2026-12-17T22:55:51.632+08:00",
+      "publisherId": 2,
+      "images": [
+        "/uploads/items/13_fd424753-abd6-4b4c-98c9-8163189459a2.jpg"
+      ],
+      "myClaim": {
+        "id": 16,
+        "claimStatus": "SUSPENDED"
+      }
+    },
+    "traceId": "20261217-225551-49a82ebc84aec9d0"
+  },
+  "chenAppts": {
+    "code": 20003,
+    "message": "只有预约双方和管理员可查看预约",
+    "data": null,
+    "traceId": "20261217-225551-8fb7dd0c97f278e5"
+  },
+  "parties": {
+    "code": 0,
+    "message": "ok",
+    "data": [
+      {
+        "id": 6,
+        "itemId": 13,
+        "claimId": 15,
+        "publisherId": 2,
+        "applicantId": 3,
+        "proposerId": 2,
+        "itemTitle": "LF032闭环验收徽章",
+        "startAt": "2026-12-18T14:00:00.000+08:00",
+        "endAt": "2026-12-18T15:00:00.000+08:00",
+        "place": "图书馆一楼服务台旁",
+        "note": "LF032闭环预约",
+        "appointmentStatus": "CONFIRMED",
+        "createdAt": "2026-12-17T22:55:51.735+08:00",
+        "cancelReason": null,
+        "handoverId": 5
+      }
+    ],
+    "traceId": "20261217-225551-18e5f891740022c5"
+  }
+}

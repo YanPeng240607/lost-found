@@ -1,0 +1,71 @@
+{
+  "itemId": 13,
+  "self": {
+    "code": 30002,
+    "message": "不能认领自己发布的物品",
+    "data": null,
+    "traceId": "20261217-225551-565fccc6bfce9bd2"
+  },
+  "cWang": {
+    "code": 0,
+    "message": "ok",
+    "data": {
+      "id": 15,
+      "itemId": 13,
+      "applicantId": 3,
+      "applicantName": "小王",
+      "lostDate": "2026-12-08",
+      "lostPlace": "一教大厅",
+      "description": "圆形校徽，边缘有轻微磨损",
+      "claimStatus": "PENDING_VERIFY",
+      "supplementReason": null,
+      "rejectReason": null,
+      "endReason": null,
+      "appealedAt": null,
+      "appealReason": null,
+      "completedAt": null,
+      "createdAt": "2026-12-17T22:55:51.725+08:00"
+    },
+    "traceId": "20261217-225551-479f84b0b8004e00"
+  },
+  "cChen": {
+    "code": 0,
+    "message": "ok",
+    "data": {
+      "id": 16,
+      "itemId": 13,
+      "applicantId": 4,
+      "applicantName": "陈同学",
+      "lostDate": "2026-12-09",
+      "lostPlace": "一教门口",
+      "description": "金属徽章，挂绳已丢失",
+      "claimStatus": "PENDING_VERIFY",
+      "supplementReason": null,
+      "rejectReason": null,
+      "endReason": null,
+      "appealedAt": null,
+      "appealReason": null,
+      "completedAt": null,
+      "createdAt": "2026-12-17T22:55:51.727+08:00"
+    },
+    "traceId": "20261217-225551-0889e23f4a906d3d"
+  },
+  "itemAfter": {
+    "id": 13,
+    "item_status": "CLAIMING"
+  },
+  "claimsAfter": [
+    {
+      "id": 15,
+      "user_id": 3,
+      "claim_status": "SELECTED",
+      "end_reason": null
+    },
+    {
+      "id": 16,
+      "user_id": 4,
+      "claim_status": "SUSPENDED",
+      "end_reason": null
+    }
+  ]
+}
