@@ -5,7 +5,7 @@
       <img
         v-if="item.coverImageUrl && !imageFailed"
         class="item-card__img"
-        :src="item.coverImageUrl"
+        v-item-image="item.coverImageUrl"
         :alt="item.title"
         loading="lazy"
         @error="imageFailed = true"

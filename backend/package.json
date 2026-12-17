@@ -1,0 +1,28 @@
+{
+  "name": "lost-found-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "校园失物招领平台后端（R3：数据库设计、接口、鉴权、状态流转与权限校验）",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "migrate": "node src/db/migrate.js",
+    "migrate:reset": "node src/db/migrate.js --reset",
+    "seed": "node ../database/seed/seed.js",
+    "db:check": "node ../database/checks/constraints-selfcheck.js",
+    "smoke": "node scripts/smoke-test.js",
+    "roles": "node scripts/authorization-test.js",
+    "test": "npm run db:check && npm run smoke && npm run roles && npm run race",
+    "demo": "npm run seed && npm start",
+    "seed:reset": "node ../database/seed/seed.js --reset",
+    "race": "node scripts/concurrency-test.js"
+  },
+  "dependencies": {
+    "express": "^4.22.3",
+    "multer": "^2.0.2",
+    "sharp": "^0.35.6"
+  }
+}

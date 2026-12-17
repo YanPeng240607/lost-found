@@ -14,8 +14,7 @@
 import axios from 'axios'
 import type { AxiosError, AxiosInstance, AxiosRequestConfig, AxiosResponse } from 'axios'
 import type { ApiResponse } from '@/api/types'
-import { runMock } from '@/api/mock'
-import { REQUEST_TIMEOUT_MS } from '@/constants/config'
+import { REQUEST_TIMEOUT_MS, USE_MOCK } from '@/constants/config'
 import { AUTH_ERROR_CODES, ERROR_CODE_FALLBACK_MESSAGE, ErrorCode } from '@/constants/error-code'
 import { MESSAGES } from '@/constants/messages'
 import { clearSession, getToken } from '@/utils/session'
@@ -238,16 +237,17 @@ export async function request<T>(options: RequestOptions = {}): Promise<T> {
   const method = (axiosConfig.method ?? 'GET').toUpperCase()
   const url = axiosConfig.url ?? ''
 
-  // 1) mock 优先：命中则拿同构响应体，走同一套拆包逻辑
-  const mocked = await runMock({
-    method,
-    url,
-    query: normalizeQuery(axiosConfig.params),
-    body: axiosConfig.data,
-    headers: idempotencyKey ? { 'idempotency-key': idempotencyKey } : {},
-  })
-  if (mocked) {
-    return unwrap<T>(mocked as ApiResponse<T>, silent)
+  // 仅模拟模式加载假数据。真实构建会移除整个分支和演示账号模块。
+  if (USE_MOCK) {
+    const { runMock } = await import('@/api/mock')
+    const mocked = await runMock({
+      method,
+      url,
+      query: normalizeQuery(axiosConfig.params),
+      body: axiosConfig.data,
+      headers: idempotencyKey ? { 'idempotency-key': idempotencyKey } : {},
+    })
+    if (mocked) return unwrap<T>(mocked as ApiResponse<T>, silent)
   }
 
   // 2) 真实请求
@@ -288,3 +288,11 @@ export const http = {
 }
 
 export default request
+
+/** 只允许取本应用的处理图。二进制不经过 JSON 拆包，也不把令牌发给图片指定的其他主机。 */
+export async function getImageBlob(path: string, signal: AbortSignal): Promise<Blob> {
+  if (!/^\/uploads\/items\/[^/]+$/.test(path)) throw new Error('图片路径无效')
+  const origin = new URL(baseURL, location.href).origin
+  const response = await instance.get<Blob>(path, { baseURL: origin, responseType: 'blob', signal })
+  return response.data
+}

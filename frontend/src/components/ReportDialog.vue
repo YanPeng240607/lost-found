@@ -1,9 +1,10 @@
 <!--
   关闭发布 / 举报 / 交接异常 的共用弹层（LF-029）
 
-  三种 mode 共用一套字段与校验，避免详情页、交接页、预约页各写一份：
+  四种 mode 共用一套字段与校验，避免详情页、交接页、预约页各写一份：
   - close    发布者关闭发布 → POST /items/:id/close
   - report   非发布者举报   → POST /reports（FAKE_PUBLISH / MALICIOUS_DELAY）
+  - appeal 核销后申诉 → POST /reports（POST_HANDOVER_APPEAL）
   - abnormal 交接双方上报   → POST /reports（HANDOVER_ABNORMAL，冻结交接单）
 
   只收集「原因分类 + 情况说明」，不展示也不伪造处理结果：
@@ -15,7 +16,7 @@
       <h2 class="rpt__title">{{ ui.title }}</h2>
       <p class="rpt__desc">{{ ui.desc }}</p>
 
-      <div class="rpt__field">
+      <div v-if="props.mode !== 'appeal'" class="rpt__field">
         <label class="rpt__label" for="rpt-reason">{{ ui.reasonLabel }}</label>
         <select id="rpt-reason" v-model="selection" class="rpt__input" :disabled="submitting">
           <option value="" disabled>{{ MESSAGES.SELECT_PLACEHOLDER }}</option>
@@ -83,7 +84,7 @@ import { MESSAGES, formatCharCount } from '@/constants/messages'
 import { ApiError } from '@/utils/request'
 import { toast } from '@/utils/toast'
 
-type ReportDialogMode = 'close' | 'report' | 'abnormal'
+type ReportDialogMode = 'close' | 'report' | 'abnormal' | 'appeal'
 
 const props = defineProps<{
   mode: ReportDialogMode
@@ -134,21 +135,22 @@ const ui = computed<DialogUi>(() => {
       done: MESSAGES.CLOSE_DONE,
     }
   }
-  if (props.mode === 'report') {
+  if (props.mode === 'report' || props.mode === 'appeal') {
+    const appeal = props.mode === 'appeal'
     return {
-      title: MESSAGES.REPORT_TITLE,
-      desc: MESSAGES.REPORT_DESC,
+      title: appeal ? MESSAGES.HANDOVER_APPEAL : MESSAGES.REPORT_TITLE,
+      desc: appeal ? MESSAGES.HANDOVER_APPEAL_DESC : MESSAGES.REPORT_DESC,
       reasonLabel: MESSAGES.REPORT_TYPE_LABEL,
       reasonRequired: MESSAGES.REPORT_TYPE_REQUIRED,
       noteLabel: MESSAGES.REPORT_DESCRIPTION_LABEL,
-      notePlaceholder: MESSAGES.REPORT_DESCRIPTION_PLACEHOLDER,
+      notePlaceholder: appeal ? MESSAGES.HANDOVER_APPEAL_PLACEHOLDER : MESSAGES.REPORT_DESCRIPTION_PLACEHOLDER,
       noteRequired: MESSAGES.REPORT_DESCRIPTION_REQUIRED,
       noteTooLong: MESSAGES.REPORT_DESCRIPTION_TOO_LONG,
       noteMax: REPORT_DESCRIPTION_MAX,
-      submit: MESSAGES.REPORT_SUBMIT,
+      submit: appeal ? MESSAGES.HANDOVER_APPEAL : MESSAGES.REPORT_SUBMIT,
       submitting: MESSAGES.REPORT_SUBMITTING,
       cancel: MESSAGES.REPORT_CANCEL,
-      done: MESSAGES.REPORT_DONE,
+      done: appeal ? MESSAGES.HANDOVER_APPEAL_DONE : MESSAGES.REPORT_DONE,
     }
   }
   return {
@@ -199,7 +201,7 @@ async function submit(): Promise<void> {
   const itemId = props.itemId
   const handoverId = props.handoverId
 
-  if (!chosen) {
+  if (!chosen && props.mode !== 'appeal') {
     errorText.value = ui.value.reasonRequired
     return
   }
@@ -213,7 +215,7 @@ async function submit(): Promise<void> {
     errorText.value = ui.value.noteTooLong
     return
   }
-  if (props.mode === 'abnormal' && handoverId === undefined) {
+  if ((props.mode === 'abnormal' || props.mode === 'appeal') && handoverId === undefined) {
     errorText.value = MESSAGES.HANDOVER_ABNORMAL_NO_TARGET
     return
   }
@@ -233,6 +235,8 @@ async function submit(): Promise<void> {
         },
         { silent: true },
       )
+    } else if (props.mode === 'appeal') {
+      await submitReport({ reportType: ReportType.POST_HANDOVER_APPEAL, handoverId, itemId, description }, { silent: true })
     } else if (props.mode === 'report') {
       const payload: CreateReportPayload = {
         reportType: chosen as ReportType,

@@ -34,6 +34,14 @@ tmp_uploads/
 # 否则 clone 下来大厅、详情、后台全是「暂无图片」。
 !frontend/public/uploads/
 
+# SQLite 运行期数据库文件（演示数据由 database/seed 生成，不入库）
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+backend/data/
+*.db.key
+
 # 编辑器与系统
 .vscode/
 .idea/

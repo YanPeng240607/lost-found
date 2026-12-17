@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>校园失物招领平台 · 本地联调</title>
+  <style>
+    * { box-sizing:border-box }
+    body { margin:0; background:#f5f7fa; color:#213248; font:16px/1.7 system-ui,sans-serif }
+    main { max-width:44rem; padding:clamp(1rem,5vw,3rem); margin:8vh auto }
+    h1 { margin-bottom:.3em; font-size:clamp(24px,5vw,34px) }
+    section { background:white; border:1px solid #e0e6ec; border-radius:12px; padding:1.4rem; margin-top:1.5rem }
+    h2 { font-size:1.1rem; margin:0 }
+    a { color:#1759ab; text-underline-offset:.25em }
+    nav { display:flex; flex-wrap:wrap; gap:1rem }
+    code { font:14px/1.6 ui-monospace,monospace; overflow-wrap:anywhere }
+    pre { white-space:pre-wrap; background:#edf2f8; padding:1rem }
+    p { margin:0.6rem 0 }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>校园失物招领平台</h1>
+    <nav><a href="/api/v1/health">检查服务</a><a href="/api/v1/items">查看大厅数据</a></nav>
+    <section id="built" hidden>
+      <h2>前后端已连接</h2>
+      <p>用不同浏览器或独立隐私窗口分别登录发布者、认领人和管理员。</p>
+      <nav><a href="/">进入大厅</a><a href="/login">学生登录</a><a href="/admin/login">管理员登录</a></nav>
+    </section>
+    <section id="setup" hidden>
+      <h2>后端已启动，尚未载入前端</h2>
+      <p>请停止当前服务，从项目根目录执行以下命令。已有演示数据会保留。</p>
+      <pre><code>npm --prefix frontend ci
+npm --prefix frontend run build:api
+npm --prefix backend run demo</code></pre>
+      <p>前端开发模式可用 <code>npm --prefix frontend run dev:api</code>，然后打开 <a href="http://localhost:5173/">开发页面</a>。</p>
+    </section>
+    <section>
+      <h2>联调顺序</h2>
+      <p>发布者上传涂抹后的照片。管理员检查内容和隐私后通过审核。认领人提交申请，发布者核验并提出预约。对方接受后，当面交接并核销。</p>
+      <p>演示账号和各场景的物品编号见项目中的 <code>docs/delivery/运行说明.md</code>。</p>
+    </section>
+  </main>
+  <script>
+    fetch('/index.html', { method: 'HEAD' }).then(response => {
+      document.getElementById(response.ok ? 'built' : 'setup').hidden = false
+    }).catch(() => { document.getElementById('setup').hidden = false })
+  </script>
+</body>
+</html>

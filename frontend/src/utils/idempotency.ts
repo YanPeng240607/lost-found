@@ -29,8 +29,9 @@ function randomToken(): string {
 }
 
 /** 生成一个一次性幂等键（不复用），仅用于「每次点击都是独立操作」的场景 */
-export function createIdempotencyKey(scope: string): string {
-  return `${scope}:${randomToken()}`
+export function createIdempotencyKey(): string {
+  // scope 仅用于内存查找，可能包含交接码，绝不写入请求头。
+  return randomToken()
 }
 
 /**
@@ -39,12 +40,15 @@ export function createIdempotencyKey(scope: string): string {
  */
 export function getOrCreateIdempotencyKey(scope: string): string {
   const now = Date.now()
+  for (const [key, item] of keyCache) {
+    if (now - item.createdAt >= KEY_TTL_MS) keyCache.delete(key)
+  }
   const cached = keyCache.get(scope)
   if (cached && now - cached.createdAt < KEY_TTL_MS) {
     return cached.key
   }
 
-  const key = createIdempotencyKey(scope)
+  const key = createIdempotencyKey()
   keyCache.set(scope, { key, createdAt: now })
   return key
 }
@@ -54,7 +58,7 @@ export function clearIdempotencyKey(scope: string): void {
   keyCache.delete(scope)
 }
 
-/** 排障/测试用：清空全部缓存，正常业务不要调用 */
+/** 退出或切换会话时清空先前的操作范围和随机键 */
 export function resetIdempotencyKeys(): void {
   keyCache.clear()
 }

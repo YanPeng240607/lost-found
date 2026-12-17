@@ -37,6 +37,11 @@
         />
       </div>
 
+      <label v-if="needsCustody" class="adm-dlg__desc">
+        <input v-model="custody" type="checkbox" :disabled="submitting" />
+        {{ MESSAGES.ADMIN_CUSTODY_CHECK }}
+      </label>
+
       <p v-if="shownError" class="adm-dlg__error" role="alert">{{ shownError }}</p>
 
       <div class="adm-dlg__actions">
@@ -58,6 +63,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { ReportHandleAction } from '@/constants/enums'
 import { MESSAGES, formatCharCount } from '@/constants/messages'
 
 /** 下拉选项：结构由父页面决定（处理举报时是动作枚举），组件只负责渲染 */
@@ -73,6 +79,8 @@ const props = withDefaults(
     /** 有选项时显示下拉（处理举报选动作）；纯填原因的动作为空数组 */
     options?: DialogOption[]
     actionLabel?: string
+    checkCustody?: boolean
+    unfreezeOnly?: boolean
     /** 说明字数上限，默认由父页面从配置传入 */
     maxLength: number
     confirmText: string
@@ -91,11 +99,14 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   cancel: []
-  confirm: [payload: { action?: string; reason: string }]
+  confirm: [payload: { action?: string; reason: string; custodyConfirmed?: boolean }]
 }>()
 
 const action = ref('')
 const reason = ref('')
+const custody = ref(false)
+const needsCustody = computed(() => props.checkCustody &&
+  (props.unfreezeOnly || action.value === ReportHandleAction.UNFREEZE_HANDOVER))
 const localError = ref('')
 
 /** 本地校验优先，其次才是服务端错误：先让用户看清自己漏填了什么 */
@@ -124,7 +135,12 @@ function onConfirm(): void {
     return
   }
 
+  if (needsCustody.value && !custody.value) {
+    localError.value = MESSAGES.ADMIN_CUSTODY_MISSING
+    return
+  }
   emit('confirm', {
+    ...(needsCustody.value ? { custodyConfirmed: custody.value } : {}),
     ...(action.value ? { action: action.value } : {}),
     reason: trimmed,
   })

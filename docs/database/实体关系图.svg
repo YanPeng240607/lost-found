@@ -1,0 +1,268 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1700" height="1115" viewBox="0 0 1700 1115" role="img" aria-labelledby="name desc"><title id="name">校园失物招领平台实体关系图</title><desc id="desc">账号、物品、申请、预约和交接组成主线。辅助表分别管理图片、通知、凭据、日志、举报和另一方说明。</desc><rect width="1700" height="1115" fill="#f6f8fb"/><g font-family="'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif">
+<text x="45" y="49" font-size="20" font-weight="700" text-anchor="start" fill="#1954a6">校园失物招领平台</text>
+<text x="45" y="105" font-size="40" font-weight="700" text-anchor="start" fill="#122542">实体关系图</text>
+<text x="284" y="102" font-size="21" font-weight="500" text-anchor="start" fill="#57708b">12 张表   /   129 个字段   /   SQLite</text>
+<text x="1655" y="55" font-size="18" font-weight="600" text-anchor="end" fill="#506b88">R3     ·     LF-001</text>
+<text x="1655" y="101" font-size="17" font-weight="500" text-anchor="end" fill="#435e7b">PK  主键          FK  外键          UK  唯一键          0..*  零至多条          0..1  零或一条</text>
+<path d="M315 561H380" fill="none" stroke="#416caa" stroke-linecap="round" stroke-width="2.8"/>
+<text x="323" y="550" font-size="15" font-weight="700" text-anchor="start" fill="#416caa" font-family="Menlo, Consolas, monospace">1</text>
+<text x="374" y="550" font-size="15" font-weight="700" text-anchor="end" fill="#416caa" font-family="Menlo, Consolas, monospace">0..*</text>
+<path d="M650 561H715" fill="none" stroke="#416caa" stroke-linecap="round" stroke-width="2.8"/>
+<text x="658" y="550" font-size="15" font-weight="700" text-anchor="start" fill="#416caa" font-family="Menlo, Consolas, monospace">1</text>
+<text x="709" y="550" font-size="15" font-weight="700" text-anchor="end" fill="#416caa" font-family="Menlo, Consolas, monospace">0..*</text>
+<path d="M985 561H1050" fill="none" stroke="#416caa" stroke-linecap="round" stroke-width="2.8"/>
+<text x="993" y="550" font-size="15" font-weight="700" text-anchor="start" fill="#416caa" font-family="Menlo, Consolas, monospace">1</text>
+<text x="1044" y="550" font-size="15" font-weight="700" text-anchor="end" fill="#416caa" font-family="Menlo, Consolas, monospace">0..*</text>
+<path d="M1320 561H1385" fill="none" stroke="#416caa" stroke-linecap="round" stroke-width="2.8"/>
+<text x="1328" y="550" font-size="15" font-weight="700" text-anchor="start" fill="#416caa" font-family="Menlo, Consolas, monospace">1</text>
+<text x="1379" y="550" font-size="15" font-weight="700" text-anchor="end" fill="#416caa" font-family="Menlo, Consolas, monospace">0..1</text>
+<path d="M985 904H1050" fill="none" stroke="#ae6e3d" stroke-linecap="round" stroke-width="2.8"/>
+<text x="993" y="893" font-size="15" font-weight="700" text-anchor="start" fill="#ae6e3d" font-family="Menlo, Consolas, monospace">1</text>
+<text x="1044" y="893" font-size="15" font-weight="700" text-anchor="end" fill="#ae6e3d" font-family="Menlo, Consolas, monospace">0..1</text>
+<path d="M122 450V400Q122 390 132 390H824Q834 390 834 380V348" fill="none" stroke="#438681" stroke-linecap="round" stroke-width="2.4"/>
+<path d="M65 450V374Q65 364 75 364H1175Q1185 364 1185 354V348" fill="none" stroke="#438681" stroke-linecap="round" stroke-width="2.4"/>
+<path d="M584 450V425Q584 415 594 415H900Q910 415 910 405V348" fill="none" stroke="#438681" stroke-linecap="round" stroke-width="2.4"/>
+<path d="M224 348V450" fill="none" stroke="#438681" stroke-linecap="round" stroke-width="2.5"/>
+<rect x="195.8" y="393" width="56.4" height="23" rx="4" fill="#f6f8fb" stroke="none"/>
+<text x="224" y="410" font-size="15" font-weight="700" text-anchor="middle" fill="#438681" font-family="Menlo, Consolas, monospace">0..*</text>
+<rect x="211.7" y="423" width="24.6" height="23" rx="4" fill="#f6f8fb" stroke="none"/>
+<text x="224" y="440" font-size="15" font-weight="700" text-anchor="middle" fill="#438681" font-family="Menlo, Consolas, monospace">1</text>
+<path d="M471 348V450" fill="none" stroke="#438681" stroke-linecap="round" stroke-width="2.5"/>
+<rect x="442.8" y="393" width="56.4" height="23" rx="4" fill="#f6f8fb" stroke="none"/>
+<text x="471" y="410" font-size="15" font-weight="700" text-anchor="middle" fill="#438681" font-family="Menlo, Consolas, monospace">0..*</text>
+<rect x="458.7" y="423" width="24.6" height="23" rx="4" fill="#f6f8fb" stroke="none"/>
+<text x="471" y="440" font-size="15" font-weight="700" text-anchor="middle" fill="#438681" font-family="Menlo, Consolas, monospace">1</text>
+<path d="M1520 348V450" fill="none" stroke="#438681" stroke-linecap="round" stroke-width="2.5"/>
+<rect x="1491.8" y="393" width="56.4" height="23" rx="4" fill="#f6f8fb" stroke="none"/>
+<text x="1520" y="410" font-size="15" font-weight="700" text-anchor="middle" fill="#438681" font-family="Menlo, Consolas, monospace">0..*</text>
+<rect x="1507.7" y="423" width="24.6" height="23" rx="4" fill="#f6f8fb" stroke="none"/>
+<text x="1520" y="440" font-size="15" font-weight="700" text-anchor="middle" fill="#438681" font-family="Menlo, Consolas, monospace">1</text>
+<rect x="65.8" y="353" width="56.4" height="23" rx="4" fill="#f6f8fb" stroke="none"/>
+<text x="94" y="370" font-size="15" font-weight="700" text-anchor="middle" fill="#438681" font-family="Menlo, Consolas, monospace">0..1</text>
+<rect x="1061.8" y="353" width="56.4" height="23" rx="4" fill="#f6f8fb" stroke="none"/>
+<text x="1090" y="370" font-size="15" font-weight="700" text-anchor="middle" fill="#438681" font-family="Menlo, Consolas, monospace">0..*</text>
+<rect x="140.7" y="379" width="24.6" height="23" rx="4" fill="#f6f8fb" stroke="none"/>
+<text x="153" y="396" font-size="15" font-weight="700" text-anchor="middle" fill="#438681" font-family="Menlo, Consolas, monospace">1</text>
+<rect x="763.8" y="379" width="56.4" height="23" rx="4" fill="#f6f8fb" stroke="none"/>
+<text x="792" y="396" font-size="15" font-weight="700" text-anchor="middle" fill="#438681" font-family="Menlo, Consolas, monospace">0..*</text>
+<rect x="600.8" y="404" width="56.4" height="23" rx="4" fill="#f6f8fb" stroke="none"/>
+<text x="629" y="421" font-size="15" font-weight="700" text-anchor="middle" fill="#438681" font-family="Menlo, Consolas, monospace">0..1</text>
+<rect x="840.8" y="404" width="56.4" height="23" rx="4" fill="#f6f8fb" stroke="none"/>
+<text x="869" y="421" font-size="15" font-weight="700" text-anchor="middle" fill="#438681" font-family="Menlo, Consolas, monospace">0..*</text>
+<path d="M515 675V722Q515 733 526 733H745Q756 733 756 744V792" fill="none" stroke="#a96d40" stroke-linecap="round" stroke-width="2.4"/>
+<path d="M850 675V792" fill="none" stroke="#a96d40" stroke-linecap="round" stroke-width="2.4"/>
+<path d="M1520 675V722Q1520 733 1509 733H956Q945 733 945 744V792" fill="none" stroke="#a96d40" stroke-linecap="round" stroke-width="2.4"/>
+<rect x="502.7" y="686" width="24.6" height="23" rx="4" fill="#f6f8fb" stroke="none"/>
+<text x="515" y="703" font-size="15" font-weight="700" text-anchor="middle" fill="#a96d40" font-family="Menlo, Consolas, monospace">1</text>
+<rect x="821.8" y="686" width="56.4" height="23" rx="4" fill="#f6f8fb" stroke="none"/>
+<text x="850" y="703" font-size="15" font-weight="700" text-anchor="middle" fill="#a96d40" font-family="Menlo, Consolas, monospace">0..1</text>
+<rect x="1491.8" y="686" width="56.4" height="23" rx="4" fill="#f6f8fb" stroke="none"/>
+<text x="1520" y="703" font-size="15" font-weight="700" text-anchor="middle" fill="#a96d40" font-family="Menlo, Consolas, monospace">0..1</text>
+<rect x="727.8" y="758" width="56.4" height="23" rx="4" fill="#f6f8fb" stroke="none"/>
+<text x="756" y="775" font-size="15" font-weight="700" text-anchor="middle" fill="#a96d40" font-family="Menlo, Consolas, monospace">0..*</text>
+<rect x="821.8" y="758" width="56.4" height="23" rx="4" fill="#f6f8fb" stroke="none"/>
+<text x="850" y="775" font-size="15" font-weight="700" text-anchor="middle" fill="#a96d40" font-family="Menlo, Consolas, monospace">0..*</text>
+<rect x="916.8" y="758" width="56.4" height="23" rx="4" fill="#f6f8fb" stroke="none"/>
+<text x="945" y="775" font-size="15" font-weight="700" text-anchor="middle" fill="#a96d40" font-family="Menlo, Consolas, monospace">0..*</text>
+<rect x="45" y="150" width="270" height="198" rx="13" fill="#fff" stroke="#cbd6e3"/>
+<rect x="46" y="151" width="268" height="62" rx="12" fill="#e3f4ef" stroke="none"/>
+<rect x="46" y="197" width="268" height="16" rx="0" fill="#e3f4ef" stroke="none"/>
+<text x="61" y="176" font-size="20" font-weight="700" text-anchor="start" fill="#116d69">登录会话</text>
+<text x="61" y="200" font-size="17" font-weight="600" text-anchor="start" fill="#116d69" font-family="Menlo, Consolas, monospace">sessions</text>
+<text x="296" y="176" font-size="14" font-weight="500" text-anchor="end" fill="#116d69">5 列</text>
+<text x="62" y="242" font-size="14" font-weight="600" text-anchor="start" fill="#204c93" font-family="Menlo, Consolas, monospace">PK</text>
+<text x="98" y="242" font-size="16.3" font-weight="450" text-anchor="start" fill="#233955" font-family="Menlo, Consolas, monospace">id</text>
+<text x="62" y="269" font-size="14" font-weight="600" text-anchor="start" fill="#5b748d" font-family="Menlo, Consolas, monospace">FK</text>
+<text x="98" y="269" font-size="16.3" font-weight="450" text-anchor="start" fill="#233955" font-family="Menlo, Consolas, monospace">user_id</text>
+<text x="62" y="296" font-size="14" font-weight="600" text-anchor="start" fill="#5b748d" font-family="Menlo, Consolas, monospace">UK</text>
+<text x="98" y="296" font-size="16.3" font-weight="450" text-anchor="start" fill="#233955" font-family="Menlo, Consolas, monospace">token_hash</text>
+<text x="70" y="323" font-size="19" font-weight="700" text-anchor="middle" fill="#8496ab">·</text>
+<text x="98" y="323" font-size="16.3" font-weight="450" text-anchor="start" fill="#233955" font-family="Menlo, Consolas, monospace">expires_at</text>
+<rect x="380" y="150" width="270" height="198" rx="13" fill="#fff" stroke="#cbd6e3"/>
+<rect x="381" y="151" width="268" height="62" rx="12" fill="#e3f4ef" stroke="none"/>
+<rect x="381" y="197" width="268" height="16" rx="0" fill="#e3f4ef" stroke="none"/>
+<text x="396" y="176" font-size="20" font-weight="700" text-anchor="start" fill="#116d69">处理图</text>
+<text x="396" y="200" font-size="17" font-weight="600" text-anchor="start" fill="#116d69" font-family="Menlo, Consolas, monospace">item_images</text>
+<text x="631" y="176" font-size="14" font-weight="500" text-anchor="end" fill="#116d69">7 列</text>
+<text x="397" y="242" font-size="14" font-weight="600" text-anchor="start" fill="#204c93" font-family="Menlo, Consolas, monospace">PK</text>
+<text x="433" y="242" font-size="16.3" font-weight="450" text-anchor="start" fill="#233955" font-family="Menlo, Consolas, monospace">id</text>
+<text x="397" y="269" font-size="14" font-weight="600" text-anchor="start" fill="#5b748d" font-family="Menlo, Consolas, monospace">FK</text>
+<text x="433" y="269" font-size="16.3" font-weight="450" text-anchor="start" fill="#233955" font-family="Menlo, Consolas, monospace">item_id</text>
+<text x="405" y="296" font-size="19" font-weight="700" text-anchor="middle" fill="#8496ab">·</text>
+<text x="433" y="296" font-size="16.3" font-weight="450" text-anchor="start" fill="#233955" font-family="Menlo, Consolas, monospace">content_hash</text>
+<text x="405" y="323" font-size="19" font-weight="700" text-anchor="middle" fill="#8496ab">·</text>
+<text x="433" y="323" font-size="16.3" font-weight="450" text-anchor="start" fill="#233955" font-family="Menlo, Consolas, monospace">position</text>
+<rect x="715" y="150" width="270" height="198" rx="13" fill="#fff" stroke="#cbd6e3"/>
+<rect x="716" y="151" width="268" height="62" rx="12" fill="#e3f4ef" stroke="none"/>
+<rect x="716" y="197" width="268" height="16" rx="0" fill="#e3f4ef" stroke="none"/>
+<text x="731" y="176" font-size="20" font-weight="700" text-anchor="start" fill="#116d69">站内通知</text>
+<text x="731" y="200" font-size="17" font-weight="600" text-anchor="start" fill="#116d69" font-family="Menlo, Consolas, monospace">notifications</text>
+<text x="966" y="176" font-size="14" font-weight="500" text-anchor="end" fill="#116d69">7 列</text>
+<text x="732" y="242" font-size="14" font-weight="600" text-anchor="start" fill="#204c93" font-family="Menlo, Consolas, monospace">PK</text>
+<text x="768" y="242" font-size="16.3" font-weight="450" text-anchor="start" fill="#233955" font-family="Menlo, Consolas, monospace">id</text>
+<text x="732" y="269" font-size="14" font-weight="600" text-anchor="start" fill="#5b748d" font-family="Menlo, Consolas, monospace">FK</text>
+<text x="768" y="269" font-size="16.3" font-weight="450" text-anchor="start" fill="#233955" font-family="Menlo, Consolas, monospace">user_id</text>
+<text x="732" y="296" font-size="14" font-weight="600" text-anchor="start" fill="#5b748d" font-family="Menlo, Consolas, monospace">FK</text>
+<text x="768" y="296" font-size="16.3" font-weight="450" text-anchor="start" fill="#233955" font-family="Menlo, Consolas, monospace">item_id</text>
+<text x="740" y="323" font-size="19" font-weight="700" text-anchor="middle" fill="#8496ab">·</text>
+<text x="768" y="323" font-size="16.3" font-weight="450" text-anchor="start" fill="#233955" font-family="Menlo, Consolas, monospace">is_read</text>
+<rect x="1050" y="150" width="270" height="198" rx="13" fill="#fff" stroke="#cbd6e3"/>
+<rect x="1051" y="151" width="268" height="62" rx="12" fill="#e3f4ef" stroke="none"/>
+<rect x="1051" y="197" width="268" height="16" rx="0" fill="#e3f4ef" stroke="none"/>
+<text x="1066" y="176" font-size="20" font-weight="700" text-anchor="start" fill="#116d69">操作记录</text>
+<text x="1066" y="200" font-size="17" font-weight="600" text-anchor="start" fill="#116d69" font-family="Menlo, Consolas, monospace">operation_logs</text>
+<text x="1301" y="176" font-size="14" font-weight="500" text-anchor="end" fill="#116d69">10 列</text>
+<text x="1067" y="242" font-size="14" font-weight="600" text-anchor="start" fill="#204c93" font-family="Menlo, Consolas, monospace">PK</text>
+<text x="1103" y="242" font-size="16.3" font-weight="450" text-anchor="start" fill="#233955" font-family="Menlo, Consolas, monospace">id</text>
+<text x="1067" y="269" font-size="14" font-weight="600" text-anchor="start" fill="#5b748d" font-family="Menlo, Consolas, monospace">FK</text>
+<text x="1103" y="269" font-size="16.3" font-weight="450" text-anchor="start" fill="#233955" font-family="Menlo, Consolas, monospace">operator_id</text>
+<text x="1075" y="296" font-size="19" font-weight="700" text-anchor="middle" fill="#8496ab">·</text>
+<text x="1103" y="296" font-size="16.3" font-weight="450" text-anchor="start" fill="#233955" font-family="Menlo, Consolas, monospace">entity_type</text>
+<text x="1075" y="323" font-size="19" font-weight="700" text-anchor="middle" fill="#8496ab">·</text>
+<text x="1103" y="323" font-size="16.3" font-weight="450" text-anchor="start" fill="#233955" font-family="Menlo, Consolas, monospace">entity_id</text>
+<rect x="1385" y="150" width="270" height="198" rx="13" fill="#fff" stroke="#cbd6e3"/>
+<rect x="1386" y="151" width="268" height="62" rx="12" fill="#e3f4ef" stroke="none"/>
+<rect x="1386" y="197" width="268" height="16" rx="0" fill="#e3f4ef" stroke="none"/>
+<text x="1401" y="176" font-size="20" font-weight="700" text-anchor="start" fill="#116d69">幂等结果</text>
+<text x="1401" y="200" font-size="17" font-weight="600" text-anchor="start" fill="#116d69" font-family="Menlo, Consolas, monospace">idempotency_keys</text>
+<text x="1636" y="176" font-size="14" font-weight="500" text-anchor="end" fill="#116d69">9 列</text>
+<text x="1402" y="242" font-size="14" font-weight="600" text-anchor="start" fill="#204c93" font-family="Menlo, Consolas, monospace">PK</text>
+<text x="1438" y="242" font-size="16.3" font-weight="450" text-anchor="start" fill="#233955" font-family="Menlo, Consolas, monospace">id</text>
+<text x="1402" y="269" font-size="14" font-weight="600" text-anchor="start" fill="#5b748d" font-family="Menlo, Consolas, monospace">FK</text>
+<text x="1438" y="269" font-size="16.3" font-weight="450" text-anchor="start" fill="#233955" font-family="Menlo, Consolas, monospace">handover_id</text>
+<text x="1402" y="296" font-size="14" font-weight="600" text-anchor="start" fill="#5b748d" font-family="Menlo, Consolas, monospace">FK</text>
+<text x="1438" y="296" font-size="16.3" font-weight="450" text-anchor="start" fill="#233955" font-family="Menlo, Consolas, monospace">user_id</text>
+<text x="1410" y="323" font-size="19" font-weight="700" text-anchor="middle" fill="#8496ab">·</text>
+<text x="1438" y="323" font-size="16.3" font-weight="450" text-anchor="start" fill="#233955" font-family="Menlo, Consolas, monospace">key_hash</text>
+<rect x="45" y="450" width="270" height="225" rx="13" fill="#fff" stroke="#cbd6e3"/>
+<rect x="46" y="451" width="268" height="62" rx="12" fill="#e6effd" stroke="none"/>
+<rect x="46" y="497" width="268" height="16" rx="0" fill="#e6effd" stroke="none"/>
+<text x="61" y="476" font-size="20" font-weight="700" text-anchor="start" fill="#1954a6">账号</text>
+<text x="61" y="500" font-size="17" font-weight="600" text-anchor="start" fill="#1954a6" font-family="Menlo, Consolas, monospace">users</text>
+<text x="296" y="476" font-size="14" font-weight="500" text-anchor="end" fill="#1954a6">9 列</text>
+<text x="62" y="542" font-size="14" font-weight="600" text-anchor="start" fill="#204c93" font-family="Menlo, Consolas, monospace">PK</text>
+<text x="98" y="542" font-size="16.3" font-weight="450" text-anchor="start" fill="#233955" font-family="Menlo, Consolas, monospace">id</text>
+<text x="62" y="569" font-size="14" font-weight="600" text-anchor="start" fill="#5b748d" font-family="Menlo, Consolas, monospace">UK</text>
+<text x="98" y="569" font-size="16.3" font-weight="450" text-anchor="start" fill="#233955" font-family="Menlo, Consolas, monospace">username</text>
+<text x="70" y="596" font-size="19" font-weight="700" text-anchor="middle" fill="#8496ab">·</text>
+<text x="98" y="596" font-size="16.3" font-weight="450" text-anchor="start" fill="#233955" font-family="Menlo, Consolas, monospace">role</text>
+<text x="70" y="623" font-size="19" font-weight="700" text-anchor="middle" fill="#8496ab">·</text>
+<text x="98" y="623" font-size="16.3" font-weight="450" text-anchor="start" fill="#233955" font-family="Menlo, Consolas, monospace">account_status</text>
+<text x="70" y="650" font-size="19" font-weight="700" text-anchor="middle" fill="#8496ab">·</text>
+<text x="98" y="650" font-size="16.3" font-weight="450" text-anchor="start" fill="#233955" font-family="Menlo, Consolas, monospace">password_hash</text>
+<rect x="380" y="450" width="270" height="225" rx="13" fill="#fff" stroke="#cbd6e3"/>
+<rect x="381" y="451" width="268" height="62" rx="12" fill="#e6effd" stroke="none"/>
+<rect x="381" y="497" width="268" height="16" rx="0" fill="#e6effd" stroke="none"/>
+<text x="396" y="476" font-size="20" font-weight="700" text-anchor="start" fill="#1954a6">拾物发布</text>
+<text x="396" y="500" font-size="17" font-weight="600" text-anchor="start" fill="#1954a6" font-family="Menlo, Consolas, monospace">items</text>
+<text x="631" y="476" font-size="14" font-weight="500" text-anchor="end" fill="#1954a6">18 列</text>
+<text x="397" y="542" font-size="14" font-weight="600" text-anchor="start" fill="#204c93" font-family="Menlo, Consolas, monospace">PK</text>
+<text x="433" y="542" font-size="16.3" font-weight="450" text-anchor="start" fill="#233955" font-family="Menlo, Consolas, monospace">id</text>
+<text x="397" y="569" font-size="14" font-weight="600" text-anchor="start" fill="#5b748d" font-family="Menlo, Consolas, monospace">FK</text>
+<text x="433" y="569" font-size="16.3" font-weight="450" text-anchor="start" fill="#233955" font-family="Menlo, Consolas, monospace">publisher_id</text>
+<text x="405" y="596" font-size="19" font-weight="700" text-anchor="middle" fill="#8496ab">·</text>
+<text x="433" y="596" font-size="16.3" font-weight="450" text-anchor="start" fill="#233955" font-family="Menlo, Consolas, monospace">item_status</text>
+<text x="405" y="623" font-size="19" font-weight="700" text-anchor="middle" fill="#8496ab">·</text>
+<text x="433" y="623" font-size="16.3" font-weight="450" text-anchor="start" fill="#233955" font-family="Menlo, Consolas, monospace">custody_confirmed</text>
+<text x="405" y="650" font-size="19" font-weight="700" text-anchor="middle" fill="#8496ab">·</text>
+<text x="433" y="650" font-size="16.3" font-weight="450" text-anchor="start" fill="#233955" font-family="Menlo, Consolas, monospace">hidden_feature</text>
+<rect x="715" y="450" width="270" height="225" rx="13" fill="#fff" stroke="#cbd6e3"/>
+<rect x="716" y="451" width="268" height="62" rx="12" fill="#e6effd" stroke="none"/>
+<rect x="716" y="497" width="268" height="16" rx="0" fill="#e6effd" stroke="none"/>
+<text x="731" y="476" font-size="20" font-weight="700" text-anchor="start" fill="#1954a6">认领申请</text>
+<text x="731" y="500" font-size="17" font-weight="600" text-anchor="start" fill="#1954a6" font-family="Menlo, Consolas, monospace">claims</text>
+<text x="966" y="476" font-size="14" font-weight="500" text-anchor="end" fill="#1954a6">15 列</text>
+<text x="732" y="542" font-size="14" font-weight="600" text-anchor="start" fill="#204c93" font-family="Menlo, Consolas, monospace">PK</text>
+<text x="768" y="542" font-size="16.3" font-weight="450" text-anchor="start" fill="#233955" font-family="Menlo, Consolas, monospace">id</text>
+<text x="732" y="569" font-size="14" font-weight="600" text-anchor="start" fill="#5b748d" font-family="Menlo, Consolas, monospace">FK</text>
+<text x="768" y="569" font-size="16.3" font-weight="450" text-anchor="start" fill="#233955" font-family="Menlo, Consolas, monospace">item_id</text>
+<text x="732" y="596" font-size="14" font-weight="600" text-anchor="start" fill="#5b748d" font-family="Menlo, Consolas, monospace">FK</text>
+<text x="768" y="596" font-size="16.3" font-weight="450" text-anchor="start" fill="#233955" font-family="Menlo, Consolas, monospace">user_id</text>
+<text x="740" y="623" font-size="19" font-weight="700" text-anchor="middle" fill="#8496ab">·</text>
+<text x="768" y="623" font-size="16.3" font-weight="450" text-anchor="start" fill="#233955" font-family="Menlo, Consolas, monospace">claim_status</text>
+<text x="740" y="650" font-size="19" font-weight="700" text-anchor="middle" fill="#8496ab">·</text>
+<text x="768" y="650" font-size="16.3" font-weight="450" text-anchor="start" fill="#233955" font-family="Menlo, Consolas, monospace">completed_at</text>
+<rect x="1050" y="450" width="270" height="225" rx="13" fill="#fff" stroke="#cbd6e3"/>
+<rect x="1051" y="451" width="268" height="62" rx="12" fill="#e6effd" stroke="none"/>
+<rect x="1051" y="497" width="268" height="16" rx="0" fill="#e6effd" stroke="none"/>
+<text x="1066" y="476" font-size="20" font-weight="700" text-anchor="start" fill="#1954a6">交接预约</text>
+<text x="1066" y="500" font-size="17" font-weight="600" text-anchor="start" fill="#1954a6" font-family="Menlo, Consolas, monospace">appointments</text>
+<text x="1301" y="476" font-size="14" font-weight="500" text-anchor="end" fill="#1954a6">15 列</text>
+<text x="1067" y="542" font-size="14" font-weight="600" text-anchor="start" fill="#204c93" font-family="Menlo, Consolas, monospace">PK</text>
+<text x="1103" y="542" font-size="16.3" font-weight="450" text-anchor="start" fill="#233955" font-family="Menlo, Consolas, monospace">id</text>
+<text x="1067" y="569" font-size="14" font-weight="600" text-anchor="start" fill="#5b748d" font-family="Menlo, Consolas, monospace">FK</text>
+<text x="1103" y="569" font-size="16.3" font-weight="450" text-anchor="start" fill="#233955" font-family="Menlo, Consolas, monospace">claim_id</text>
+<text x="1067" y="596" font-size="14" font-weight="600" text-anchor="start" fill="#5b748d" font-family="Menlo, Consolas, monospace">FK</text>
+<text x="1103" y="596" font-size="16.3" font-weight="450" text-anchor="start" fill="#233955" font-family="Menlo, Consolas, monospace">item_id</text>
+<text x="1067" y="623" font-size="14" font-weight="600" text-anchor="start" fill="#5b748d" font-family="Menlo, Consolas, monospace">FK</text>
+<text x="1103" y="623" font-size="16.3" font-weight="450" text-anchor="start" fill="#233955" font-family="Menlo, Consolas, monospace">proposer_id</text>
+<text x="1075" y="650" font-size="19" font-weight="700" text-anchor="middle" fill="#8496ab">·</text>
+<text x="1103" y="650" font-size="16.3" font-weight="450" text-anchor="start" fill="#233955" font-family="Menlo, Consolas, monospace">appointment_status</text>
+<rect x="1385" y="450" width="270" height="225" rx="13" fill="#fff" stroke="#cbd6e3"/>
+<rect x="1386" y="451" width="268" height="62" rx="12" fill="#e6effd" stroke="none"/>
+<rect x="1386" y="497" width="268" height="16" rx="0" fill="#e6effd" stroke="none"/>
+<text x="1401" y="476" font-size="20" font-weight="700" text-anchor="start" fill="#1954a6">交接与核销</text>
+<text x="1401" y="500" font-size="17" font-weight="600" text-anchor="start" fill="#1954a6" font-family="Menlo, Consolas, monospace">handovers</text>
+<text x="1636" y="476" font-size="14" font-weight="500" text-anchor="end" fill="#1954a6">14 列</text>
+<text x="1402" y="542" font-size="14" font-weight="600" text-anchor="start" fill="#204c93" font-family="Menlo, Consolas, monospace">PK</text>
+<text x="1438" y="542" font-size="16.3" font-weight="450" text-anchor="start" fill="#233955" font-family="Menlo, Consolas, monospace">id</text>
+<text x="1402" y="569" font-size="14" font-weight="600" text-anchor="start" fill="#5b748d" font-family="Menlo, Consolas, monospace">FK</text>
+<text x="1438" y="569" font-size="16.3" font-weight="450" text-anchor="start" fill="#233955" font-family="Menlo, Consolas, monospace">appointment_id</text>
+<text x="1402" y="596" font-size="14" font-weight="600" text-anchor="start" fill="#5b748d" font-family="Menlo, Consolas, monospace">FK</text>
+<text x="1438" y="596" font-size="16.3" font-weight="450" text-anchor="start" fill="#233955" font-family="Menlo, Consolas, monospace">claim_id</text>
+<text x="1410" y="623" font-size="19" font-weight="700" text-anchor="middle" fill="#8496ab">·</text>
+<text x="1438" y="623" font-size="16.3" font-weight="450" text-anchor="start" fill="#233955" font-family="Menlo, Consolas, monospace">disputed_at</text>
+<text x="1410" y="650" font-size="19" font-weight="700" text-anchor="middle" fill="#8496ab">·</text>
+<text x="1438" y="650" font-size="16.3" font-weight="450" text-anchor="start" fill="#233955" font-family="Menlo, Consolas, monospace">redeemed_at</text>
+<rect x="715" y="792" width="270" height="225" rx="13" fill="#fff" stroke="#cbd6e3"/>
+<rect x="716" y="793" width="268" height="62" rx="12" fill="#fcebdc" stroke="none"/>
+<rect x="716" y="839" width="268" height="16" rx="0" fill="#fcebdc" stroke="none"/>
+<text x="731" y="818" font-size="20" font-weight="700" text-anchor="start" fill="#924716">举报与申诉</text>
+<text x="731" y="842" font-size="17" font-weight="600" text-anchor="start" fill="#924716" font-family="Menlo, Consolas, monospace">reports</text>
+<text x="966" y="818" font-size="14" font-weight="500" text-anchor="end" fill="#924716">15 列</text>
+<text x="732" y="884" font-size="14" font-weight="600" text-anchor="start" fill="#204c93" font-family="Menlo, Consolas, monospace">PK</text>
+<text x="768" y="884" font-size="16.3" font-weight="450" text-anchor="start" fill="#233955" font-family="Menlo, Consolas, monospace">id</text>
+<text x="732" y="911" font-size="14" font-weight="600" text-anchor="start" fill="#5b748d" font-family="Menlo, Consolas, monospace">FK</text>
+<text x="768" y="911" font-size="16.3" font-weight="450" text-anchor="start" fill="#233955" font-family="Menlo, Consolas, monospace">item_id</text>
+<text x="732" y="938" font-size="14" font-weight="600" text-anchor="start" fill="#5b748d" font-family="Menlo, Consolas, monospace">FK</text>
+<text x="768" y="938" font-size="16.3" font-weight="450" text-anchor="start" fill="#233955" font-family="Menlo, Consolas, monospace">claim_id</text>
+<text x="732" y="965" font-size="14" font-weight="600" text-anchor="start" fill="#5b748d" font-family="Menlo, Consolas, monospace">FK</text>
+<text x="768" y="965" font-size="16.3" font-weight="450" text-anchor="start" fill="#233955" font-family="Menlo, Consolas, monospace">handover_id</text>
+<text x="740" y="992" font-size="19" font-weight="700" text-anchor="middle" fill="#8496ab">·</text>
+<text x="768" y="992" font-size="16.3" font-weight="450" text-anchor="start" fill="#233955" font-family="Menlo, Consolas, monospace">report_type</text>
+<rect x="1050" y="792" width="270" height="225" rx="13" fill="#fff" stroke="#cbd6e3"/>
+<rect x="1051" y="793" width="268" height="62" rx="12" fill="#fcebdc" stroke="none"/>
+<rect x="1051" y="839" width="268" height="16" rx="0" fill="#fcebdc" stroke="none"/>
+<text x="1066" y="818" font-size="20" font-weight="700" text-anchor="start" fill="#924716">当事人说明</text>
+<text x="1066" y="842" font-size="17" font-weight="600" text-anchor="start" fill="#924716" font-family="Menlo, Consolas, monospace">report_statements</text>
+<text x="1301" y="818" font-size="14" font-weight="500" text-anchor="end" fill="#924716">5 列</text>
+<text x="1067" y="884" font-size="14" font-weight="600" text-anchor="start" fill="#204c93" font-family="Menlo, Consolas, monospace">PK</text>
+<text x="1103" y="884" font-size="16.3" font-weight="450" text-anchor="start" fill="#233955" font-family="Menlo, Consolas, monospace">id</text>
+<text x="1067" y="911" font-size="14" font-weight="600" text-anchor="start" fill="#5b748d" font-family="Menlo, Consolas, monospace">FK</text>
+<text x="1103" y="911" font-size="16.3" font-weight="450" text-anchor="start" fill="#233955" font-family="Menlo, Consolas, monospace">report_id</text>
+<text x="1067" y="938" font-size="14" font-weight="600" text-anchor="start" fill="#5b748d" font-family="Menlo, Consolas, monospace">FK</text>
+<text x="1103" y="938" font-size="16.3" font-weight="450" text-anchor="start" fill="#233955" font-family="Menlo, Consolas, monospace">author_id</text>
+<text x="1075" y="965" font-size="19" font-weight="700" text-anchor="middle" fill="#8496ab">·</text>
+<text x="1103" y="965" font-size="16.3" font-weight="450" text-anchor="start" fill="#233955" font-family="Menlo, Consolas, monospace">content</text>
+<text x="1075" y="992" font-size="19" font-weight="700" text-anchor="middle" fill="#8496ab">·</text>
+<text x="1103" y="992" font-size="16.3" font-weight="450" text-anchor="start" fill="#233955" font-family="Menlo, Consolas, monospace">created_at</text>
+<text x="45" y="828" font-size="23" font-weight="700" text-anchor="start" fill="#1b3860">核心约束</text>
+<text x="46" y="875" font-size="16" font-weight="700" text-anchor="start" fill="#416caa" font-family="Menlo, Consolas, monospace">01</text>
+<text x="87" y="875" font-size="18" font-weight="500" text-anchor="start" fill="#2a4766">同人同物保留一份申请，同一物品同时最多一人被选定。</text>
+<text x="46" y="915" font-size="16" font-weight="700" text-anchor="start" fill="#416caa" font-family="Menlo, Consolas, monospace">02</text>
+<text x="87" y="915" font-size="18" font-weight="500" text-anchor="start" fill="#2a4766">接受预约才建交接单，改约须等对方同意，原预约才失效。</text>
+<text x="46" y="955" font-size="16" font-weight="700" text-anchor="start" fill="#416caa" font-family="Menlo, Consolas, monospace">03</text>
+<text x="87" y="955" font-size="18" font-weight="500" text-anchor="start" fill="#2a4766">平台核销同步写入已归还和已完成，线下声明单独记录。</text>
+<text x="46" y="995" font-size="16" font-weight="700" text-anchor="start" fill="#416caa" font-family="Menlo, Consolas, monospace">04</text>
+<text x="87" y="995" font-size="18" font-weight="500" text-anchor="start" fill="#2a4766">报告交接异常会冻结交接。保管不明时不能重新开放认领。</text>
+<text x="1390" y="828" font-size="21" font-weight="700" text-anchor="start" fill="#1b3860">读图提示</text>
+<text x="1390" y="870" font-size="17.2" font-weight="500" text-anchor="start" fill="#47607d">连线标注主要关系。</text>
+<text x="1390" y="900" font-size="17.2" font-weight="500" text-anchor="start" fill="#47607d">每个实体只列关键字段。</text>
+<text x="1390" y="930" font-size="17.2" font-weight="500" text-anchor="start" fill="#47607d">用户外键、改约自引用</text>
+<text x="1390" y="960" font-size="17.2" font-weight="500" text-anchor="start" fill="#47607d">以及复合约束详见</text>
+<text x="1390" y="990" font-size="17.2" font-weight="500" text-anchor="start" fill="#47607d">配套的数据字典。</text>
+<path d="M45 1054H1655" fill="none" stroke="#d4dfe9" stroke-linecap="round" stroke-width="1.4"/>
+<text x="45" y="1091" font-size="17" font-weight="700" text-anchor="start" fill="#1954a6">主流程</text>
+<text x="127" y="1091" font-size="17" font-weight="500" text-anchor="start" fill="#365473">账号 → 拾物发布 → 认领申请 → 交接预约 → 核销</text>
+<text x="1655" y="1091" font-size="16" font-weight="500" text-anchor="end" fill="#56728c">按 database/schema/001–012 绘制</text>
+</g></svg>

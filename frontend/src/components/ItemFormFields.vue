@@ -18,6 +18,7 @@
         <span class="item-form__label">{{ MESSAGES.FIELD_CATEGORY }}</span>
         <select
           class="item-form__input"
+          :disabled="locked"
           data-field="category"
           :value="draft.category"
           @change="patch({ category: ($event.target as HTMLSelectElement).value })"
@@ -33,6 +34,7 @@
         <span class="item-form__label">{{ MESSAGES.FIELD_TITLE }}</span>
         <input
           class="item-form__input"
+          :disabled="locked"
           data-field="title"
           type="text"
           :value="draft.title"
@@ -49,6 +51,7 @@
         <span class="item-form__label">{{ MESSAGES.FIELD_PLACE }}</span>
         <input
           class="item-form__input"
+          :disabled="locked"
           data-field="pickupPlace"
           type="text"
           :value="draft.pickupPlace"
@@ -65,6 +68,7 @@
         <span class="item-form__label">{{ MESSAGES.FIELD_PICKUP_DATE }}</span>
         <input
           class="item-form__input"
+          :disabled="locked"
           data-field="pickupDate"
           type="date"
           :value="draft.pickupDate"
@@ -79,6 +83,7 @@
         <span class="item-form__label">{{ MESSAGES.FIELD_DESCRIPTION }}</span>
         <textarea
           class="item-form__textarea"
+          :disabled="locked"
           data-field="description"
           rows="3"
           :value="draft.description"
@@ -102,6 +107,7 @@
         <span class="item-form__label">{{ MESSAGES.FIELD_HIDDEN_FEATURE }}</span>
         <textarea
           class="item-form__textarea"
+          :disabled="locked"
           data-field="hiddenFeature"
           rows="3"
           :value="draft.hiddenFeature"
@@ -127,6 +133,7 @@ import { getTodayDate } from '@/utils/time'
 
 const props = defineProps<{
   modelValue: ItemFormFields
+  locked?: boolean
 }>()
 
 const emit = defineEmits<{

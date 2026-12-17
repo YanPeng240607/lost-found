@@ -40,6 +40,21 @@ export interface PageResult<T> {
   size: number
 }
 
+export interface Notice {
+  id: number
+  itemId: number | null
+  itemTitle: string | null
+  userId: number
+  notifyType: string
+  content: string
+  isRead: boolean
+  createdAt: string
+}
+
+export interface NotificationPage extends PageResult<Notice> {
+  unreadCount: number
+}
+
 /** 当前登录用户（只展示昵称，不收集真实姓名） */
 export interface UserProfile {
   id: number
@@ -51,11 +66,13 @@ export interface UserProfile {
 
 /** 登录入参/出参 */
 export interface LoginPayload {
+  expectedRole?: UserRole
   account: string
   password: string
 }
 
 export interface LoginResult {
+  expiresAt?: string
   token: string
   user: UserProfile
 }
@@ -98,6 +115,7 @@ export interface ItemSummary {
  * 两者都只对发布者返回，不进大厅。
  */
 export interface MyItemSummary extends ItemSummary {
+  handoverDisputed?: boolean
   /** 被退回的原因，仅 SENT_BACK 有值 */
   sendBackReason?: string | null
   /** 待交接时的交接单 id，用于列表直达交接页；其余状态为空 */
@@ -160,6 +178,7 @@ export interface MyItemListQuery extends PageQuery {
 
 /** 认领申请 */
 export interface Claim {
+  itemStatus?: ItemStatus
   id: number
   itemId: number
   applicantId: number
@@ -272,6 +291,8 @@ export interface Handover {
    * 物品状态不动（可能已交出，不得自动恢复待认领，04-status §5 红线）。
    */
   disputedAt?: string | null
+  /** 仅待补充说明的异常另一方可见 */
+  statementReportId?: number
   /** 关联预约的时间地点：现场要照着这个见面（仅双方与管理员可见） */
   place?: string
   startAt?: string
@@ -293,6 +314,10 @@ export interface Report {
   reporterId?: number
   /** 提交人昵称：只由后台列表接口补齐，前台不展示 */
   reporterName?: string
+  peerId?: number
+  peerName?: string
+  statement?: string | null
+  statementAt?: string | null
   createdAt: string
   /**
    * 是否已处理。
@@ -458,6 +483,8 @@ export interface RedeemPayload {
    */
   handoverId: number
   code: string
+  /** 仅在寻找者确认实际收到后传入 */
+  confirmedReceived: true
 }
 
 /**
@@ -465,8 +492,26 @@ export interface RedeemPayload {
  * `reason` 必填：处理结论要能复盘，不允许空着点「已处理」。
  */
 export interface HandleReportPayload {
+  custodyConfirmed?: boolean
   action: ReportHandleAction
   reason: string
+}
+
+/** 管理员核实争议时查阅，包含关联对象的只读时间线。 */
+export interface AdminEvidence {
+  item: ItemDetail
+  claims: Claim[]
+  appointments: Appointment[]
+  handover: Handover | null
+  reports: Report[]
+  logs: Array<{
+    id: number
+    entityType: string
+    entityId: number
+    operatorName: string
+    reason: string
+    createdAt: string
+  }>
 }
 
 /** 后台物品列表查询：按状态筛，不传即全部 */

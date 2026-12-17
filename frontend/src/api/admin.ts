@@ -8,6 +8,8 @@
  */
 import { http } from '@/utils/request'
 import type {
+  AdminEvidence,
+  Claim,
   AdminItemQuery,
   AdminReportQuery,
   HandleReportPayload,
@@ -50,6 +52,19 @@ export function fetchAdminReports(query: AdminReportQuery = {}): Promise<PageRes
 /** 处理举报：冻结、标记争议、更正结果、限制账号 */
 export function handleReport(reportId: number | string, payload: HandleReportPayload): Promise<Report> {
   return http.post<Report>(`/admin/reports/${reportId}/handle`, payload)
+}
+
+/** 只复核原拒绝，不替发布者选定认领人。 */
+export function reviewClaim(claimId: number, action: 'MAINTAIN_REJECT' | 'REOPEN_VERIFY', reason: string) {
+  return http.post<Claim>(`/admin/claims/${claimId}/review`, { action, reason }, { silent: true })
+}
+
+export function fetchEvidence(itemId: number): Promise<AdminEvidence> {
+  return http.get<AdminEvidence>(`/admin/items/${itemId}`, {}, { silent: true })
+}
+
+export function unfreezeItem(itemId: number, reason: string, custodyConfirmed: boolean): Promise<AdminEvidence> {
+  return http.post<AdminEvidence>(`/admin/items/${itemId}/unfreeze`, { reason, custodyConfirmed }, { silent: true })
 }
 
 /** 操作记录（只读，禁止前端改写历史结论） */

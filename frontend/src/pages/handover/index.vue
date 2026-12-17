@@ -70,6 +70,14 @@
           <button class="hdv__btn" type="button" :disabled="submitting" @click="load">
             {{ MESSAGES.HANDOVER_REFRESH }}
           </button>
+          <button
+            v-if="role !== 'other' && !USE_MOCK"
+            class="hdv__btn"
+            type="button"
+            @click="reportDialog = true"
+          >
+            {{ MESSAGES.HANDOVER_APPEAL }}
+          </button>
         </div>
       </section>
 
@@ -90,7 +98,7 @@
 
         <template v-else>
           <p class="hdv__state-text">
-            {{ started ? MESSAGES.HANDOVER_CODE_EXPIRED : MESSAGES.HANDOVER_NOT_STARTED }}
+            {{ !started ? MESSAGES.HANDOVER_NOT_STARTED : codeExpired ? MESSAGES.HANDOVER_CODE_EXPIRED : '交接已开始，可重新查看当前交接码' }}
           </p>
           <p class="hdv__hint">{{ MESSAGES.HANDOVER_START_HINT }}</p>
           <p v-if="attemptsLeft === 0" class="hdv__error">{{ MESSAGES.HANDOVER_ATTEMPTS_USED }}</p>
@@ -100,13 +108,13 @@
 
         <div class="hdv__actions">
           <button
-            v-if="!started"
+            v-if="!started || (!showCode && !codeExpired && attemptsLeft !== 0)"
             class="hdv__btn hdv__btn--primary"
             type="button"
             :disabled="submitting || disputed"
             @click="doStart"
           >
-            {{ submitting ? MESSAGES.HANDOVER_STARTING : MESSAGES.HANDOVER_START }}
+            {{ submitting ? MESSAGES.HANDOVER_STARTING : started ? '查看当前交接码' : MESSAGES.HANDOVER_START }}
           </button>
           <button
             v-else
@@ -192,13 +200,21 @@
           </div>
         </template>
         <p v-else class="hdv__hint">{{ MESSAGES.HANDOVER_DISPUTED_TIP }}</p>
+        <form v-if="handover.statementReportId" class="hdv__field" @submit.prevent="submitStatement">
+          <label for="statement">{{ MESSAGES.STATEMENT_LABEL }}</label>
+          <textarea id="statement" v-model="statement" class="hdv__input" :maxlength="REPORT_DESCRIPTION_MAX" rows="3" required />
+          <p v-if="statementError" class="hdv__error" role="alert">{{ statementError }}</p>
+          <button class="hdv__btn" type="submit" :disabled="submitting || !statement.trim()">
+            {{ MESSAGES.STATEMENT_SUBMIT }}
+          </button>
+        </form>
       </section>
     </template>
 
     <!-- 提交交接异常：与核销二次确认互不干扰，不会同时打开 -->
     <ReportDialog
       v-if="reportDialog && handover"
-      mode="abnormal"
+      :mode="redeemed ? 'appeal' : 'abnormal'"
       :handover-id="handover.id"
       :item-id="handover.itemId"
       @close="reportDialog = false"
@@ -230,7 +246,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import {
   HANDOVER_ERROR_MESSAGE,
@@ -239,9 +255,10 @@ import {
   refreshHandoverCode,
   startHandover,
 } from '@/api/handovers'
+import { addStatement } from '@/api/reports'
 import type { Handover } from '@/api/types'
 import ReportDialog from '@/components/ReportDialog.vue'
-import { HANDOVER_CODE_LENGTH } from '@/constants/config'
+import { HANDOVER_CODE_LENGTH, REPORT_DESCRIPTION_MAX, USE_MOCK } from '@/constants/config'
 import { MESSAGES } from '@/constants/messages'
 import { ApiError } from '@/utils/request'
 import { sessionState } from '@/utils/session'
@@ -262,6 +279,8 @@ const errorText = ref('')
 const submitting = ref(false)
 const panelError = ref('')
 const formError = ref('')
+const statement = ref('')
+const statementError = ref('')
 const code = ref('')
 const dialog = ref(false)
 const dialogError = ref('')
@@ -285,15 +304,17 @@ const redeemed = computed(() => Boolean(handover.value?.redeemedAt))
 const disputed = computed(() => Boolean(handover.value?.disputedAt))
 const attemptsLeft = computed<number | null>(() => handover.value?.codeAttemptsLeft ?? null)
 
-/** 过期判断只在加载/操作后算一次：不做倒计时，服务端核销时才是最终口径 */
+const now = ref(Date.now())
+const tick = window.setInterval(() => { now.value = Date.now() }, 1000)
+onUnmounted(() => window.clearInterval(tick))
 const codeExpired = computed(() => {
   const expiresAt = handover.value?.codeExpiresAt
   if (!expiresAt) return false
-  return Date.parse(expiresAt) <= Date.now()
+  return Date.parse(expiresAt) <= now.value
 })
 
 const showCode = computed(
-  () => role.value === 'publisher' && Boolean(handover.value?.code) && !codeExpired.value,
+  () => role.value === 'publisher' && !disputed.value && Boolean(handover.value?.code) && !codeExpired.value,
 )
 
 const canRedeem = computed(
@@ -365,6 +386,22 @@ async function reloadSilently(): Promise<void> {
   }
 }
 
+async function submitStatement() {
+  if (submitting.value || !handover.value?.statementReportId) return
+  submitting.value = true
+  statementError.value = ''
+  try {
+    await addStatement(handover.value.statementReportId, statement.value.trim())
+    statement.value = ''
+    toast.success(MESSAGES.STATEMENT_DONE)
+    await load()
+  } catch (error) {
+    statementError.value = error instanceof ApiError ? error.message : MESSAGES.UNKNOWN_ERROR
+  } finally {
+    submitting.value = false
+  }
+}
+
 async function doStart(): Promise<void> {
   if (submitting.value) return
   submitting.value = true
@@ -427,7 +464,7 @@ async function confirmRedeem(): Promise<void> {
   dialogError.value = ''
   try {
     handover.value = await redeemHandover(
-      { handoverId: record.id, code: code.value },
+      { handoverId: record.id, code: code.value, confirmedReceived: true },
       { silent: true },
     )
     code.value = ''
@@ -441,6 +478,11 @@ async function confirmRedeem(): Promise<void> {
     }
     // 码错误会扣次数、已核销要转完成态：都靠重新查询对齐
     await reloadSilently()
+    if (redeemed.value) {
+      code.value = ''
+      dialog.value = false
+      dialogError.value = ''
+    }
   } finally {
     submitting.value = false
   }

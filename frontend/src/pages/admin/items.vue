@@ -59,7 +59,7 @@
             <img
               v-if="item.coverImageUrl && !brokenCovers.has(item.id)"
               class="adm__img"
-              :src="item.coverImageUrl"
+              v-item-image="item.coverImageUrl"
               :alt="item.title"
               loading="lazy"
               @error="markCoverBroken(item.id)"
@@ -108,6 +108,7 @@
 
         <!-- 展开区：隐藏核验信息 + 关闭类动作 + 只读操作记录 -->
         <div v-if="expandedId === item.id" class="adm__detail">
+          <ItemPhotos :item="item" review />
           <dl class="adm__dl">
             <div>
               <dt>{{ MESSAGES.FIELD_DESCRIPTION }}</dt>
@@ -128,10 +129,10 @@
           </dl>
 
           <div v-if="canCloseItem(item)" class="adm__detail-actions">
-            <button class="adm__btn" type="button" @click="openDialog('takedown', item)">
+            <button v-if="!item.handoverDisputed" class="adm__btn" type="button" @click="openDialog('takedown', item)">
               {{ MESSAGES.ADMIN_TAKEDOWN }}
             </button>
-            <button class="adm__btn adm__btn--danger" type="button" @click="openDialog('abnormal', item)">
+            <button v-if="item.itemStatus !== ItemStatus.AVAILABLE" class="adm__btn adm__btn--danger" type="button" @click="openDialog('abnormal', item)">
               {{ MESSAGES.ADMIN_CLOSE_ABNORMAL }}
             </button>
           </div>
@@ -198,6 +199,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
+import ItemPhotos from '@/components/ItemPhotos.vue'
 import StatusTag from '@/components/StatusTag.vue'
 import AdminActionDialog from '@/components/AdminActionDialog.vue'
 import {
@@ -310,12 +312,14 @@ async function load(): Promise<void> {
 async function loadLogs(itemId: number): Promise<void> {
   logsLoading.value = true
   try {
-    logs.value = await fetchItemLogs(itemId)
+    const entries = await fetchItemLogs(itemId)
+    if (expandedId.value === itemId) logs.value = entries
   } catch (error) {
+    if (expandedId.value !== itemId) return
     logs.value = []
     toast.error(error instanceof ApiError ? error.message : MESSAGES.UNKNOWN_ERROR)
   } finally {
-    logsLoading.value = false
+    if (expandedId.value === itemId) logsLoading.value = false
   }
 }
 

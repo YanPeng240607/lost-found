@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="768" height="576" viewBox="0 0 320 240">
+  <title>浅灰连帽外套 · 合成演示图</title>
+  <defs>
+    <linearGradient id="paper" x2="0.78" y2="1">
+      <stop stop-color="#eef1f8"/><stop offset="1" stop-color="#c4cde3"/>
+    </linearGradient>
+    <linearGradient id="body" x1="0" x2=".88" y2="1">
+      <stop stop-color="#f1f2f5"/><stop offset="1" stop-color="#a6b1c4"/>
+    </linearGradient>
+    <linearGradient id="metal" x2="1" y2=".35">
+      <stop stop-color="#768696"/><stop offset=".19" stop-color="#dfe8ee"/><stop offset=".43" stop-color="#fff"/>
+      <stop offset=".82" stop-color="#bbc5d0"/><stop offset="1" stop-color="#8f9daf"/>
+    </linearGradient>
+    <radialGradient id="shadow"><stop stop-color="#152d46" stop-opacity=".22"/><stop offset="1" stop-color="#24394c" stop-opacity="0"/></radialGradient>
+  </defs>
+  <path fill="url(#paper)" d="M0 0h320v240H0z"/>
+  <path fill="#fff" fill-opacity=".12" d="M0 0H220L0 168zM319 75v164H100z"/>
+  <ellipse fill="url(#shadow)" cx="162" cy="213" rx="95" ry="13"/>
+  <g transform="rotate(-5 160 120)" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M120 65Q117 26 160 26t40 39l27 15 34 92-24 12-25-59 1 77H107l1-77-25 59-24-12 34-92z" fill="url(#body)" stroke="#92a1b9" stroke-width="2"/>
+    <path d="M121 65q6-23 39-23t39 23l-39 28z" fill="#8491a7"/>
+    <path d="M121 64l39 28 39-28M108 126l-2-21m106 21 2-21" fill="none" stroke="#9ca9bb" stroke-width="3"/>
+    <path d="M160 92v109" stroke="#7e8ca1" stroke-width="3"/>
+    <path d="M144 88v29m32-29v23" stroke="#fff" stroke-width="3"/>
+    <path d="M116 171l23-23m65 23-23-23" stroke="#8e9eb5" stroke-width="4"/>
+    <path d="M108 192h104M65 163l20 10m170-10-20 10" stroke="#97a6bc" stroke-width="8"/>
+  </g>
+</svg>

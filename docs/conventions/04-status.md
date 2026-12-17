@@ -19,7 +19,7 @@
 ## 2. 物品状态流转白名单
 
 只允许下表列出的边；未列出的转换一律在前端禁用按钮、在服务端返回 `10002`。
-一行 = 规格 §4.4 的一条箭头，共 12 行（终态指向 `[*]` 的 3 条不占行，见 §1「是否终态」列）。
+规格 §4.4 列出 12 条物品流转。下表另列 §9 的取消已生效预约操作，原有终态不再推进。
 
 | 起点 | 终点 | 触发操作 | 操作人 | 附加条件 |
 | --- | --- | --- | --- | --- |
@@ -28,6 +28,7 @@
 | `SENT_BACK` | `PENDING_AUDIT` | 修改后重新提交 | 发布者 | 必须已修改内容 |
 | `AVAILABLE` | `CLAIMING` | 通过一份认领申请 | 发布者 | 事务内同时置该申请 `SELECTED`、其余有效申请 `SUSPENDED` |
 | `CLAIMING` | `PENDING_HANDOVER` | 对方接受预约 | 双方 | 预约状态必须为「已生效」 |
+| `PENDING_HANDOVER` | `CLAIMING` | 取消已生效预约 | 当事双方 | 交接单作废，保留选定。若同时取消本次认领，仍须再检查恢复待认领的条件 |
 | `PENDING_HANDOVER` | `RETURNED` | 交接码核销成功 | 寻找者 | 码有效、未核销、幂等 |
 | `CLAIMING` | `AVAILABLE` | 取消本次认领 | 发布者/寻找者 | **必须** `custody_confirmed = true` 且无未决争议，否则返回 `30006` |
 | `AVAILABLE` | `CLOSED` | 发布者关闭或管理员下架 | 发布者/管理员 | 必须写 `close_reason`，并通知相关申请人 |
@@ -53,7 +54,7 @@
 
 ## 4. 申请状态流转白名单
 
-> 一行 = 规格 §4.5 的一条箭头，共 13 行。合并写法（「A / B → C」）会让审阅者数不清，一律拆开写。
+> 在 §4.5 的 13 条流转之外，关闭发布时按 §5.1.10 结束尚在核验或等待补充的申请，保留结束原因。
 
 | 起点 | 终点 | 触发操作 | 操作人 | 附加条件 |
 | --- | --- | --- | --- | --- |
@@ -69,6 +70,8 @@
 | `SELECTED` | `COMPLETED` | 交接码核销成功 | 寻找者 | 与物品 `RETURNED` 同事务 |
 | `SELECTED` | `ENDED` | 放弃或取消本次认领 | 双方 | 必须写 `end_reason` |
 | `SUSPENDED` | `ENDED` | 物品已归还或其他关闭原因 | 系统 | `end_reason` 固定为「物品已归还」或关闭原因 |
+| `PENDING_VERIFY` | `ENDED` | 关闭发布 | 系统 | 写入公开的关闭原因 |
+| `PENDING_SUPPLEMENT` | `ENDED` | 关闭发布 | 系统 | 写入公开的关闭原因 |
 | `REJECTED` | `ENDED` | 复核维持拒绝或物品已结束 | 管理员/系统 | 必须写原因 |
 
 **不存在**的边：`PENDING_SUPPLEMENT → SELECTED`（必须先补充回到待核验再通过）、`PENDING_SUPPLEMENT → COMPLETED`、`UNDER_REVIEW → ENDED`（复核结论未知，不得跨过 `REJECTED`）。
@@ -139,18 +142,20 @@
 
 | 从 | 到 | 触发动作 | 谁能做 | 约束 |
 | --- | --- | --- | --- | --- |
-| （无） | `PENDING_REPLY` | 发布者提出方案 | 发布者 | 物品为 `CLAIMING` 且已有 `SELECTED`；该物品无待回复方案 |
+| （无） | `PENDING_REPLY` | 发布者提出方案 | 发布者 | 物品为 `CLAIMING` 或到期未交接的 `PENDING_HANDOVER`，已有 `SELECTED` 且无待回复或生效方案 |
 | `PENDING_REPLY` | `CONFIRMED` | 接受 | 非提出人的另一方 | 物品仍为 `CLAIMING` / `PENDING_HANDOVER` |
 | `PENDING_REPLY` | `SUPERSEDED` | 改约（旧的待回复方案） | 任一方 | 同时只保留 1 条待回复方案 |
 | `PENDING_REPLY` | `CANCELLED` | 取消 | 任一方 | 原因必填 |
 | `CONFIRMED` | `CANCELLED` | 取消 | 任一方 | 原因必填；物品由 `PENDING_HANDOVER` 退回 `CLAIMING` |
-| `CONFIRMED` | `EXPIRED` | 到点未交接 | 系统 | 物品**仍停在待交接**，不得当作已归还（§5 红线） |
+| `CONFIRMED` | `SUPERSEDED` | 新的改约被接受 | 系统 | 原预约被替换，同时作废旧交接单 |
+| `PENDING_REPLY` | `EXPIRED` | 超过回复时限或约定时段已结束 | 系统 | 保留选定和已有生效预约 |
+| `CONFIRMED` | `EXPIRED` | 到点仍未开始且无争议 | 系统 | 物品**仍停在待交接**，不得当作已归还（§5 红线） |
 | `PENDING_REPLY` / `CONFIRMED` | `CANCELLED` | 寻找者放弃本次认领 | 寻找者本人 | 认领转 `ENDED`，物品回 `AVAILABLE`，该物品全部预约作废 |
 
 补充三条口径：
 
 1. **已生效时改约**：新方案先以 `PENDING_REPLY` 挂起，原 `CONFIRMED` 仍然有效；新方案被接受后才替换，未被接受则原方案继续有效。
-2. **超时只作废提案**：`APPOINTMENT_REPLY_HOURS` 是建议值（见 06），不作验收门槛，前端只提示、不做倒计时；`EXPIRED` 目前只留枚举，未实现定时任务。
+2. **超时不改变物品或申请状态**。服务启动、每分钟和相关请求时检查到期记录。未回复提案超过 `APPOINTMENT_REPLY_HOURS` 暂定时限或已过结束时间即过期。已确认但尚未开始、无争议的预约到期后可重新提出方案。已开始或已冻结时只发一次核查提醒。
 3. **管理员只读**：上表「谁能做」里的「任一方 / 另一方」只指发布者与被选定的寻找者。管理员可以查看预约（含时间地点），但不能提出、接受、改约、取消或代认领人放弃。
 
 ## 10. 交接单状态（`handovers`）
@@ -164,7 +169,7 @@
 | 争议处理中 | `disputedAt` 有值且 `redeemedAt` 为空 | 一方提交了交接异常，本单冻结，等待管理员核查 | 否 |
 | 已核销 | `redeemedAt` 有值 | 核销成功，物品 `RETURNED`、申请 `COMPLETED` | 是 |
 
-流转白名单（只允许这三条）：
+交接阶段与争议标志按下表处理。
 
 | 从 | 到 | 触发动作 | 谁能做 | 约束 |
 | --- | --- | --- | --- | --- |

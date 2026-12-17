@@ -179,7 +179,7 @@ async function onSubmit(): Promise<void> {
       { silent: true },
     )
 
-    setSession(result.token, result.user)
+    setSession(result.token, result.user, result.expiresAt)
     toast.success(MESSAGES.REGISTER_SUCCESS)
     await router.replace(HALL_ROUTE)
   } catch (error) {

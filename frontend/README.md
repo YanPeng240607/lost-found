@@ -1,16 +1,24 @@
-# 前端工程（LF-020 脚手架 + LF-021 登录/注册 + LF-022 大厅/详情 + LF-024 涂抹 + LF-023 发布/修改 + LF-025 认领申请 + LF-026 发布者核验）
+# 校园失物招领平台前端
 
-技术栈：Vue 3 + Vite + TypeScript + axios + vue-router 4。已完成工程骨架、两个登录入口、失物大厅、物品详情、照片涂抹、发布拾物、退回后修改、学生自助注册、认领申请与发布者核验；其余业务页面仍是空壳。
+Vue 3、Vite、TypeScript、axios 与 vue-router 4。学生端与管理端通过统一请求层访问接口。全栈演示从项目根目录运行 `node start-demo.cjs`，真实账号和场景见 [运行说明](../docs/delivery/运行说明.md)。本页下方的 Mock 样本只供独立前端开发。
+
+| 页面功能 | 实现目录 |
+| --- | --- |
+| 发布、编辑、手动涂抹 | `src/pages/{publish,item-edit,mask-editor}` |
+| 大厅、详情、我的发布与认领 | `src/pages/{hall,item-detail,my-items,my-claims}` |
+| 核验、预约、现场交接 | `src/pages/{my-item-claims,appointment,handover}` |
+| 审核、复核、争议与日志 | `src/pages/admin`、`src/components/AdminEvidencePanel.vue` |
+| 受控图片、站内消息 | `src/api/item-image.ts`、`src/components/NotificationCenter.vue` |
 
 ## 发布与退回后修改（LF-023）
 
 | 页面 | 路径 | 状态门槛 |
 | --- | --- | --- |
 | 发布拾物 | `/publish` | 登录即可；提交后进入 `PENDING_AUDIT` |
-| 修改发布 | `/items/:id/edit` | 仅归属人 + `SENT_BACK`，其它状态给出口返回详情 |
+| 修改发布 | `/items/:id/edit` | 仅发布者。`SENT_BACK` 可修改，未回填处理图的 `PENDING_AUDIT` 可继续传图 |
 
 - 提交时序（A3 裁定「先建单后传图」）：`POST /items`（不带图）→ 逐张 `POST /items/:id/images` → `PATCH /items/:id` 回填 `images`。
-  建单成功但传图失败时保留 `itemId`，按钮变「重试上传」，只补图不重复建单。
+  建单成功但传图失败时保留 `itemId`，按钮变「重试上传」，只补图不重复建单。页面刷新后，从「我的发布」选择「继续上传照片」，重新选择并涂抹后提交。
 - 图片最多 `UPLOAD_MAX_COUNT` 张，每张都要过画布；涂抹确认按**每条发布勾一次**，勾选框在表单底部，`PhotoMaskEditor` 传 `show-confirm=false`。
 - 修改页：只改文字不要求重新勾选；本次有新增/替换图片才要求重新勾选（换了图就可能带上新的姓名、学号、电话）。
 - 字段与校验口径集中在 `src/utils/item-form.ts`，标签/提示语集中在 `src/constants/messages.ts`，字符上限取自 `config.ts`（`ITEM_*_MAX`）。
@@ -37,7 +45,7 @@
 | 页面 | 路径 | 可见性口径 |
 | --- | --- | --- |
 | 失物大厅 | `/` | 只渲染公开字段（类别/图片/地点/日期/简要描述）；列表只含 `AVAILABLE`、`CLAIMING`、`PENDING_HANDOVER` |
-| 物品详情 | `/items/:id` | 隐藏核验信息只给发布者本人；非公开状态对旁观者按「不存在或已关闭」处理 |
+| 物品详情 | `/items/:id` | 隐藏核验信息限发布者本人和管理员。非公开状态对旁观者按「不存在或已关闭」处理 |
 
 - 处理中/待交接：可展示，卡片与详情都提示「暂停接受新的申请」，且不渲染任何预约时间地点。
 - 大厅筛选：关键词、类别、拾得日期区间；分页默认 12 条（`PAGE_SIZE_DEFAULT`）。
@@ -47,9 +55,11 @@
 ## 命令
 
 ```bash
-npm install
-npm run dev        # http://localhost:5173
-npm run build      # vue-tsc 类型检查 + 生产构建
+npm ci
+npm run dev:api    # 实际联调，另在项目根目录运行 npm --prefix backend run demo
+npm run build:api  # 类型检查后构建同源接口版本
+npm run dev        # 默认使用模拟数据，按本地环境变量调整
+npm run build      # 按环境变量构建
 npm run type-check # 只做类型检查
 ```
 
@@ -142,15 +152,17 @@ npm run type-check # 只做类型检查
 - 原因（要求补充 / 拒绝 / 复核）自由填写，必填且 ≤ `CLAIM_REASON_MAX`；拒绝弹层明确提示「请勿写入只有你知道的隐藏特征」。
 - 物品状态落在 `lf.mock.item-status.v1`（只存被接口改过的状态），否则刷新后物品回到「待认领」而申请仍是「已选定」，两边对不上。
 - 核验样本：物品 22「东操场捡到蓝色运动水杯」归属 `2023123456`，带 3 份申请（两份待核验、一份待补充），登录后进详情点「查看收到的申请」即可走完整流程。
-- 管理员裁定复核结论（`UNDER_REVIEW` 之后）属 LF-050，本轮只做到「送复核」。
+- 管理员通过后台举报与复核页面选择维持拒绝或交回发布者重新核验。
 
 ## mock 开关
+
+`dev:api` 和 `build:api` 强制使用同源 `/api/v1`。前端开发服务器将 `/api` 和 `/uploads` 转给 `VITE_PROXY_TARGET`。真实模式与模拟模式分别使用 `lf.api.session` 和 `lf.session` 保存会话。下列配置用于普通开发模式。
 
 1. 全局：`.env.local` 里 `VITE_USE_MOCK=false`（开发环境默认开启）。
 2. 按模块：`VITE_MOCK_MODULES=items,auth`，未列出的模块走真实后端。
 3. 代码内：`src/api/mock/index.ts` 的 `MODULE_SWITCH` 改 `false`。
 
-mock 返回体与后端完全一致（`{code,message,data,traceId}`），并走 `request.ts` 同一套拆包/报错/登录失效逻辑；切真实接口时 `api/` 层无需改动。
+两种模式使用相同的 `{code,message,data,traceId}` 响应结构。模拟模式的账号、物品编号、消息和后台取证能力与真实服务有差异。
 
 ## mock 测试账号
 

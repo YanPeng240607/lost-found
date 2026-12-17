@@ -6,6 +6,15 @@ import { http } from '@/utils/request'
 import type { RequestOptions } from '@/utils/request'
 import type { Claim, ClaimReasonPayload, CreateClaimPayload, PageResult } from './types'
 
+/** 取消已选定申请。还没有预约时，寻找者也能从原申请放弃。 */
+export function cancelClaim(
+  claimId: number,
+  payload: { reason: string; custodyConfirmed?: boolean },
+  options: RequestOptions = {},
+): Promise<Claim> {
+  return http.post<Claim>(`/claims/${claimId}/cancel`, payload, options)
+}
+
 /** 提交认领申请：非发布者 + 物品 AVAILABLE + 无有效申请 */
 export function submitClaim(
   itemId: number | string,

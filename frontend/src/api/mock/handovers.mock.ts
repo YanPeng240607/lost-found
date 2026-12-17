@@ -175,9 +175,10 @@ function getHandover(ctx: { params: Record<string, string> }) {
 
 function readRedeemPayload(body: unknown): RedeemPayload | null {
   if (typeof body !== 'object' || body === null) return null
-  const { handoverId, code } = body as Partial<RedeemPayload>
+  const { handoverId, code, confirmedReceived } = body as Partial<RedeemPayload>
   if (typeof handoverId !== 'number' || typeof code !== 'string') return null
-  return { handoverId, code: code.trim() }
+  if (confirmedReceived !== true) return null
+  return { handoverId, code: code.trim(), confirmedReceived }
 }
 
 /**

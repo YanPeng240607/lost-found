@@ -379,11 +379,6 @@ function onConfirmChange(event: Event): void {
   emit('update:confirmed', (event.target as HTMLInputElement).checked)
 }
 
-function maskedFileName(originalName: string): string {
-  const base = originalName.replace(/\.[^.]+$/, '') || 'photo'
-  return `${base}-masked.jpg`
-}
-
 async function finish(): Promise<void> {
   // 多图流程把确认勾选收到表单层统一做一次，这里不再拦；单图用法仍要求先勾选
   if (props.showConfirm && !props.confirmed) {
@@ -410,7 +405,8 @@ async function finish(): Promise<void> {
 
     emit('masked', {
       blob,
-      fileName: maskedFileName(props.file.name),
+      // 原文件名可能含有姓名或学号，上传只用固定名称。
+      fileName: 'photo-masked.jpg',
       mimeType: 'image/jpeg',
     })
     mode.value = 'preview'

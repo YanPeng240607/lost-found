@@ -14,12 +14,17 @@
       <!-- 右上角账号区：未登录给登录/注册，已登录给个人入口与退出 -->
       <nav class="hall__account" :aria-label="MESSAGES.HALL_TITLE">
         <template v-if="logged">
-          <RouterLink class="hall__account-btn" :to="MY_ITEMS_ROUTE">
-            {{ MESSAGES.HALL_MY_ITEMS }}
+          <template v-if="sessionState?.user.role === UserRole.STUDENT">
+            <RouterLink class="hall__account-btn hall__account-btn--primary" :to="PUBLISH_ROUTE">
+              {{ MESSAGES.MY_ITEMS_PUBLISH_ENTRY }}
+            </RouterLink>
+            <RouterLink class="hall__account-btn" :to="MY_ITEMS_ROUTE">{{ MESSAGES.HALL_MY_ITEMS }}</RouterLink>
+            <RouterLink class="hall__account-btn" :to="MY_CLAIMS_ROUTE">{{ MESSAGES.HALL_MY_CLAIMS }}</RouterLink>
+          </template>
+          <RouterLink v-else class="hall__account-btn" :to="ADMIN_HOME_ROUTE">
+            {{ MESSAGES.ADMIN_NAV_ITEMS }}
           </RouterLink>
-          <RouterLink class="hall__account-btn" :to="MY_CLAIMS_ROUTE">
-            {{ MESSAGES.HALL_MY_CLAIMS }}
-          </RouterLink>
+          <NotificationCenter v-if="!USE_MOCK" />
           <button
             class="hall__account-btn hall__account-btn--plain"
             type="button"
@@ -124,6 +129,8 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
+import NotificationCenter from '@/components/NotificationCenter.vue'
+import { UserRole } from '@/constants/enums'
 import ItemCard from '@/components/ItemCard.vue'
 import { logout } from '@/api/auth'
 import { fetchItemList } from '@/api/items'
@@ -131,11 +138,14 @@ import type { ItemSummary } from '@/api/types'
 import { ITEM_CATEGORIES } from '@/constants/categories'
 import {
   HALL_ROUTE,
+  ADMIN_HOME_ROUTE,
+  PUBLISH_ROUTE,
   MY_CLAIMS_ROUTE,
   MY_ITEMS_ROUTE,
   PAGE_SIZE_DEFAULT,
   STUDENT_LOGIN_ROUTE,
   STUDENT_REGISTER_ROUTE,
+  USE_MOCK,
 } from '@/constants/config'
 import {
   formatHallGreeting,
@@ -285,7 +295,8 @@ onMounted(() => {
 /* 右上角账号区：未登录「登录 / 注册」，已登录「我的发布 / 我的认领 / 退出登录」 */
 .hall__account {
   display: flex;
-  flex: none;
+  max-width: 100%;
+  flex: 0 1 auto;
   flex-wrap: wrap;
   gap: var(--lf-spacing-xs);
   align-items: center;

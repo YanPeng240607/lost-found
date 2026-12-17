@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="768" height="576" viewBox="0 0 320 240">
+  <title>无线耳机 · 合成演示图</title>
+  <defs>
+    <linearGradient id="paper" x2="0.78" y2="1">
+      <stop stop-color="#f5eaff"/><stop offset="1" stop-color="#d6c4e6"/>
+    </linearGradient>
+    <linearGradient id="body" x1="0" x2=".88" y2="1">
+      <stop stop-color="#ffffff"/><stop offset="1" stop-color="#b5bbd3"/>
+    </linearGradient>
+    <linearGradient id="metal" x2="1" y2=".35">
+      <stop stop-color="#768696"/><stop offset=".19" stop-color="#dfe8ee"/><stop offset=".43" stop-color="#fff"/>
+      <stop offset=".82" stop-color="#bbc5d0"/><stop offset="1" stop-color="#8f9daf"/>
+    </linearGradient>
+    <radialGradient id="shadow"><stop stop-color="#152d46" stop-opacity=".22"/><stop offset="1" stop-color="#24394c" stop-opacity="0"/></radialGradient>
+  </defs>
+  <path fill="url(#paper)" d="M0 0h320v240H0z"/>
+  <path fill="#fff" fill-opacity=".12" d="M0 0H220L0 168zM319 75v164H100z"/>
+  <ellipse fill="url(#shadow)" cx="162" cy="196" rx="95" ry="13"/>
+  <g transform="rotate(-9 160 120)" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="83" y="55" width="154" height="93" rx="41" fill="#a8adc3"/>
+    <rect x="83" y="51" width="154" height="93" rx="41" fill="url(#body)" stroke="#fff" stroke-width="3"/>
+    <path d="M105 95q0-22 24-22t24 22m15 0q0-22 24-22t24 22" fill="none" stroke="#a8aac1" stroke-width="10"/>
+    <rect x="80" y="108" width="160" height="59" rx="27" fill="#969cb4"/>
+        <g transform="translate(0 0) scale(1 1)">
+      <rect x="111" y="98" width="20" height="55" rx="9" fill="url(#body)"/>
+      <ellipse cx="127" cy="99" rx="24" ry="20" fill="url(#body)" stroke="#fcfdff" stroke-width="2"/>
+      <ellipse cx="143" cy="101" rx="6" ry="10" fill="#32394c"/>
+      <rect x="113" y="90" width="12" height="5" rx="2.5" fill="#4b546a"/>
+    </g>
+    <g transform="translate(320 0) scale(-1 1)">
+      <rect x="111" y="98" width="20" height="55" rx="9" fill="url(#body)"/>
+      <ellipse cx="127" cy="99" rx="24" ry="20" fill="url(#body)" stroke="#fcfdff" stroke-width="2"/>
+      <ellipse cx="143" cy="101" rx="6" ry="10" fill="#32394c"/>
+      <rect x="113" y="90" width="12" height="5" rx="2.5" fill="#4b546a"/>
+    </g>
+    <path d="M81 122h158v15q0 48-48 48h-62q-48 0-48-48z" fill="url(#body)" stroke="#fbfbff" stroke-width="2"/>
+    <rect x="148" y="122" width="24" height="4" rx="2" fill="#9496ac"/>
+    <circle cx="160" cy="146" r="3" fill="#6fc8ad"/>
+  </g>
+</svg>
