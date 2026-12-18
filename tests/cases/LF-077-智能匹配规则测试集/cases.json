@@ -128,7 +128,7 @@
           "id": "R1",
           "userId": "U2",
           "category": "数码产品",
-          "locationCode": "SCIENCE_BUILDING",
+          "locationCode": "TEACHING_A",
           "keywords": "计算器",
           "lostDate": null,
           "status": "ACTIVE"
@@ -140,8 +140,8 @@
           "publisherId": "U1",
           "title": "科学计算器",
           "category": "数码产品",
-          "locationCode": "SCIENCE_BUILDING",
-          "pickupPlace": "理科楼 204",
+          "locationCode": "TEACHING_A",
+          "pickupPlace": "A 教学楼 204",
           "pickupDate": "2026-12-11",
           "description": "灰黑色计算器，带保护盖。",
           "itemStatus": "PENDING_AUDIT"
@@ -168,7 +168,7 @@
               "计算器"
             ],
             "dateDiffDays": null,
-            "itemResolvedLocation": "SCIENCE_BUILDING",
+            "itemResolvedLocation": "TEACHING_A",
             "result": "NOTIFY"
           }
         ],
@@ -219,7 +219,7 @@
           "id": "R1",
           "userId": "U2",
           "category": "其他",
-          "locationCode": "PLAYGROUND",
+          "locationCode": "PLAYGROUND_1",
           "keywords": "耳机",
           "lostDate": "2026-12-09",
           "status": "ACTIVE"
@@ -231,8 +231,8 @@
           "publisherId": "U1",
           "title": "白色蓝牙耳机",
           "category": "数码产品",
-          "locationCode": "PLAYGROUND",
-          "pickupPlace": "操场东侧看台",
+          "locationCode": "PLAYGROUND_1",
+          "pickupPlace": "第一运动场东侧看台",
           "pickupDate": "2026-12-10",
           "description": "耳机和充电盒在一起。",
           "itemStatus": "PENDING_AUDIT"
@@ -259,7 +259,7 @@
               "耳机"
             ],
             "dateDiffDays": 1,
-            "itemResolvedLocation": "PLAYGROUND",
+            "itemResolvedLocation": "PLAYGROUND_1",
             "result": "NOTIFY"
           }
         ],
@@ -311,7 +311,7 @@
           "id": "R1",
           "userId": "U2",
           "category": "数码产品",
-          "locationCode": "TEACHING_1",
+          "locationCode": "TEACHING_B",
           "keywords": "计算器、蓝牙、耳机",
           "lostDate": "2026-12-01",
           "status": "ACTIVE"
@@ -323,8 +323,8 @@
           "publisherId": "U1",
           "title": "科学计算器",
           "category": "数码产品",
-          "locationCode": "SCIENCE_BUILDING",
-          "pickupPlace": "理科楼 204",
+          "locationCode": "TEACHING_A",
+          "pickupPlace": "A 教学楼 204",
           "pickupDate": "2026-12-15",
           "description": "灰黑色计算器，带保护盖。",
           "itemStatus": "PENDING_AUDIT"
@@ -351,7 +351,7 @@
               "计算器"
             ],
             "dateDiffDays": 14,
-            "itemResolvedLocation": "SCIENCE_BUILDING",
+            "itemResolvedLocation": "TEACHING_A",
             "result": "NOTIFY"
           }
         ],
@@ -413,8 +413,8 @@
           "publisherId": "U1",
           "title": "校园一卡通",
           "category": "证件卡片",
-          "locationCode": "CANTEEN_2",
-          "pickupPlace": "第二食堂门口",
+          "locationCode": "LIVING_JINSHAGANG",
+          "pickupPlace": "金沙港生活区食堂门口",
           "pickupDate": "2026-12-13",
           "description": "透明卡套，背面有一张贴纸。",
           "itemStatus": "PENDING_AUDIT"
@@ -441,7 +441,7 @@
               "一卡通"
             ],
             "dateDiffDays": 1,
-            "itemResolvedLocation": "CANTEEN_2",
+            "itemResolvedLocation": "LIVING_JINSHAGANG",
             "result": "NOTIFY"
           }
         ],
@@ -912,7 +912,7 @@
           "id": "R1",
           "userId": "U2",
           "category": "数码产品",
-          "locationCode": "INFO_BUILDING",
+          "locationCode": "MODERN_EDU_CENTER",
           "keywords": "usb",
           "lostDate": "2026-12-10",
           "status": "ACTIVE"
@@ -924,8 +924,8 @@
           "publisherId": "U1",
           "title": "银色ＵＳＢ闪存盘",
           "category": "数码产品",
-          "locationCode": "INFO_BUILDING",
-          "pickupPlace": "信息楼机房",
+          "locationCode": "MODERN_EDU_CENTER",
+          "pickupPlace": "现教中心机房",
           "pickupDate": "2026-12-10",
           "description": "旋转式外壳。",
           "itemStatus": "PENDING_AUDIT"
@@ -952,7 +952,7 @@
               "usb"
             ],
             "dateDiffDays": 0,
-            "itemResolvedLocation": "INFO_BUILDING",
+            "itemResolvedLocation": "MODERN_EDU_CENTER",
             "result": "NOTIFY"
           }
         ],
@@ -1014,8 +1014,8 @@
           "publisherId": "U1",
           "title": "水杯",
           "category": "生活用品",
-          "locationCode": "GYMNASIUM",
-          "pickupPlace": "体育馆入口",
+          "locationCode": "SPORTS_CENTER",
+          "pickupPlace": "文体中心入口",
           "pickupDate": "2026-12-10",
           "description": "白色杯身。",
           "itemStatus": "PENDING_AUDIT"
@@ -1063,7 +1063,7 @@
             "total": 50,
             "keywordHits": [],
             "dateDiffDays": 0,
-            "itemResolvedLocation": "GYMNASIUM",
+            "itemResolvedLocation": "SPORTS_CENTER",
             "result": "BELOW_THRESHOLD"
           },
           {
@@ -1130,7 +1130,7 @@
           "id": "R1",
           "userId": "U2",
           "category": "衣物",
-          "locationCode": "GYMNASIUM",
+          "locationCode": "SPORTS_CENTER",
           "keywords": "外套",
           "lostDate": "2026-12-10",
           "status": "CLOSED"
@@ -1142,8 +1142,8 @@
           "publisherId": "U1",
           "title": "浅灰色外套",
           "category": "衣物",
-          "locationCode": "GYMNASIUM",
-          "pickupPlace": "体育馆入口",
+          "locationCode": "SPORTS_CENTER",
+          "pickupPlace": "文体中心入口",
           "pickupDate": "2026-12-10",
           "description": "灰色连帽拉链外套，落在长椅上。",
           "itemStatus": "PENDING_AUDIT"
@@ -1153,8 +1153,8 @@
           "publisherId": "U1",
           "title": "浅灰色外套",
           "category": "衣物",
-          "locationCode": "GYMNASIUM",
-          "pickupPlace": "体育馆入口",
+          "locationCode": "SPORTS_CENTER",
+          "pickupPlace": "文体中心入口",
           "pickupDate": "2026-12-11",
           "description": "灰色连帽拉链外套。",
           "itemStatus": "PENDING_AUDIT"
@@ -1195,7 +1195,7 @@
               "外套"
             ],
             "dateDiffDays": 1,
-            "itemResolvedLocation": "GYMNASIUM",
+            "itemResolvedLocation": "SPORTS_CENTER",
             "result": "NOTIFY"
           }
         ],
@@ -1246,7 +1246,7 @@
           "id": "R1",
           "userId": "U2",
           "category": "书籍资料",
-          "locationCode": "TEACHING_EAST",
+          "locationCode": "TEACHING_C",
           "keywords": "教材，教材, 高数",
           "lostDate": "2026-12-10",
           "status": "ACTIVE"
@@ -1258,8 +1258,8 @@
           "publisherId": "U1",
           "title": "高等数学教材",
           "category": "书籍资料",
-          "locationCode": "TEACHING_EAST",
-          "pickupPlace": "教学楼东侧",
+          "locationCode": "TEACHING_C",
+          "pickupPlace": "C 教学楼东侧",
           "pickupDate": "2026-12-10",
           "description": "上册，书边贴有彩色标签。",
           "itemStatus": "PENDING_AUDIT"
@@ -1286,7 +1286,7 @@
               "教材"
             ],
             "dateDiffDays": 0,
-            "itemResolvedLocation": "TEACHING_EAST",
+            "itemResolvedLocation": "TEACHING_C",
             "result": "NOTIFY"
           }
         ],
@@ -1336,7 +1336,7 @@
           "id": "R1",
           "userId": "U2",
           "category": "衣物",
-          "locationCode": "NORTH_GATE",
+          "locationCode": "LIVING_YUPINGZHOU",
           "keywords": "雨伞",
           "lostDate": "2026-12-10",
           "status": "ACTIVE"
@@ -1348,8 +1348,8 @@
           "publisherId": "U1",
           "title": "科学计算器",
           "category": "数码产品",
-          "locationCode": "SCIENCE_BUILDING",
-          "pickupPlace": "理科楼 204",
+          "locationCode": "TEACHING_A",
+          "pickupPlace": "A 教学楼 204",
           "pickupDate": "2026-12-10",
           "description": "灰黑色计算器，带保护盖。",
           "itemStatus": "PENDING_AUDIT"
@@ -1374,7 +1374,7 @@
             "total": 10,
             "keywordHits": [],
             "dateDiffDays": 0,
-            "itemResolvedLocation": "SCIENCE_BUILDING",
+            "itemResolvedLocation": "TEACHING_A",
             "result": "BELOW_THRESHOLD"
           }
         ],
@@ -1417,7 +1417,7 @@
           "id": "R1",
           "userId": "U2",
           "category": "数码产品",
-          "locationCode": "NORTH_GATE",
+          "locationCode": "LIVING_YUPINGZHOU",
           "keywords": "耳机",
           "lostDate": "2026-12-10",
           "status": "ACTIVE"
@@ -1429,8 +1429,8 @@
           "publisherId": "U1",
           "title": "科学计算器",
           "category": "数码产品",
-          "locationCode": "SCIENCE_BUILDING",
-          "pickupPlace": "理科楼 204",
+          "locationCode": "TEACHING_A",
+          "pickupPlace": "A 教学楼 204",
           "pickupDate": "2026-12-11",
           "description": "灰黑色计算器，带保护盖。",
           "itemStatus": "PENDING_AUDIT"
@@ -1455,7 +1455,7 @@
             "total": 50,
             "keywordHits": [],
             "dateDiffDays": 1,
-            "itemResolvedLocation": "SCIENCE_BUILDING",
+            "itemResolvedLocation": "TEACHING_A",
             "result": "BELOW_THRESHOLD"
           }
         ],
@@ -1874,7 +1874,7 @@
           "id": "R1",
           "userId": "U2",
           "category": "生活用品",
-          "locationCode": "NORTH_GATE",
+          "locationCode": "LIVING_YUPINGZHOU",
           "keywords": "书签",
           "lostDate": null,
           "status": "ACTIVE"
@@ -2096,7 +2096,7 @@
           "id": "R1",
           "userId": "U2",
           "category": "其他",
-          "locationCode": "NORTH_GATE",
+          "locationCode": "LIVING_YUPINGZHOU",
           "keywords": "雨伞",
           "lostDate": "2026-12-01",
           "status": "ACTIVE"
@@ -2108,8 +2108,8 @@
           "publisherId": "U1",
           "title": "金属钥匙串",
           "category": "其他",
-          "locationCode": "SCIENCE_BUILDING",
-          "pickupPlace": "理科楼 204",
+          "locationCode": "TEACHING_A",
+          "pickupPlace": "A 教学楼 204",
           "pickupDate": "2026-12-15",
           "description": "带一枚圆形挂件。",
           "itemStatus": "PENDING_AUDIT"
@@ -2134,7 +2134,7 @@
             "total": 2,
             "keywordHits": [],
             "dateDiffDays": 14,
-            "itemResolvedLocation": "SCIENCE_BUILDING",
+            "itemResolvedLocation": "TEACHING_A",
             "result": "BELOW_THRESHOLD"
           }
         ],
@@ -2272,7 +2272,7 @@
           "id": "R1",
           "userId": "U2",
           "category": "数码产品",
-          "locationCode": "TEACHING_1",
+          "locationCode": "TEACHING_B",
           "keywords": "计算器、蓝牙、耳机",
           "lostDate": "2026-12-01",
           "status": "ACTIVE"
@@ -2284,8 +2284,8 @@
           "publisherId": "U1",
           "title": "科学计算器",
           "category": "数码产品",
-          "locationCode": "SCIENCE_BUILDING",
-          "pickupPlace": "理科楼 204",
+          "locationCode": "TEACHING_A",
+          "pickupPlace": "A 教学楼 204",
           "pickupDate": "2026-12-20",
           "description": "灰黑色计算器，带保护盖。",
           "itemStatus": "PENDING_AUDIT"
@@ -2312,7 +2312,7 @@
               "计算器"
             ],
             "dateDiffDays": 19,
-            "itemResolvedLocation": "SCIENCE_BUILDING",
+            "itemResolvedLocation": "TEACHING_A",
             "result": "BELOW_THRESHOLD"
           }
         ],
@@ -3412,7 +3412,7 @@
           "id": "R1",
           "userId": "U2",
           "category": "衣物",
-          "locationCode": "NORTH_GATE",
+          "locationCode": "LIVING_YUPINGZHOU",
           "keywords": "雨伞",
           "lostDate": "2026-12-10",
           "status": "ACTIVE"
