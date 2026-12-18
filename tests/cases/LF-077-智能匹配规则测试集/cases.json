@@ -1,0 +1,3610 @@
+{
+  "version": "LF-077",
+  "cases": [
+    {
+      "id": "M01",
+      "kind": "POS",
+      "title": "四维全部命中，满分 100",
+      "covers": [
+        "高分命中"
+      ],
+      "note": "关键词「藏蓝」是标题「藏蓝色双肩包」的子串；40+25+25+10=100，发送 1 条 MATCH_FOUND 给 U2。",
+      "users": {
+        "U1": {
+          "account": "2023123456",
+          "name": "小李",
+          "accountStatus": "ACTIVE"
+        },
+        "U2": {
+          "account": "2023123457",
+          "name": "小王",
+          "accountStatus": "ACTIVE"
+        },
+        "U3": {
+          "account": "2023123458",
+          "name": "陈同学",
+          "accountStatus": "ACTIVE"
+        },
+        "U6": {
+          "account": "2023123461",
+          "name": "小吴",
+          "accountStatus": "LIMITED"
+        }
+      },
+      "reports": [
+        {
+          "id": "R1",
+          "userId": "U2",
+          "category": "生活用品",
+          "locationCode": "LIBRARY",
+          "keywords": "双肩包,藏蓝",
+          "lostDate": "2026-12-10",
+          "status": "ACTIVE"
+        }
+      ],
+      "items": [
+        {
+          "id": "I1",
+          "publisherId": "U1",
+          "title": "藏蓝色双肩包",
+          "category": "生活用品",
+          "locationCode": "LIBRARY",
+          "pickupPlace": "图书馆一楼",
+          "pickupDate": "2026-12-10",
+          "description": "靠窗座位旁，拉链上有挂饰。",
+          "itemStatus": "PENDING_AUDIT"
+        }
+      ],
+      "events": [
+        {
+          "type": "AUDIT_APPROVE",
+          "itemId": "I1"
+        }
+      ],
+      "expected": {
+        "evaluations": [
+          {
+            "event": "AUDIT_APPROVE",
+            "itemId": "I1",
+            "reportId": "R1",
+            "category": 40,
+            "location": 25,
+            "keyword": 25,
+            "date": 10,
+            "total": 100,
+            "keywordHits": [
+              "双肩包",
+              "藏蓝"
+            ],
+            "dateDiffDays": 0,
+            "itemResolvedLocation": "LIBRARY",
+            "result": "NOTIFY"
+          }
+        ],
+        "notifications": [
+          {
+            "userId": "U2",
+            "reportId": "R1",
+            "itemId": "I1",
+            "notifyType": "MATCH_FOUND"
+          }
+        ],
+        "notificationCount": 1
+      }
+    },
+    {
+      "id": "M02",
+      "kind": "POS",
+      "title": "同楼栋、关键词全中、订阅未填丢失日期",
+      "covers": [
+        "高分命中",
+        "日期缺失"
+      ],
+      "note": "订阅未填丢失日期，日期得 0；40+25+25+0=90。",
+      "users": {
+        "U1": {
+          "account": "2023123456",
+          "name": "小李",
+          "accountStatus": "ACTIVE"
+        },
+        "U2": {
+          "account": "2023123457",
+          "name": "小王",
+          "accountStatus": "ACTIVE"
+        },
+        "U3": {
+          "account": "2023123458",
+          "name": "陈同学",
+          "accountStatus": "ACTIVE"
+        },
+        "U6": {
+          "account": "2023123461",
+          "name": "小吴",
+          "accountStatus": "LIMITED"
+        }
+      },
+      "reports": [
+        {
+          "id": "R1",
+          "userId": "U2",
+          "category": "数码产品",
+          "locationCode": "SCIENCE_BUILDING",
+          "keywords": "计算器",
+          "lostDate": null,
+          "status": "ACTIVE"
+        }
+      ],
+      "items": [
+        {
+          "id": "I1",
+          "publisherId": "U1",
+          "title": "科学计算器",
+          "category": "数码产品",
+          "locationCode": "SCIENCE_BUILDING",
+          "pickupPlace": "理科楼 204",
+          "pickupDate": "2026-12-11",
+          "description": "灰黑色计算器，带保护盖。",
+          "itemStatus": "PENDING_AUDIT"
+        }
+      ],
+      "events": [
+        {
+          "type": "AUDIT_APPROVE",
+          "itemId": "I1"
+        }
+      ],
+      "expected": {
+        "evaluations": [
+          {
+            "event": "AUDIT_APPROVE",
+            "itemId": "I1",
+            "reportId": "R1",
+            "category": 40,
+            "location": 25,
+            "keyword": 25,
+            "date": 0,
+            "total": 90,
+            "keywordHits": [
+              "计算器"
+            ],
+            "dateDiffDays": null,
+            "itemResolvedLocation": "SCIENCE_BUILDING",
+            "result": "NOTIFY"
+          }
+        ],
+        "notifications": [
+          {
+            "userId": "U2",
+            "reportId": "R1",
+            "itemId": "I1",
+            "notifyType": "MATCH_FOUND"
+          }
+        ],
+        "notificationCount": 1
+      }
+    },
+    {
+      "id": "M03",
+      "kind": "POS",
+      "title": "分类不同但同楼栋、关键词与日期命中，恰好 60 分",
+      "covers": [
+        "分类非硬门槛",
+        "阈值边界"
+      ],
+      "note": "分类不是硬门槛：0+25+25+10=60，恰好达到阈值，发送 1 条。",
+      "users": {
+        "U1": {
+          "account": "2023123456",
+          "name": "小李",
+          "accountStatus": "ACTIVE"
+        },
+        "U2": {
+          "account": "2023123457",
+          "name": "小王",
+          "accountStatus": "ACTIVE"
+        },
+        "U3": {
+          "account": "2023123458",
+          "name": "陈同学",
+          "accountStatus": "ACTIVE"
+        },
+        "U6": {
+          "account": "2023123461",
+          "name": "小吴",
+          "accountStatus": "LIMITED"
+        }
+      },
+      "reports": [
+        {
+          "id": "R1",
+          "userId": "U2",
+          "category": "其他",
+          "locationCode": "PLAYGROUND",
+          "keywords": "耳机",
+          "lostDate": "2026-12-09",
+          "status": "ACTIVE"
+        }
+      ],
+      "items": [
+        {
+          "id": "I1",
+          "publisherId": "U1",
+          "title": "白色蓝牙耳机",
+          "category": "数码产品",
+          "locationCode": "PLAYGROUND",
+          "pickupPlace": "操场东侧看台",
+          "pickupDate": "2026-12-10",
+          "description": "耳机和充电盒在一起。",
+          "itemStatus": "PENDING_AUDIT"
+        }
+      ],
+      "events": [
+        {
+          "type": "AUDIT_APPROVE",
+          "itemId": "I1"
+        }
+      ],
+      "expected": {
+        "evaluations": [
+          {
+            "event": "AUDIT_APPROVE",
+            "itemId": "I1",
+            "reportId": "R1",
+            "category": 0,
+            "location": 25,
+            "keyword": 25,
+            "date": 10,
+            "total": 60,
+            "keywordHits": [
+              "耳机"
+            ],
+            "dateDiffDays": 1,
+            "itemResolvedLocation": "PLAYGROUND",
+            "result": "NOTIFY"
+          }
+        ],
+        "notifications": [
+          {
+            "userId": "U2",
+            "reportId": "R1",
+            "itemId": "I1",
+            "notifyType": "MATCH_FOUND"
+          }
+        ],
+        "notificationCount": 1
+      }
+    },
+    {
+      "id": "M04",
+      "kind": "POS",
+      "title": "同分区不同楼栋，关键词命中三分之一，恰好 60 分",
+      "covers": [
+        "同分区",
+        "四舍五入",
+        "阈值边界"
+      ],
+      "note": "3 个关键词命中 1 个，round(25/3)=round(8.33)=8；日期差 14 天得 2；40+10+8+2=60。",
+      "users": {
+        "U1": {
+          "account": "2023123456",
+          "name": "小李",
+          "accountStatus": "ACTIVE"
+        },
+        "U2": {
+          "account": "2023123457",
+          "name": "小王",
+          "accountStatus": "ACTIVE"
+        },
+        "U3": {
+          "account": "2023123458",
+          "name": "陈同学",
+          "accountStatus": "ACTIVE"
+        },
+        "U6": {
+          "account": "2023123461",
+          "name": "小吴",
+          "accountStatus": "LIMITED"
+        }
+      },
+      "reports": [
+        {
+          "id": "R1",
+          "userId": "U2",
+          "category": "数码产品",
+          "locationCode": "TEACHING_1",
+          "keywords": "计算器、蓝牙、耳机",
+          "lostDate": "2026-12-01",
+          "status": "ACTIVE"
+        }
+      ],
+      "items": [
+        {
+          "id": "I1",
+          "publisherId": "U1",
+          "title": "科学计算器",
+          "category": "数码产品",
+          "locationCode": "SCIENCE_BUILDING",
+          "pickupPlace": "理科楼 204",
+          "pickupDate": "2026-12-15",
+          "description": "灰黑色计算器，带保护盖。",
+          "itemStatus": "PENDING_AUDIT"
+        }
+      ],
+      "events": [
+        {
+          "type": "AUDIT_APPROVE",
+          "itemId": "I1"
+        }
+      ],
+      "expected": {
+        "evaluations": [
+          {
+            "event": "AUDIT_APPROVE",
+            "itemId": "I1",
+            "reportId": "R1",
+            "category": 40,
+            "location": 10,
+            "keyword": 8,
+            "date": 2,
+            "total": 60,
+            "keywordHits": [
+              "计算器"
+            ],
+            "dateDiffDays": 14,
+            "itemResolvedLocation": "SCIENCE_BUILDING",
+            "result": "NOTIFY"
+          }
+        ],
+        "notifications": [
+          {
+            "userId": "U2",
+            "reportId": "R1",
+            "itemId": "I1",
+            "notifyType": "MATCH_FOUND"
+          }
+        ],
+        "notificationCount": 1
+      }
+    },
+    {
+      "id": "M05",
+      "kind": "POS",
+      "title": "订阅未填楼栋，靠分类、关键词与日期达标",
+      "covers": [
+        "地点缺失"
+      ],
+      "note": "订阅楼栋为空，地点得 0；日期差 1 天得 10；40+0+25+10=75。",
+      "users": {
+        "U1": {
+          "account": "2023123456",
+          "name": "小李",
+          "accountStatus": "ACTIVE"
+        },
+        "U2": {
+          "account": "2023123457",
+          "name": "小王",
+          "accountStatus": "ACTIVE"
+        },
+        "U3": {
+          "account": "2023123458",
+          "name": "陈同学",
+          "accountStatus": "ACTIVE"
+        },
+        "U6": {
+          "account": "2023123461",
+          "name": "小吴",
+          "accountStatus": "LIMITED"
+        }
+      },
+      "reports": [
+        {
+          "id": "R1",
+          "userId": "U2",
+          "category": "证件卡片",
+          "locationCode": null,
+          "keywords": "一卡通",
+          "lostDate": "2026-12-12",
+          "status": "ACTIVE"
+        }
+      ],
+      "items": [
+        {
+          "id": "I1",
+          "publisherId": "U1",
+          "title": "校园一卡通",
+          "category": "证件卡片",
+          "locationCode": "CANTEEN_2",
+          "pickupPlace": "第二食堂门口",
+          "pickupDate": "2026-12-13",
+          "description": "透明卡套，背面有一张贴纸。",
+          "itemStatus": "PENDING_AUDIT"
+        }
+      ],
+      "events": [
+        {
+          "type": "AUDIT_APPROVE",
+          "itemId": "I1"
+        }
+      ],
+      "expected": {
+        "evaluations": [
+          {
+            "event": "AUDIT_APPROVE",
+            "itemId": "I1",
+            "reportId": "R1",
+            "category": 40,
+            "location": 0,
+            "keyword": 25,
+            "date": 10,
+            "total": 75,
+            "keywordHits": [
+              "一卡通"
+            ],
+            "dateDiffDays": 1,
+            "itemResolvedLocation": "CANTEEN_2",
+            "result": "NOTIFY"
+          }
+        ],
+        "notifications": [
+          {
+            "userId": "U2",
+            "reportId": "R1",
+            "itemId": "I1",
+            "notifyType": "MATCH_FOUND"
+          }
+        ],
+        "notificationCount": 1
+      }
+    },
+    {
+      "id": "M06",
+      "kind": "POS",
+      "title": "订阅未填关键词，靠分类、同楼栋与日期达标",
+      "covers": [
+        "关键词缺失"
+      ],
+      "note": "无关键词时关键词维度为 0，不按比例折算到其他维度；日期差 2 天得 7；40+25+0+7=72。",
+      "users": {
+        "U1": {
+          "account": "2023123456",
+          "name": "小李",
+          "accountStatus": "ACTIVE"
+        },
+        "U2": {
+          "account": "2023123457",
+          "name": "小王",
+          "accountStatus": "ACTIVE"
+        },
+        "U3": {
+          "account": "2023123458",
+          "name": "陈同学",
+          "accountStatus": "ACTIVE"
+        },
+        "U6": {
+          "account": "2023123461",
+          "name": "小吴",
+          "accountStatus": "LIMITED"
+        }
+      },
+      "reports": [
+        {
+          "id": "R1",
+          "userId": "U2",
+          "category": "生活用品",
+          "locationCode": "LIBRARY",
+          "keywords": "",
+          "lostDate": "2026-12-08",
+          "status": "ACTIVE"
+        }
+      ],
+      "items": [
+        {
+          "id": "I1",
+          "publisherId": "U1",
+          "title": "黑框眼镜",
+          "category": "生活用品",
+          "locationCode": "LIBRARY",
+          "pickupPlace": "图书馆三楼",
+          "pickupDate": "2026-12-10",
+          "description": "黑色方框，放在阅览桌上。",
+          "itemStatus": "PENDING_AUDIT"
+        }
+      ],
+      "events": [
+        {
+          "type": "AUDIT_APPROVE",
+          "itemId": "I1"
+        }
+      ],
+      "expected": {
+        "evaluations": [
+          {
+            "event": "AUDIT_APPROVE",
+            "itemId": "I1",
+            "reportId": "R1",
+            "category": 40,
+            "location": 25,
+            "keyword": 0,
+            "date": 7,
+            "total": 72,
+            "keywordHits": [],
+            "dateDiffDays": 2,
+            "itemResolvedLocation": "LIBRARY",
+            "result": "NOTIFY"
+          }
+        ],
+        "notifications": [
+          {
+            "userId": "U2",
+            "reportId": "R1",
+            "itemId": "I1",
+            "notifyType": "MATCH_FOUND"
+          }
+        ],
+        "notificationCount": 1
+      }
+    },
+    {
+      "id": "M07",
+      "kind": "POS",
+      "title": "存量物品没有 location_code，由拾得地点文本推断楼栋",
+      "covers": [
+        "存量文本归一"
+      ],
+      "note": "「图书馆三楼」按别名归一为 LIBRARY；40+25+25+10=100。",
+      "users": {
+        "U1": {
+          "account": "2023123456",
+          "name": "小李",
+          "accountStatus": "ACTIVE"
+        },
+        "U2": {
+          "account": "2023123457",
+          "name": "小王",
+          "accountStatus": "ACTIVE"
+        },
+        "U3": {
+          "account": "2023123458",
+          "name": "陈同学",
+          "accountStatus": "ACTIVE"
+        },
+        "U6": {
+          "account": "2023123461",
+          "name": "小吴",
+          "accountStatus": "LIMITED"
+        }
+      },
+      "reports": [
+        {
+          "id": "R1",
+          "userId": "U2",
+          "category": "生活用品",
+          "locationCode": "LIBRARY",
+          "keywords": "眼镜",
+          "lostDate": "2026-12-10",
+          "status": "ACTIVE"
+        }
+      ],
+      "items": [
+        {
+          "id": "I1",
+          "publisherId": "U1",
+          "title": "黑框眼镜",
+          "category": "生活用品",
+          "locationCode": null,
+          "pickupPlace": "图书馆三楼",
+          "pickupDate": "2026-12-10",
+          "description": "黑色方框，放在阅览桌上。",
+          "itemStatus": "PENDING_AUDIT"
+        }
+      ],
+      "events": [
+        {
+          "type": "AUDIT_APPROVE",
+          "itemId": "I1"
+        }
+      ],
+      "expected": {
+        "evaluations": [
+          {
+            "event": "AUDIT_APPROVE",
+            "itemId": "I1",
+            "reportId": "R1",
+            "category": 40,
+            "location": 25,
+            "keyword": 25,
+            "date": 10,
+            "total": 100,
+            "keywordHits": [
+              "眼镜"
+            ],
+            "dateDiffDays": 0,
+            "itemResolvedLocation": "LIBRARY",
+            "result": "NOTIFY"
+          }
+        ],
+        "notifications": [
+          {
+            "userId": "U2",
+            "reportId": "R1",
+            "itemId": "I1",
+            "notifyType": "MATCH_FOUND"
+          }
+        ],
+        "notificationCount": 1
+      }
+    },
+    {
+      "id": "M08",
+      "kind": "POS",
+      "title": "同一物品命中两名不同学生的订阅",
+      "covers": [
+        "多订阅人"
+      ],
+      "note": "R1 与 R2 均为 100 分，U2、U3 各收到 1 条。",
+      "users": {
+        "U1": {
+          "account": "2023123456",
+          "name": "小李",
+          "accountStatus": "ACTIVE"
+        },
+        "U2": {
+          "account": "2023123457",
+          "name": "小王",
+          "accountStatus": "ACTIVE"
+        },
+        "U3": {
+          "account": "2023123458",
+          "name": "陈同学",
+          "accountStatus": "ACTIVE"
+        },
+        "U6": {
+          "account": "2023123461",
+          "name": "小吴",
+          "accountStatus": "LIMITED"
+        }
+      },
+      "reports": [
+        {
+          "id": "R1",
+          "userId": "U2",
+          "category": "生活用品",
+          "locationCode": "LIBRARY",
+          "keywords": "双肩包",
+          "lostDate": "2026-12-10",
+          "status": "ACTIVE"
+        },
+        {
+          "id": "R2",
+          "userId": "U3",
+          "category": "生活用品",
+          "locationCode": "LIBRARY",
+          "keywords": "挂饰",
+          "lostDate": "2026-12-11",
+          "status": "ACTIVE"
+        }
+      ],
+      "items": [
+        {
+          "id": "I1",
+          "publisherId": "U1",
+          "title": "藏蓝色双肩包",
+          "category": "生活用品",
+          "locationCode": "LIBRARY",
+          "pickupPlace": "图书馆一楼",
+          "pickupDate": "2026-12-10",
+          "description": "靠窗座位旁，拉链上有挂饰。",
+          "itemStatus": "PENDING_AUDIT"
+        }
+      ],
+      "events": [
+        {
+          "type": "AUDIT_APPROVE",
+          "itemId": "I1"
+        }
+      ],
+      "expected": {
+        "evaluations": [
+          {
+            "event": "AUDIT_APPROVE",
+            "itemId": "I1",
+            "reportId": "R1",
+            "category": 40,
+            "location": 25,
+            "keyword": 25,
+            "date": 10,
+            "total": 100,
+            "keywordHits": [
+              "双肩包"
+            ],
+            "dateDiffDays": 0,
+            "itemResolvedLocation": "LIBRARY",
+            "result": "NOTIFY"
+          },
+          {
+            "event": "AUDIT_APPROVE",
+            "itemId": "I1",
+            "reportId": "R2",
+            "category": 40,
+            "location": 25,
+            "keyword": 25,
+            "date": 10,
+            "total": 100,
+            "keywordHits": [
+              "挂饰"
+            ],
+            "dateDiffDays": 1,
+            "itemResolvedLocation": "LIBRARY",
+            "result": "NOTIFY"
+          }
+        ],
+        "notifications": [
+          {
+            "userId": "U2",
+            "reportId": "R1",
+            "itemId": "I1",
+            "notifyType": "MATCH_FOUND"
+          },
+          {
+            "userId": "U3",
+            "reportId": "R2",
+            "itemId": "I1",
+            "notifyType": "MATCH_FOUND"
+          }
+        ],
+        "notificationCount": 2
+      }
+    },
+    {
+      "id": "M09",
+      "kind": "POS",
+      "title": "同一学生两条订阅同时命中同一物品",
+      "covers": [
+        "去重粒度"
+      ],
+      "note": "去重粒度是（订阅，物品）：R1=100，R2 的关键词「藏蓝」命中标题「藏蓝色双肩包」，R2=40+0+25+0=65，各生成 1 条，U2 共收到 2 条。",
+      "users": {
+        "U1": {
+          "account": "2023123456",
+          "name": "小李",
+          "accountStatus": "ACTIVE"
+        },
+        "U2": {
+          "account": "2023123457",
+          "name": "小王",
+          "accountStatus": "ACTIVE"
+        },
+        "U3": {
+          "account": "2023123458",
+          "name": "陈同学",
+          "accountStatus": "ACTIVE"
+        },
+        "U6": {
+          "account": "2023123461",
+          "name": "小吴",
+          "accountStatus": "LIMITED"
+        }
+      },
+      "reports": [
+        {
+          "id": "R1",
+          "userId": "U2",
+          "category": "生活用品",
+          "locationCode": "LIBRARY",
+          "keywords": "双肩包",
+          "lostDate": "2026-12-10",
+          "status": "ACTIVE"
+        },
+        {
+          "id": "R2",
+          "userId": "U2",
+          "category": "生活用品",
+          "locationCode": null,
+          "keywords": "藏蓝",
+          "lostDate": null,
+          "status": "ACTIVE"
+        }
+      ],
+      "items": [
+        {
+          "id": "I1",
+          "publisherId": "U1",
+          "title": "藏蓝色双肩包",
+          "category": "生活用品",
+          "locationCode": "LIBRARY",
+          "pickupPlace": "图书馆一楼",
+          "pickupDate": "2026-12-10",
+          "description": "靠窗座位旁，拉链上有挂饰。",
+          "itemStatus": "PENDING_AUDIT"
+        }
+      ],
+      "events": [
+        {
+          "type": "AUDIT_APPROVE",
+          "itemId": "I1"
+        }
+      ],
+      "expected": {
+        "evaluations": [
+          {
+            "event": "AUDIT_APPROVE",
+            "itemId": "I1",
+            "reportId": "R1",
+            "category": 40,
+            "location": 25,
+            "keyword": 25,
+            "date": 10,
+            "total": 100,
+            "keywordHits": [
+              "双肩包"
+            ],
+            "dateDiffDays": 0,
+            "itemResolvedLocation": "LIBRARY",
+            "result": "NOTIFY"
+          },
+          {
+            "event": "AUDIT_APPROVE",
+            "itemId": "I1",
+            "reportId": "R2",
+            "category": 40,
+            "location": 0,
+            "keyword": 25,
+            "date": 0,
+            "total": 65,
+            "keywordHits": [
+              "藏蓝"
+            ],
+            "dateDiffDays": null,
+            "itemResolvedLocation": "LIBRARY",
+            "result": "NOTIFY"
+          }
+        ],
+        "notifications": [
+          {
+            "userId": "U2",
+            "reportId": "R1",
+            "itemId": "I1",
+            "notifyType": "MATCH_FOUND"
+          },
+          {
+            "userId": "U2",
+            "reportId": "R2",
+            "itemId": "I1",
+            "notifyType": "MATCH_FOUND"
+          }
+        ],
+        "notificationCount": 2
+      }
+    },
+    {
+      "id": "M10",
+      "kind": "POS",
+      "title": "物品标题中的全角英文经归一化后命中小写关键词",
+      "covers": [
+        "全角半角",
+        "大小写"
+      ],
+      "note": "「ＵＳＢ」经 NFKC 转为「USB」再转小写，与关键词 usb 命中；40+25+25+10=100。",
+      "users": {
+        "U1": {
+          "account": "2023123456",
+          "name": "小李",
+          "accountStatus": "ACTIVE"
+        },
+        "U2": {
+          "account": "2023123457",
+          "name": "小王",
+          "accountStatus": "ACTIVE"
+        },
+        "U3": {
+          "account": "2023123458",
+          "name": "陈同学",
+          "accountStatus": "ACTIVE"
+        },
+        "U6": {
+          "account": "2023123461",
+          "name": "小吴",
+          "accountStatus": "LIMITED"
+        }
+      },
+      "reports": [
+        {
+          "id": "R1",
+          "userId": "U2",
+          "category": "数码产品",
+          "locationCode": "INFO_BUILDING",
+          "keywords": "usb",
+          "lostDate": "2026-12-10",
+          "status": "ACTIVE"
+        }
+      ],
+      "items": [
+        {
+          "id": "I1",
+          "publisherId": "U1",
+          "title": "银色ＵＳＢ闪存盘",
+          "category": "数码产品",
+          "locationCode": "INFO_BUILDING",
+          "pickupPlace": "信息楼机房",
+          "pickupDate": "2026-12-10",
+          "description": "旋转式外壳。",
+          "itemStatus": "PENDING_AUDIT"
+        }
+      ],
+      "events": [
+        {
+          "type": "AUDIT_APPROVE",
+          "itemId": "I1"
+        }
+      ],
+      "expected": {
+        "evaluations": [
+          {
+            "event": "AUDIT_APPROVE",
+            "itemId": "I1",
+            "reportId": "R1",
+            "category": 40,
+            "location": 25,
+            "keyword": 25,
+            "date": 10,
+            "total": 100,
+            "keywordHits": [
+              "usb"
+            ],
+            "dateDiffDays": 0,
+            "itemResolvedLocation": "INFO_BUILDING",
+            "result": "NOTIFY"
+          }
+        ],
+        "notifications": [
+          {
+            "userId": "U2",
+            "reportId": "R1",
+            "itemId": "I1",
+            "notifyType": "MATCH_FOUND"
+          }
+        ],
+        "notificationCount": 1
+      }
+    },
+    {
+      "id": "M11",
+      "kind": "POS",
+      "title": "退回修改后重审通过，此前未通知过的订阅此时达标",
+      "covers": [
+        "重审补发"
+      ],
+      "note": "首次通过：不同分区 0，关键词不中 0，40+0+0+10=50，不通知；修改后重审：40+25+25+10=100，此前无去重记录，发送 1 条。",
+      "users": {
+        "U1": {
+          "account": "2023123456",
+          "name": "小李",
+          "accountStatus": "ACTIVE"
+        },
+        "U2": {
+          "account": "2023123457",
+          "name": "小王",
+          "accountStatus": "ACTIVE"
+        },
+        "U3": {
+          "account": "2023123458",
+          "name": "陈同学",
+          "accountStatus": "ACTIVE"
+        },
+        "U6": {
+          "account": "2023123461",
+          "name": "小吴",
+          "accountStatus": "LIMITED"
+        }
+      },
+      "reports": [
+        {
+          "id": "R1",
+          "userId": "U2",
+          "category": "生活用品",
+          "locationCode": "LIBRARY",
+          "keywords": "保温杯",
+          "lostDate": "2026-12-10",
+          "status": "ACTIVE"
+        }
+      ],
+      "items": [
+        {
+          "id": "I1",
+          "publisherId": "U1",
+          "title": "水杯",
+          "category": "生活用品",
+          "locationCode": "GYMNASIUM",
+          "pickupPlace": "体育馆入口",
+          "pickupDate": "2026-12-10",
+          "description": "白色杯身。",
+          "itemStatus": "PENDING_AUDIT"
+        }
+      ],
+      "events": [
+        {
+          "type": "AUDIT_APPROVE",
+          "itemId": "I1"
+        },
+        {
+          "type": "SET_ITEM_STATUS",
+          "itemId": "I1",
+          "status": "SENT_BACK"
+        },
+        {
+          "type": "EDIT_ITEM",
+          "itemId": "I1",
+          "changes": {
+            "title": "白色保温杯",
+            "locationCode": "LIBRARY",
+            "pickupPlace": "图书馆二楼"
+          }
+        },
+        {
+          "type": "SET_ITEM_STATUS",
+          "itemId": "I1",
+          "status": "PENDING_AUDIT"
+        },
+        {
+          "type": "AUDIT_APPROVE",
+          "itemId": "I1"
+        }
+      ],
+      "expected": {
+        "evaluations": [
+          {
+            "event": "AUDIT_APPROVE",
+            "itemId": "I1",
+            "reportId": "R1",
+            "category": 40,
+            "location": 0,
+            "keyword": 0,
+            "date": 10,
+            "total": 50,
+            "keywordHits": [],
+            "dateDiffDays": 0,
+            "itemResolvedLocation": "GYMNASIUM",
+            "result": "BELOW_THRESHOLD"
+          },
+          {
+            "event": "AUDIT_APPROVE",
+            "itemId": "I1",
+            "reportId": "R1",
+            "category": 40,
+            "location": 25,
+            "keyword": 25,
+            "date": 10,
+            "total": 100,
+            "keywordHits": [
+              "保温杯"
+            ],
+            "dateDiffDays": 0,
+            "itemResolvedLocation": "LIBRARY",
+            "result": "NOTIFY"
+          }
+        ],
+        "notifications": [
+          {
+            "userId": "U2",
+            "reportId": "R1",
+            "itemId": "I1",
+            "notifyType": "MATCH_FOUND"
+          }
+        ],
+        "notificationCount": 1
+      }
+    },
+    {
+      "id": "M12",
+      "kind": "POS",
+      "title": "关闭后重新开启的订阅，只对之后审核通过的物品生效",
+      "covers": [
+        "重新开启",
+        "不回溯"
+      ],
+      "note": "I1 通过时订阅已关闭，不通知；重新开启后 I2 通过，40+25+25+10=100，发送 1 条。重新开启不回溯 I1。",
+      "users": {
+        "U1": {
+          "account": "2023123456",
+          "name": "小李",
+          "accountStatus": "ACTIVE"
+        },
+        "U2": {
+          "account": "2023123457",
+          "name": "小王",
+          "accountStatus": "ACTIVE"
+        },
+        "U3": {
+          "account": "2023123458",
+          "name": "陈同学",
+          "accountStatus": "ACTIVE"
+        },
+        "U6": {
+          "account": "2023123461",
+          "name": "小吴",
+          "accountStatus": "LIMITED"
+        }
+      },
+      "reports": [
+        {
+          "id": "R1",
+          "userId": "U2",
+          "category": "衣物",
+          "locationCode": "GYMNASIUM",
+          "keywords": "外套",
+          "lostDate": "2026-12-10",
+          "status": "CLOSED"
+        }
+      ],
+      "items": [
+        {
+          "id": "I1",
+          "publisherId": "U1",
+          "title": "浅灰色外套",
+          "category": "衣物",
+          "locationCode": "GYMNASIUM",
+          "pickupPlace": "体育馆入口",
+          "pickupDate": "2026-12-10",
+          "description": "灰色连帽拉链外套，落在长椅上。",
+          "itemStatus": "PENDING_AUDIT"
+        },
+        {
+          "id": "I2",
+          "publisherId": "U1",
+          "title": "浅灰色外套",
+          "category": "衣物",
+          "locationCode": "GYMNASIUM",
+          "pickupPlace": "体育馆入口",
+          "pickupDate": "2026-12-11",
+          "description": "灰色连帽拉链外套。",
+          "itemStatus": "PENDING_AUDIT"
+        }
+      ],
+      "events": [
+        {
+          "type": "AUDIT_APPROVE",
+          "itemId": "I1"
+        },
+        {
+          "type": "REOPEN_REPORT",
+          "reportId": "R1"
+        },
+        {
+          "type": "AUDIT_APPROVE",
+          "itemId": "I2"
+        }
+      ],
+      "expected": {
+        "evaluations": [
+          {
+            "event": "AUDIT_APPROVE",
+            "itemId": "I1",
+            "reportId": "R1",
+            "result": "SKIP_CLOSED"
+          },
+          {
+            "event": "AUDIT_APPROVE",
+            "itemId": "I2",
+            "reportId": "R1",
+            "category": 40,
+            "location": 25,
+            "keyword": 25,
+            "date": 10,
+            "total": 100,
+            "keywordHits": [
+              "外套"
+            ],
+            "dateDiffDays": 1,
+            "itemResolvedLocation": "GYMNASIUM",
+            "result": "NOTIFY"
+          }
+        ],
+        "notifications": [
+          {
+            "userId": "U2",
+            "reportId": "R1",
+            "itemId": "I2",
+            "notifyType": "MATCH_FOUND"
+          }
+        ],
+        "notificationCount": 1
+      }
+    },
+    {
+      "id": "M13",
+      "kind": "POS",
+      "title": "重复关键词只计一次，半数向上取整",
+      "covers": [
+        "关键词去重",
+        "半数向上"
+      ],
+      "note": "去重后关键词为 [教材, 高数]，命中 1 个，round(12.5)=13（半数向上）；40+25+13+10=88。",
+      "users": {
+        "U1": {
+          "account": "2023123456",
+          "name": "小李",
+          "accountStatus": "ACTIVE"
+        },
+        "U2": {
+          "account": "2023123457",
+          "name": "小王",
+          "accountStatus": "ACTIVE"
+        },
+        "U3": {
+          "account": "2023123458",
+          "name": "陈同学",
+          "accountStatus": "ACTIVE"
+        },
+        "U6": {
+          "account": "2023123461",
+          "name": "小吴",
+          "accountStatus": "LIMITED"
+        }
+      },
+      "reports": [
+        {
+          "id": "R1",
+          "userId": "U2",
+          "category": "书籍资料",
+          "locationCode": "TEACHING_EAST",
+          "keywords": "教材，教材, 高数",
+          "lostDate": "2026-12-10",
+          "status": "ACTIVE"
+        }
+      ],
+      "items": [
+        {
+          "id": "I1",
+          "publisherId": "U1",
+          "title": "高等数学教材",
+          "category": "书籍资料",
+          "locationCode": "TEACHING_EAST",
+          "pickupPlace": "教学楼东侧",
+          "pickupDate": "2026-12-10",
+          "description": "上册，书边贴有彩色标签。",
+          "itemStatus": "PENDING_AUDIT"
+        }
+      ],
+      "events": [
+        {
+          "type": "AUDIT_APPROVE",
+          "itemId": "I1"
+        }
+      ],
+      "expected": {
+        "evaluations": [
+          {
+            "event": "AUDIT_APPROVE",
+            "itemId": "I1",
+            "reportId": "R1",
+            "category": 40,
+            "location": 25,
+            "keyword": 13,
+            "date": 10,
+            "total": 88,
+            "keywordHits": [
+              "教材"
+            ],
+            "dateDiffDays": 0,
+            "itemResolvedLocation": "TEACHING_EAST",
+            "result": "NOTIFY"
+          }
+        ],
+        "notifications": [
+          {
+            "userId": "U2",
+            "reportId": "R1",
+            "itemId": "I1",
+            "notifyType": "MATCH_FOUND"
+          }
+        ],
+        "notificationCount": 1
+      }
+    },
+    {
+      "id": "M14",
+      "kind": "NEG",
+      "title": "低分不误报：只有日期接近",
+      "covers": [
+        "低分不误报"
+      ],
+      "note": "0+0+0+10=10，不通知。",
+      "users": {
+        "U1": {
+          "account": "2023123456",
+          "name": "小李",
+          "accountStatus": "ACTIVE"
+        },
+        "U2": {
+          "account": "2023123457",
+          "name": "小王",
+          "accountStatus": "ACTIVE"
+        },
+        "U3": {
+          "account": "2023123458",
+          "name": "陈同学",
+          "accountStatus": "ACTIVE"
+        },
+        "U6": {
+          "account": "2023123461",
+          "name": "小吴",
+          "accountStatus": "LIMITED"
+        }
+      },
+      "reports": [
+        {
+          "id": "R1",
+          "userId": "U2",
+          "category": "衣物",
+          "locationCode": "NORTH_GATE",
+          "keywords": "雨伞",
+          "lostDate": "2026-12-10",
+          "status": "ACTIVE"
+        }
+      ],
+      "items": [
+        {
+          "id": "I1",
+          "publisherId": "U1",
+          "title": "科学计算器",
+          "category": "数码产品",
+          "locationCode": "SCIENCE_BUILDING",
+          "pickupPlace": "理科楼 204",
+          "pickupDate": "2026-12-10",
+          "description": "灰黑色计算器，带保护盖。",
+          "itemStatus": "PENDING_AUDIT"
+        }
+      ],
+      "events": [
+        {
+          "type": "AUDIT_APPROVE",
+          "itemId": "I1"
+        }
+      ],
+      "expected": {
+        "evaluations": [
+          {
+            "event": "AUDIT_APPROVE",
+            "itemId": "I1",
+            "reportId": "R1",
+            "category": 0,
+            "location": 0,
+            "keyword": 0,
+            "date": 10,
+            "total": 10,
+            "keywordHits": [],
+            "dateDiffDays": 0,
+            "itemResolvedLocation": "SCIENCE_BUILDING",
+            "result": "BELOW_THRESHOLD"
+          }
+        ],
+        "notifications": [],
+        "notificationCount": 0
+      }
+    },
+    {
+      "id": "M15",
+      "kind": "NEG",
+      "title": "分类与日期命中仍不足阈值",
+      "covers": [
+        "低分不误报"
+      ],
+      "note": "40+0+0+10=50，不通知。",
+      "users": {
+        "U1": {
+          "account": "2023123456",
+          "name": "小李",
+          "accountStatus": "ACTIVE"
+        },
+        "U2": {
+          "account": "2023123457",
+          "name": "小王",
+          "accountStatus": "ACTIVE"
+        },
+        "U3": {
+          "account": "2023123458",
+          "name": "陈同学",
+          "accountStatus": "ACTIVE"
+        },
+        "U6": {
+          "account": "2023123461",
+          "name": "小吴",
+          "accountStatus": "LIMITED"
+        }
+      },
+      "reports": [
+        {
+          "id": "R1",
+          "userId": "U2",
+          "category": "数码产品",
+          "locationCode": "NORTH_GATE",
+          "keywords": "耳机",
+          "lostDate": "2026-12-10",
+          "status": "ACTIVE"
+        }
+      ],
+      "items": [
+        {
+          "id": "I1",
+          "publisherId": "U1",
+          "title": "科学计算器",
+          "category": "数码产品",
+          "locationCode": "SCIENCE_BUILDING",
+          "pickupPlace": "理科楼 204",
+          "pickupDate": "2026-12-11",
+          "description": "灰黑色计算器，带保护盖。",
+          "itemStatus": "PENDING_AUDIT"
+        }
+      ],
+      "events": [
+        {
+          "type": "AUDIT_APPROVE",
+          "itemId": "I1"
+        }
+      ],
+      "expected": {
+        "evaluations": [
+          {
+            "event": "AUDIT_APPROVE",
+            "itemId": "I1",
+            "reportId": "R1",
+            "category": 40,
+            "location": 0,
+            "keyword": 0,
+            "date": 10,
+            "total": 50,
+            "keywordHits": [],
+            "dateDiffDays": 1,
+            "itemResolvedLocation": "SCIENCE_BUILDING",
+            "result": "BELOW_THRESHOLD"
+          }
+        ],
+        "notifications": [],
+        "notificationCount": 0
+      }
+    },
+    {
+      "id": "M16",
+      "kind": "NEG",
+      "title": "已关闭订阅即使满分也不推送",
+      "covers": [
+        "已关闭不推送"
+      ],
+      "note": "订阅为 CLOSED，跳过，不计分、不通知。",
+      "users": {
+        "U1": {
+          "account": "2023123456",
+          "name": "小李",
+          "accountStatus": "ACTIVE"
+        },
+        "U2": {
+          "account": "2023123457",
+          "name": "小王",
+          "accountStatus": "ACTIVE"
+        },
+        "U3": {
+          "account": "2023123458",
+          "name": "陈同学",
+          "accountStatus": "ACTIVE"
+        },
+        "U6": {
+          "account": "2023123461",
+          "name": "小吴",
+          "accountStatus": "LIMITED"
+        }
+      },
+      "reports": [
+        {
+          "id": "R1",
+          "userId": "U2",
+          "category": "生活用品",
+          "locationCode": "LIBRARY",
+          "keywords": "双肩包,藏蓝",
+          "lostDate": "2026-12-10",
+          "status": "CLOSED"
+        }
+      ],
+      "items": [
+        {
+          "id": "I1",
+          "publisherId": "U1",
+          "title": "藏蓝色双肩包",
+          "category": "生活用品",
+          "locationCode": "LIBRARY",
+          "pickupPlace": "图书馆一楼",
+          "pickupDate": "2026-12-10",
+          "description": "靠窗座位旁，拉链上有挂饰。",
+          "itemStatus": "PENDING_AUDIT"
+        }
+      ],
+      "events": [
+        {
+          "type": "AUDIT_APPROVE",
+          "itemId": "I1"
+        }
+      ],
+      "expected": {
+        "evaluations": [
+          {
+            "event": "AUDIT_APPROVE",
+            "itemId": "I1",
+            "reportId": "R1",
+            "result": "SKIP_CLOSED"
+          }
+        ],
+        "notifications": [],
+        "notificationCount": 0
+      }
+    },
+    {
+      "id": "M17",
+      "kind": "NEG",
+      "title": "发布者本人的订阅不匹配自己发布的物品",
+      "covers": [
+        "排除本人"
+      ],
+      "note": "订阅人 U1 即物品发布者，跳过；与「不能认领自己发布的物品」一致。",
+      "users": {
+        "U1": {
+          "account": "2023123456",
+          "name": "小李",
+          "accountStatus": "ACTIVE"
+        },
+        "U2": {
+          "account": "2023123457",
+          "name": "小王",
+          "accountStatus": "ACTIVE"
+        },
+        "U3": {
+          "account": "2023123458",
+          "name": "陈同学",
+          "accountStatus": "ACTIVE"
+        },
+        "U6": {
+          "account": "2023123461",
+          "name": "小吴",
+          "accountStatus": "LIMITED"
+        }
+      },
+      "reports": [
+        {
+          "id": "R1",
+          "userId": "U1",
+          "category": "生活用品",
+          "locationCode": "LIBRARY",
+          "keywords": "双肩包,藏蓝",
+          "lostDate": "2026-12-10",
+          "status": "ACTIVE"
+        }
+      ],
+      "items": [
+        {
+          "id": "I1",
+          "publisherId": "U1",
+          "title": "藏蓝色双肩包",
+          "category": "生活用品",
+          "locationCode": "LIBRARY",
+          "pickupPlace": "图书馆一楼",
+          "pickupDate": "2026-12-10",
+          "description": "靠窗座位旁，拉链上有挂饰。",
+          "itemStatus": "PENDING_AUDIT"
+        }
+      ],
+      "events": [
+        {
+          "type": "AUDIT_APPROVE",
+          "itemId": "I1"
+        }
+      ],
+      "expected": {
+        "evaluations": [
+          {
+            "event": "AUDIT_APPROVE",
+            "itemId": "I1",
+            "reportId": "R1",
+            "result": "SKIP_OWN_ITEM"
+          }
+        ],
+        "notifications": [],
+        "notificationCount": 0
+      }
+    },
+    {
+      "id": "M18",
+      "kind": "NEG",
+      "title": "退回修改后重审通过，不重复发送",
+      "covers": [
+        "重审不重发"
+      ],
+      "note": "首次通过 100 分，发送 1 条；重审再次达到 100 分，但（R1，I1）已有去重记录，跳过。最终仍只有 1 条。",
+      "users": {
+        "U1": {
+          "account": "2023123456",
+          "name": "小李",
+          "accountStatus": "ACTIVE"
+        },
+        "U2": {
+          "account": "2023123457",
+          "name": "小王",
+          "accountStatus": "ACTIVE"
+        },
+        "U3": {
+          "account": "2023123458",
+          "name": "陈同学",
+          "accountStatus": "ACTIVE"
+        },
+        "U6": {
+          "account": "2023123461",
+          "name": "小吴",
+          "accountStatus": "LIMITED"
+        }
+      },
+      "reports": [
+        {
+          "id": "R1",
+          "userId": "U2",
+          "category": "生活用品",
+          "locationCode": "LIBRARY",
+          "keywords": "双肩包,藏蓝",
+          "lostDate": "2026-12-10",
+          "status": "ACTIVE"
+        }
+      ],
+      "items": [
+        {
+          "id": "I1",
+          "publisherId": "U1",
+          "title": "藏蓝色双肩包",
+          "category": "生活用品",
+          "locationCode": "LIBRARY",
+          "pickupPlace": "图书馆一楼",
+          "pickupDate": "2026-12-10",
+          "description": "靠窗座位旁，拉链上有挂饰。",
+          "itemStatus": "PENDING_AUDIT"
+        }
+      ],
+      "events": [
+        {
+          "type": "AUDIT_APPROVE",
+          "itemId": "I1"
+        },
+        {
+          "type": "SET_ITEM_STATUS",
+          "itemId": "I1",
+          "status": "SENT_BACK"
+        },
+        {
+          "type": "EDIT_ITEM",
+          "itemId": "I1",
+          "changes": {
+            "description": "靠窗座位旁，拉链上有挂饰。已按退回原因补充说明。"
+          }
+        },
+        {
+          "type": "SET_ITEM_STATUS",
+          "itemId": "I1",
+          "status": "PENDING_AUDIT"
+        },
+        {
+          "type": "AUDIT_APPROVE",
+          "itemId": "I1"
+        }
+      ],
+      "expected": {
+        "evaluations": [
+          {
+            "event": "AUDIT_APPROVE",
+            "itemId": "I1",
+            "reportId": "R1",
+            "category": 40,
+            "location": 25,
+            "keyword": 25,
+            "date": 10,
+            "total": 100,
+            "keywordHits": [
+              "双肩包",
+              "藏蓝"
+            ],
+            "dateDiffDays": 0,
+            "itemResolvedLocation": "LIBRARY",
+            "result": "NOTIFY"
+          },
+          {
+            "event": "AUDIT_APPROVE",
+            "itemId": "I1",
+            "reportId": "R1",
+            "category": 40,
+            "location": 25,
+            "keyword": 25,
+            "date": 10,
+            "total": 100,
+            "keywordHits": [
+              "双肩包",
+              "藏蓝"
+            ],
+            "dateDiffDays": 0,
+            "itemResolvedLocation": "LIBRARY",
+            "result": "SKIP_DUPLICATE"
+          }
+        ],
+        "notifications": [
+          {
+            "userId": "U2",
+            "reportId": "R1",
+            "itemId": "I1",
+            "notifyType": "MATCH_FOUND"
+          }
+        ],
+        "notificationCount": 1
+      }
+    },
+    {
+      "id": "M19",
+      "kind": "NEG",
+      "title": "对已通过的物品重复调用审核通过（幂等返回），不再触发",
+      "covers": [
+        "幂等审核"
+      ],
+      "note": "第二次审核时物品已是 AVAILABLE，没有发生进入 AVAILABLE 的状态变化，不触发匹配。",
+      "users": {
+        "U1": {
+          "account": "2023123456",
+          "name": "小李",
+          "accountStatus": "ACTIVE"
+        },
+        "U2": {
+          "account": "2023123457",
+          "name": "小王",
+          "accountStatus": "ACTIVE"
+        },
+        "U3": {
+          "account": "2023123458",
+          "name": "陈同学",
+          "accountStatus": "ACTIVE"
+        },
+        "U6": {
+          "account": "2023123461",
+          "name": "小吴",
+          "accountStatus": "LIMITED"
+        }
+      },
+      "reports": [
+        {
+          "id": "R1",
+          "userId": "U2",
+          "category": "生活用品",
+          "locationCode": "LIBRARY",
+          "keywords": "双肩包,藏蓝",
+          "lostDate": "2026-12-10",
+          "status": "ACTIVE"
+        }
+      ],
+      "items": [
+        {
+          "id": "I1",
+          "publisherId": "U1",
+          "title": "藏蓝色双肩包",
+          "category": "生活用品",
+          "locationCode": "LIBRARY",
+          "pickupPlace": "图书馆一楼",
+          "pickupDate": "2026-12-10",
+          "description": "靠窗座位旁，拉链上有挂饰。",
+          "itemStatus": "PENDING_AUDIT"
+        }
+      ],
+      "events": [
+        {
+          "type": "AUDIT_APPROVE",
+          "itemId": "I1"
+        },
+        {
+          "type": "AUDIT_APPROVE",
+          "itemId": "I1"
+        }
+      ],
+      "expected": {
+        "evaluations": [
+          {
+            "event": "AUDIT_APPROVE",
+            "itemId": "I1",
+            "reportId": "R1",
+            "category": 40,
+            "location": 25,
+            "keyword": 25,
+            "date": 10,
+            "total": 100,
+            "keywordHits": [
+              "双肩包",
+              "藏蓝"
+            ],
+            "dateDiffDays": 0,
+            "itemResolvedLocation": "LIBRARY",
+            "result": "NOTIFY"
+          },
+          {
+            "event": "AUDIT_APPROVE",
+            "itemId": "I1",
+            "result": "NO_TRANSITION"
+          }
+        ],
+        "notifications": [
+          {
+            "userId": "U2",
+            "reportId": "R1",
+            "itemId": "I1",
+            "notifyType": "MATCH_FOUND"
+          }
+        ],
+        "notificationCount": 1
+      }
+    },
+    {
+      "id": "M20",
+      "kind": "NEG",
+      "title": "关键词只出现在隐藏核验信息中，不参与匹配",
+      "covers": [
+        "隐私",
+        "隐藏核验信息不参与"
+      ],
+      "note": "关键词只检索公开的 title 与 description，不检索 hiddenFeature，「书签」不命中；订阅未填楼栋与日期；40+0+0+0=40，不通知。",
+      "users": {
+        "U1": {
+          "account": "2023123456",
+          "name": "小李",
+          "accountStatus": "ACTIVE"
+        },
+        "U2": {
+          "account": "2023123457",
+          "name": "小王",
+          "accountStatus": "ACTIVE"
+        },
+        "U3": {
+          "account": "2023123458",
+          "name": "陈同学",
+          "accountStatus": "ACTIVE"
+        },
+        "U6": {
+          "account": "2023123461",
+          "name": "小吴",
+          "accountStatus": "LIMITED"
+        }
+      },
+      "reports": [
+        {
+          "id": "R1",
+          "userId": "U2",
+          "category": "生活用品",
+          "locationCode": "NORTH_GATE",
+          "keywords": "书签",
+          "lostDate": null,
+          "status": "ACTIVE"
+        }
+      ],
+      "items": [
+        {
+          "id": "I1",
+          "publisherId": "U1",
+          "title": "藏蓝色双肩包",
+          "category": "生活用品",
+          "locationCode": "LIBRARY",
+          "pickupPlace": "图书馆一楼",
+          "pickupDate": "2026-12-10",
+          "description": "靠窗座位旁，拉链上有挂饰。",
+          "itemStatus": "PENDING_AUDIT",
+          "hiddenFeature": "内袋有蓝色书签"
+        }
+      ],
+      "events": [
+        {
+          "type": "AUDIT_APPROVE",
+          "itemId": "I1"
+        }
+      ],
+      "expected": {
+        "evaluations": [
+          {
+            "event": "AUDIT_APPROVE",
+            "itemId": "I1",
+            "reportId": "R1",
+            "category": 40,
+            "location": 0,
+            "keyword": 0,
+            "date": 0,
+            "total": 40,
+            "keywordHits": [],
+            "dateDiffDays": null,
+            "itemResolvedLocation": "LIBRARY",
+            "result": "BELOW_THRESHOLD"
+          }
+        ],
+        "notifications": [],
+        "notificationCount": 0
+      }
+    },
+    {
+      "id": "M21",
+      "kind": "NEG",
+      "title": "受限账号的订阅不参与匹配",
+      "covers": [
+        "受限账号"
+      ],
+      "note": "U6 账号状态为 LIMITED，跳过其订阅。",
+      "users": {
+        "U1": {
+          "account": "2023123456",
+          "name": "小李",
+          "accountStatus": "ACTIVE"
+        },
+        "U2": {
+          "account": "2023123457",
+          "name": "小王",
+          "accountStatus": "ACTIVE"
+        },
+        "U3": {
+          "account": "2023123458",
+          "name": "陈同学",
+          "accountStatus": "ACTIVE"
+        },
+        "U6": {
+          "account": "2023123461",
+          "name": "小吴",
+          "accountStatus": "LIMITED"
+        }
+      },
+      "reports": [
+        {
+          "id": "R1",
+          "userId": "U6",
+          "category": "生活用品",
+          "locationCode": "LIBRARY",
+          "keywords": "双肩包,藏蓝",
+          "lostDate": "2026-12-10",
+          "status": "ACTIVE"
+        }
+      ],
+      "items": [
+        {
+          "id": "I1",
+          "publisherId": "U1",
+          "title": "藏蓝色双肩包",
+          "category": "生活用品",
+          "locationCode": "LIBRARY",
+          "pickupPlace": "图书馆一楼",
+          "pickupDate": "2026-12-10",
+          "description": "靠窗座位旁，拉链上有挂饰。",
+          "itemStatus": "PENDING_AUDIT"
+        }
+      ],
+      "events": [
+        {
+          "type": "AUDIT_APPROVE",
+          "itemId": "I1"
+        }
+      ],
+      "expected": {
+        "evaluations": [
+          {
+            "event": "AUDIT_APPROVE",
+            "itemId": "I1",
+            "reportId": "R1",
+            "result": "SKIP_USER_LIMITED"
+          }
+        ],
+        "notifications": [],
+        "notificationCount": 0
+      }
+    },
+    {
+      "id": "M22",
+      "kind": "NEG",
+      "title": "审核退回不是触发事件",
+      "covers": [
+        "非触发事件"
+      ],
+      "note": "物品未进入 AVAILABLE，不触发匹配。",
+      "users": {
+        "U1": {
+          "account": "2023123456",
+          "name": "小李",
+          "accountStatus": "ACTIVE"
+        },
+        "U2": {
+          "account": "2023123457",
+          "name": "小王",
+          "accountStatus": "ACTIVE"
+        },
+        "U3": {
+          "account": "2023123458",
+          "name": "陈同学",
+          "accountStatus": "ACTIVE"
+        },
+        "U6": {
+          "account": "2023123461",
+          "name": "小吴",
+          "accountStatus": "LIMITED"
+        }
+      },
+      "reports": [
+        {
+          "id": "R1",
+          "userId": "U2",
+          "category": "生活用品",
+          "locationCode": "LIBRARY",
+          "keywords": "双肩包,藏蓝",
+          "lostDate": "2026-12-10",
+          "status": "ACTIVE"
+        }
+      ],
+      "items": [
+        {
+          "id": "I1",
+          "publisherId": "U1",
+          "title": "藏蓝色双肩包",
+          "category": "生活用品",
+          "locationCode": "LIBRARY",
+          "pickupPlace": "图书馆一楼",
+          "pickupDate": "2026-12-10",
+          "description": "靠窗座位旁，拉链上有挂饰。",
+          "itemStatus": "PENDING_AUDIT"
+        }
+      ],
+      "events": [
+        {
+          "type": "SET_ITEM_STATUS",
+          "itemId": "I1",
+          "status": "SENT_BACK"
+        }
+      ],
+      "expected": {
+        "evaluations": [],
+        "notifications": [],
+        "notificationCount": 0
+      }
+    },
+    {
+      "id": "M23",
+      "kind": "NEG",
+      "title": "分类「其他」与「其他」相同也不加分类分",
+      "covers": [
+        "其他分类"
+      ],
+      "note": "双方都填「其他」不代表同类，分类得 0；日期差 14 天得 2；0+0+0+2=2，不通知。",
+      "users": {
+        "U1": {
+          "account": "2023123456",
+          "name": "小李",
+          "accountStatus": "ACTIVE"
+        },
+        "U2": {
+          "account": "2023123457",
+          "name": "小王",
+          "accountStatus": "ACTIVE"
+        },
+        "U3": {
+          "account": "2023123458",
+          "name": "陈同学",
+          "accountStatus": "ACTIVE"
+        },
+        "U6": {
+          "account": "2023123461",
+          "name": "小吴",
+          "accountStatus": "LIMITED"
+        }
+      },
+      "reports": [
+        {
+          "id": "R1",
+          "userId": "U2",
+          "category": "其他",
+          "locationCode": "NORTH_GATE",
+          "keywords": "雨伞",
+          "lostDate": "2026-12-01",
+          "status": "ACTIVE"
+        }
+      ],
+      "items": [
+        {
+          "id": "I1",
+          "publisherId": "U1",
+          "title": "金属钥匙串",
+          "category": "其他",
+          "locationCode": "SCIENCE_BUILDING",
+          "pickupPlace": "理科楼 204",
+          "pickupDate": "2026-12-15",
+          "description": "带一枚圆形挂件。",
+          "itemStatus": "PENDING_AUDIT"
+        }
+      ],
+      "events": [
+        {
+          "type": "AUDIT_APPROVE",
+          "itemId": "I1"
+        }
+      ],
+      "expected": {
+        "evaluations": [
+          {
+            "event": "AUDIT_APPROVE",
+            "itemId": "I1",
+            "reportId": "R1",
+            "category": 0,
+            "location": 0,
+            "keyword": 0,
+            "date": 2,
+            "total": 2,
+            "keywordHits": [],
+            "dateDiffDays": 14,
+            "itemResolvedLocation": "SCIENCE_BUILDING",
+            "result": "BELOW_THRESHOLD"
+          }
+        ],
+        "notifications": [],
+        "notificationCount": 0
+      }
+    },
+    {
+      "id": "M24",
+      "kind": "NEG",
+      "title": "通知发出后物品被下架，不撤回已发通知，也不触发新匹配",
+      "covers": [
+        "物品下架"
+      ],
+      "note": "已发送的 1 条保留；下架不产生匹配。订阅人点击通知进入详情时，按一期详情可见性规则处理。",
+      "users": {
+        "U1": {
+          "account": "2023123456",
+          "name": "小李",
+          "accountStatus": "ACTIVE"
+        },
+        "U2": {
+          "account": "2023123457",
+          "name": "小王",
+          "accountStatus": "ACTIVE"
+        },
+        "U3": {
+          "account": "2023123458",
+          "name": "陈同学",
+          "accountStatus": "ACTIVE"
+        },
+        "U6": {
+          "account": "2023123461",
+          "name": "小吴",
+          "accountStatus": "LIMITED"
+        }
+      },
+      "reports": [
+        {
+          "id": "R1",
+          "userId": "U2",
+          "category": "生活用品",
+          "locationCode": "LIBRARY",
+          "keywords": "双肩包",
+          "lostDate": "2026-12-10",
+          "status": "ACTIVE"
+        }
+      ],
+      "items": [
+        {
+          "id": "I1",
+          "publisherId": "U1",
+          "title": "藏蓝色双肩包",
+          "category": "生活用品",
+          "locationCode": "LIBRARY",
+          "pickupPlace": "图书馆一楼",
+          "pickupDate": "2026-12-10",
+          "description": "靠窗座位旁，拉链上有挂饰。",
+          "itemStatus": "PENDING_AUDIT"
+        }
+      ],
+      "events": [
+        {
+          "type": "AUDIT_APPROVE",
+          "itemId": "I1"
+        },
+        {
+          "type": "SET_ITEM_STATUS",
+          "itemId": "I1",
+          "status": "CLOSED"
+        }
+      ],
+      "expected": {
+        "evaluations": [
+          {
+            "event": "AUDIT_APPROVE",
+            "itemId": "I1",
+            "reportId": "R1",
+            "category": 40,
+            "location": 25,
+            "keyword": 25,
+            "date": 10,
+            "total": 100,
+            "keywordHits": [
+              "双肩包"
+            ],
+            "dateDiffDays": 0,
+            "itemResolvedLocation": "LIBRARY",
+            "result": "NOTIFY"
+          }
+        ],
+        "notifications": [
+          {
+            "userId": "U2",
+            "reportId": "R1",
+            "itemId": "I1",
+            "notifyType": "MATCH_FOUND"
+          }
+        ],
+        "notificationCount": 1
+      }
+    },
+    {
+      "id": "M25",
+      "kind": "BND",
+      "title": "阈值下方：58 分不通知",
+      "covers": [
+        "阈值边界"
+      ],
+      "note": "日期差 19 天得 0；3 个关键词命中 1 个，round(8.33)=8；40+10+8+0=58，低于阈值，不通知。",
+      "users": {
+        "U1": {
+          "account": "2023123456",
+          "name": "小李",
+          "accountStatus": "ACTIVE"
+        },
+        "U2": {
+          "account": "2023123457",
+          "name": "小王",
+          "accountStatus": "ACTIVE"
+        },
+        "U3": {
+          "account": "2023123458",
+          "name": "陈同学",
+          "accountStatus": "ACTIVE"
+        },
+        "U6": {
+          "account": "2023123461",
+          "name": "小吴",
+          "accountStatus": "LIMITED"
+        }
+      },
+      "reports": [
+        {
+          "id": "R1",
+          "userId": "U2",
+          "category": "数码产品",
+          "locationCode": "TEACHING_1",
+          "keywords": "计算器、蓝牙、耳机",
+          "lostDate": "2026-12-01",
+          "status": "ACTIVE"
+        }
+      ],
+      "items": [
+        {
+          "id": "I1",
+          "publisherId": "U1",
+          "title": "科学计算器",
+          "category": "数码产品",
+          "locationCode": "SCIENCE_BUILDING",
+          "pickupPlace": "理科楼 204",
+          "pickupDate": "2026-12-20",
+          "description": "灰黑色计算器，带保护盖。",
+          "itemStatus": "PENDING_AUDIT"
+        }
+      ],
+      "events": [
+        {
+          "type": "AUDIT_APPROVE",
+          "itemId": "I1"
+        }
+      ],
+      "expected": {
+        "evaluations": [
+          {
+            "event": "AUDIT_APPROVE",
+            "itemId": "I1",
+            "reportId": "R1",
+            "category": 40,
+            "location": 10,
+            "keyword": 8,
+            "date": 0,
+            "total": 58,
+            "keywordHits": [
+              "计算器"
+            ],
+            "dateDiffDays": 19,
+            "itemResolvedLocation": "SCIENCE_BUILDING",
+            "result": "BELOW_THRESHOLD"
+          }
+        ],
+        "notifications": [],
+        "notificationCount": 0
+      }
+    },
+    {
+      "id": "M26",
+      "kind": "BND",
+      "title": "日期分档：相差 6 天得 4",
+      "covers": [
+        "日期分档"
+      ],
+      "note": "日期差 6 天，落入 ≤7 档得 4；关键词不中得 0；40+25+0+4=69，发送 1 条。",
+      "users": {
+        "U1": {
+          "account": "2023123456",
+          "name": "小李",
+          "accountStatus": "ACTIVE"
+        },
+        "U2": {
+          "account": "2023123457",
+          "name": "小王",
+          "accountStatus": "ACTIVE"
+        },
+        "U3": {
+          "account": "2023123458",
+          "name": "陈同学",
+          "accountStatus": "ACTIVE"
+        },
+        "U6": {
+          "account": "2023123461",
+          "name": "小吴",
+          "accountStatus": "LIMITED"
+        }
+      },
+      "reports": [
+        {
+          "id": "R1",
+          "userId": "U2",
+          "category": "生活用品",
+          "locationCode": "LIBRARY",
+          "keywords": "雨伞",
+          "lostDate": "2026-12-04",
+          "status": "ACTIVE"
+        }
+      ],
+      "items": [
+        {
+          "id": "I1",
+          "publisherId": "U1",
+          "title": "黑框眼镜",
+          "category": "生活用品",
+          "locationCode": "LIBRARY",
+          "pickupPlace": "图书馆三楼",
+          "pickupDate": "2026-12-10",
+          "description": "黑色方框，放在阅览桌上。",
+          "itemStatus": "PENDING_AUDIT"
+        }
+      ],
+      "events": [
+        {
+          "type": "AUDIT_APPROVE",
+          "itemId": "I1"
+        }
+      ],
+      "expected": {
+        "evaluations": [
+          {
+            "event": "AUDIT_APPROVE",
+            "itemId": "I1",
+            "reportId": "R1",
+            "category": 40,
+            "location": 25,
+            "keyword": 0,
+            "date": 4,
+            "total": 69,
+            "keywordHits": [],
+            "dateDiffDays": 6,
+            "itemResolvedLocation": "LIBRARY",
+            "result": "NOTIFY"
+          }
+        ],
+        "notifications": [
+          {
+            "userId": "U2",
+            "reportId": "R1",
+            "itemId": "I1",
+            "notifyType": "MATCH_FOUND"
+          }
+        ],
+        "notificationCount": 1
+      }
+    },
+    {
+      "id": "M27",
+      "kind": "BND",
+      "title": "日期分档：相差 3 天得 7",
+      "covers": [
+        "日期分档"
+      ],
+      "note": "40+25+0+7=72。",
+      "users": {
+        "U1": {
+          "account": "2023123456",
+          "name": "小李",
+          "accountStatus": "ACTIVE"
+        },
+        "U2": {
+          "account": "2023123457",
+          "name": "小王",
+          "accountStatus": "ACTIVE"
+        },
+        "U3": {
+          "account": "2023123458",
+          "name": "陈同学",
+          "accountStatus": "ACTIVE"
+        },
+        "U6": {
+          "account": "2023123461",
+          "name": "小吴",
+          "accountStatus": "LIMITED"
+        }
+      },
+      "reports": [
+        {
+          "id": "R1",
+          "userId": "U2",
+          "category": "生活用品",
+          "locationCode": "LIBRARY",
+          "keywords": "",
+          "lostDate": "2026-12-07",
+          "status": "ACTIVE"
+        }
+      ],
+      "items": [
+        {
+          "id": "I1",
+          "publisherId": "U1",
+          "title": "黑框眼镜",
+          "category": "生活用品",
+          "locationCode": "LIBRARY",
+          "pickupPlace": "图书馆三楼",
+          "pickupDate": "2026-12-10",
+          "description": "黑色方框，放在阅览桌上。",
+          "itemStatus": "PENDING_AUDIT"
+        }
+      ],
+      "events": [
+        {
+          "type": "AUDIT_APPROVE",
+          "itemId": "I1"
+        }
+      ],
+      "expected": {
+        "evaluations": [
+          {
+            "event": "AUDIT_APPROVE",
+            "itemId": "I1",
+            "reportId": "R1",
+            "category": 40,
+            "location": 25,
+            "keyword": 0,
+            "date": 7,
+            "total": 72,
+            "keywordHits": [],
+            "dateDiffDays": 3,
+            "itemResolvedLocation": "LIBRARY",
+            "result": "NOTIFY"
+          }
+        ],
+        "notifications": [
+          {
+            "userId": "U2",
+            "reportId": "R1",
+            "itemId": "I1",
+            "notifyType": "MATCH_FOUND"
+          }
+        ],
+        "notificationCount": 1
+      }
+    },
+    {
+      "id": "M28",
+      "kind": "BND",
+      "title": "日期分档：相差 4 天得 4",
+      "covers": [
+        "日期分档"
+      ],
+      "note": "40+25+0+4=69。",
+      "users": {
+        "U1": {
+          "account": "2023123456",
+          "name": "小李",
+          "accountStatus": "ACTIVE"
+        },
+        "U2": {
+          "account": "2023123457",
+          "name": "小王",
+          "accountStatus": "ACTIVE"
+        },
+        "U3": {
+          "account": "2023123458",
+          "name": "陈同学",
+          "accountStatus": "ACTIVE"
+        },
+        "U6": {
+          "account": "2023123461",
+          "name": "小吴",
+          "accountStatus": "LIMITED"
+        }
+      },
+      "reports": [
+        {
+          "id": "R1",
+          "userId": "U2",
+          "category": "生活用品",
+          "locationCode": "LIBRARY",
+          "keywords": "",
+          "lostDate": "2026-12-06",
+          "status": "ACTIVE"
+        }
+      ],
+      "items": [
+        {
+          "id": "I1",
+          "publisherId": "U1",
+          "title": "黑框眼镜",
+          "category": "生活用品",
+          "locationCode": "LIBRARY",
+          "pickupPlace": "图书馆三楼",
+          "pickupDate": "2026-12-10",
+          "description": "黑色方框，放在阅览桌上。",
+          "itemStatus": "PENDING_AUDIT"
+        }
+      ],
+      "events": [
+        {
+          "type": "AUDIT_APPROVE",
+          "itemId": "I1"
+        }
+      ],
+      "expected": {
+        "evaluations": [
+          {
+            "event": "AUDIT_APPROVE",
+            "itemId": "I1",
+            "reportId": "R1",
+            "category": 40,
+            "location": 25,
+            "keyword": 0,
+            "date": 4,
+            "total": 69,
+            "keywordHits": [],
+            "dateDiffDays": 4,
+            "itemResolvedLocation": "LIBRARY",
+            "result": "NOTIFY"
+          }
+        ],
+        "notifications": [
+          {
+            "userId": "U2",
+            "reportId": "R1",
+            "itemId": "I1",
+            "notifyType": "MATCH_FOUND"
+          }
+        ],
+        "notificationCount": 1
+      }
+    },
+    {
+      "id": "M29",
+      "kind": "BND",
+      "title": "日期分档：相差 8 天得 2",
+      "covers": [
+        "日期分档"
+      ],
+      "note": "40+25+0+2=67。",
+      "users": {
+        "U1": {
+          "account": "2023123456",
+          "name": "小李",
+          "accountStatus": "ACTIVE"
+        },
+        "U2": {
+          "account": "2023123457",
+          "name": "小王",
+          "accountStatus": "ACTIVE"
+        },
+        "U3": {
+          "account": "2023123458",
+          "name": "陈同学",
+          "accountStatus": "ACTIVE"
+        },
+        "U6": {
+          "account": "2023123461",
+          "name": "小吴",
+          "accountStatus": "LIMITED"
+        }
+      },
+      "reports": [
+        {
+          "id": "R1",
+          "userId": "U2",
+          "category": "生活用品",
+          "locationCode": "LIBRARY",
+          "keywords": "",
+          "lostDate": "2026-12-02",
+          "status": "ACTIVE"
+        }
+      ],
+      "items": [
+        {
+          "id": "I1",
+          "publisherId": "U1",
+          "title": "黑框眼镜",
+          "category": "生活用品",
+          "locationCode": "LIBRARY",
+          "pickupPlace": "图书馆三楼",
+          "pickupDate": "2026-12-10",
+          "description": "黑色方框，放在阅览桌上。",
+          "itemStatus": "PENDING_AUDIT"
+        }
+      ],
+      "events": [
+        {
+          "type": "AUDIT_APPROVE",
+          "itemId": "I1"
+        }
+      ],
+      "expected": {
+        "evaluations": [
+          {
+            "event": "AUDIT_APPROVE",
+            "itemId": "I1",
+            "reportId": "R1",
+            "category": 40,
+            "location": 25,
+            "keyword": 0,
+            "date": 2,
+            "total": 67,
+            "keywordHits": [],
+            "dateDiffDays": 8,
+            "itemResolvedLocation": "LIBRARY",
+            "result": "NOTIFY"
+          }
+        ],
+        "notifications": [
+          {
+            "userId": "U2",
+            "reportId": "R1",
+            "itemId": "I1",
+            "notifyType": "MATCH_FOUND"
+          }
+        ],
+        "notificationCount": 1
+      }
+    },
+    {
+      "id": "M30",
+      "kind": "BND",
+      "title": "日期分档：相差 15 天得 0",
+      "covers": [
+        "日期分档"
+      ],
+      "note": "40+25+0+0=65。",
+      "users": {
+        "U1": {
+          "account": "2023123456",
+          "name": "小李",
+          "accountStatus": "ACTIVE"
+        },
+        "U2": {
+          "account": "2023123457",
+          "name": "小王",
+          "accountStatus": "ACTIVE"
+        },
+        "U3": {
+          "account": "2023123458",
+          "name": "陈同学",
+          "accountStatus": "ACTIVE"
+        },
+        "U6": {
+          "account": "2023123461",
+          "name": "小吴",
+          "accountStatus": "LIMITED"
+        }
+      },
+      "reports": [
+        {
+          "id": "R1",
+          "userId": "U2",
+          "category": "生活用品",
+          "locationCode": "LIBRARY",
+          "keywords": "",
+          "lostDate": "2026-11-25",
+          "status": "ACTIVE"
+        }
+      ],
+      "items": [
+        {
+          "id": "I1",
+          "publisherId": "U1",
+          "title": "黑框眼镜",
+          "category": "生活用品",
+          "locationCode": "LIBRARY",
+          "pickupPlace": "图书馆三楼",
+          "pickupDate": "2026-12-10",
+          "description": "黑色方框，放在阅览桌上。",
+          "itemStatus": "PENDING_AUDIT"
+        }
+      ],
+      "events": [
+        {
+          "type": "AUDIT_APPROVE",
+          "itemId": "I1"
+        }
+      ],
+      "expected": {
+        "evaluations": [
+          {
+            "event": "AUDIT_APPROVE",
+            "itemId": "I1",
+            "reportId": "R1",
+            "category": 40,
+            "location": 25,
+            "keyword": 0,
+            "date": 0,
+            "total": 65,
+            "keywordHits": [],
+            "dateDiffDays": 15,
+            "itemResolvedLocation": "LIBRARY",
+            "result": "NOTIFY"
+          }
+        ],
+        "notifications": [
+          {
+            "userId": "U2",
+            "reportId": "R1",
+            "itemId": "I1",
+            "notifyType": "MATCH_FOUND"
+          }
+        ],
+        "notificationCount": 1
+      }
+    },
+    {
+      "id": "M31",
+      "kind": "BND",
+      "title": "拾得日期早于丢失日期时按绝对天数计算",
+      "covers": [
+        "日期方向"
+      ],
+      "note": "日期差取绝对值 2 天得 7；40+25+0+7=72。",
+      "users": {
+        "U1": {
+          "account": "2023123456",
+          "name": "小李",
+          "accountStatus": "ACTIVE"
+        },
+        "U2": {
+          "account": "2023123457",
+          "name": "小王",
+          "accountStatus": "ACTIVE"
+        },
+        "U3": {
+          "account": "2023123458",
+          "name": "陈同学",
+          "accountStatus": "ACTIVE"
+        },
+        "U6": {
+          "account": "2023123461",
+          "name": "小吴",
+          "accountStatus": "LIMITED"
+        }
+      },
+      "reports": [
+        {
+          "id": "R1",
+          "userId": "U2",
+          "category": "生活用品",
+          "locationCode": "LIBRARY",
+          "keywords": "",
+          "lostDate": "2026-12-12",
+          "status": "ACTIVE"
+        }
+      ],
+      "items": [
+        {
+          "id": "I1",
+          "publisherId": "U1",
+          "title": "黑框眼镜",
+          "category": "生活用品",
+          "locationCode": "LIBRARY",
+          "pickupPlace": "图书馆三楼",
+          "pickupDate": "2026-12-10",
+          "description": "黑色方框，放在阅览桌上。",
+          "itemStatus": "PENDING_AUDIT"
+        }
+      ],
+      "events": [
+        {
+          "type": "AUDIT_APPROVE",
+          "itemId": "I1"
+        }
+      ],
+      "expected": {
+        "evaluations": [
+          {
+            "event": "AUDIT_APPROVE",
+            "itemId": "I1",
+            "reportId": "R1",
+            "category": 40,
+            "location": 25,
+            "keyword": 0,
+            "date": 7,
+            "total": 72,
+            "keywordHits": [],
+            "dateDiffDays": 2,
+            "itemResolvedLocation": "LIBRARY",
+            "result": "NOTIFY"
+          }
+        ],
+        "notifications": [
+          {
+            "userId": "U2",
+            "reportId": "R1",
+            "itemId": "I1",
+            "notifyType": "MATCH_FOUND"
+          }
+        ],
+        "notificationCount": 1
+      }
+    },
+    {
+      "id": "M32",
+      "kind": "BND",
+      "title": "订阅楼栋为 OTHER 时地点维度不得分",
+      "covers": [
+        "OTHER"
+      ],
+      "note": "双方都是 OTHER 也不算同地点；40+0+25+10=75。",
+      "users": {
+        "U1": {
+          "account": "2023123456",
+          "name": "小李",
+          "accountStatus": "ACTIVE"
+        },
+        "U2": {
+          "account": "2023123457",
+          "name": "小王",
+          "accountStatus": "ACTIVE"
+        },
+        "U3": {
+          "account": "2023123458",
+          "name": "陈同学",
+          "accountStatus": "ACTIVE"
+        },
+        "U6": {
+          "account": "2023123461",
+          "name": "小吴",
+          "accountStatus": "LIMITED"
+        }
+      },
+      "reports": [
+        {
+          "id": "R1",
+          "userId": "U2",
+          "category": "生活用品",
+          "locationCode": "OTHER",
+          "keywords": "钥匙串",
+          "lostDate": "2026-12-10",
+          "status": "ACTIVE"
+        }
+      ],
+      "items": [
+        {
+          "id": "I1",
+          "publisherId": "U1",
+          "title": "金属钥匙串",
+          "category": "生活用品",
+          "locationCode": "OTHER",
+          "pickupPlace": "校外打印店",
+          "pickupDate": "2026-12-10",
+          "description": "带一枚圆形挂件。",
+          "itemStatus": "PENDING_AUDIT"
+        }
+      ],
+      "events": [
+        {
+          "type": "AUDIT_APPROVE",
+          "itemId": "I1"
+        }
+      ],
+      "expected": {
+        "evaluations": [
+          {
+            "event": "AUDIT_APPROVE",
+            "itemId": "I1",
+            "reportId": "R1",
+            "category": 40,
+            "location": 0,
+            "keyword": 25,
+            "date": 10,
+            "total": 75,
+            "keywordHits": [
+              "钥匙串"
+            ],
+            "dateDiffDays": 0,
+            "itemResolvedLocation": "OTHER",
+            "result": "NOTIFY"
+          }
+        ],
+        "notifications": [
+          {
+            "userId": "U2",
+            "reportId": "R1",
+            "itemId": "I1",
+            "notifyType": "MATCH_FOUND"
+          }
+        ],
+        "notificationCount": 1
+      }
+    },
+    {
+      "id": "M33",
+      "kind": "BND",
+      "title": "存量文本无法识别楼栋时按 OTHER 处理",
+      "covers": [
+        "OTHER",
+        "存量文本归一"
+      ],
+      "note": "文本不命中任何楼栋名或别名，物品按 OTHER，地点得 0；40+0+25+10=75。",
+      "users": {
+        "U1": {
+          "account": "2023123456",
+          "name": "小李",
+          "accountStatus": "ACTIVE"
+        },
+        "U2": {
+          "account": "2023123457",
+          "name": "小王",
+          "accountStatus": "ACTIVE"
+        },
+        "U3": {
+          "account": "2023123458",
+          "name": "陈同学",
+          "accountStatus": "ACTIVE"
+        },
+        "U6": {
+          "account": "2023123461",
+          "name": "小吴",
+          "accountStatus": "LIMITED"
+        }
+      },
+      "reports": [
+        {
+          "id": "R1",
+          "userId": "U2",
+          "category": "生活用品",
+          "locationCode": "LIBRARY",
+          "keywords": "钥匙串",
+          "lostDate": "2026-12-10",
+          "status": "ACTIVE"
+        }
+      ],
+      "items": [
+        {
+          "id": "I1",
+          "publisherId": "U1",
+          "title": "金属钥匙串",
+          "category": "生活用品",
+          "locationCode": null,
+          "pickupPlace": "校外打印店",
+          "pickupDate": "2026-12-10",
+          "description": "带一枚圆形挂件。",
+          "itemStatus": "PENDING_AUDIT"
+        }
+      ],
+      "events": [
+        {
+          "type": "AUDIT_APPROVE",
+          "itemId": "I1"
+        }
+      ],
+      "expected": {
+        "evaluations": [
+          {
+            "event": "AUDIT_APPROVE",
+            "itemId": "I1",
+            "reportId": "R1",
+            "category": 40,
+            "location": 0,
+            "keyword": 25,
+            "date": 10,
+            "total": 75,
+            "keywordHits": [
+              "钥匙串"
+            ],
+            "dateDiffDays": 0,
+            "itemResolvedLocation": "OTHER",
+            "result": "NOTIFY"
+          }
+        ],
+        "notifications": [
+          {
+            "userId": "U2",
+            "reportId": "R1",
+            "itemId": "I1",
+            "notifyType": "MATCH_FOUND"
+          }
+        ],
+        "notificationCount": 1
+      }
+    },
+    {
+      "id": "M34",
+      "kind": "BND",
+      "title": "有效订阅上限：第 5 条可建，第 6 条被拒绝",
+      "covers": [
+        "订阅上限"
+      ],
+      "note": "原有 4 条有效订阅；新建 R5 后达到上限 5；新建 R6 被拒绝。审核通过后 R1～R5 各命中 1 次（均 100 分），U2 收到 5 条。",
+      "users": {
+        "U1": {
+          "account": "2023123456",
+          "name": "小李",
+          "accountStatus": "ACTIVE"
+        },
+        "U2": {
+          "account": "2023123457",
+          "name": "小王",
+          "accountStatus": "ACTIVE"
+        },
+        "U3": {
+          "account": "2023123458",
+          "name": "陈同学",
+          "accountStatus": "ACTIVE"
+        },
+        "U6": {
+          "account": "2023123461",
+          "name": "小吴",
+          "accountStatus": "LIMITED"
+        }
+      },
+      "reports": [
+        {
+          "id": "R1",
+          "userId": "U2",
+          "category": "生活用品",
+          "locationCode": "LIBRARY",
+          "keywords": "双肩包",
+          "lostDate": "2026-12-10",
+          "status": "ACTIVE"
+        },
+        {
+          "id": "R2",
+          "userId": "U2",
+          "category": "生活用品",
+          "locationCode": "LIBRARY",
+          "keywords": "双肩包",
+          "lostDate": "2026-12-10",
+          "status": "ACTIVE"
+        },
+        {
+          "id": "R3",
+          "userId": "U2",
+          "category": "生活用品",
+          "locationCode": "LIBRARY",
+          "keywords": "双肩包",
+          "lostDate": "2026-12-10",
+          "status": "ACTIVE"
+        },
+        {
+          "id": "R4",
+          "userId": "U2",
+          "category": "生活用品",
+          "locationCode": "LIBRARY",
+          "keywords": "双肩包",
+          "lostDate": "2026-12-10",
+          "status": "ACTIVE"
+        }
+      ],
+      "items": [
+        {
+          "id": "I1",
+          "publisherId": "U1",
+          "title": "藏蓝色双肩包",
+          "category": "生活用品",
+          "locationCode": "LIBRARY",
+          "pickupPlace": "图书馆一楼",
+          "pickupDate": "2026-12-10",
+          "description": "靠窗座位旁，拉链上有挂饰。",
+          "itemStatus": "PENDING_AUDIT"
+        }
+      ],
+      "events": [
+        {
+          "type": "CREATE_REPORT",
+          "report": {
+            "id": "R5",
+            "userId": "U2",
+            "category": "生活用品",
+            "locationCode": "LIBRARY",
+            "keywords": "双肩包",
+            "lostDate": "2026-12-10",
+            "status": "ACTIVE"
+          }
+        },
+        {
+          "type": "CREATE_REPORT",
+          "report": {
+            "id": "R6",
+            "userId": "U2",
+            "category": "生活用品",
+            "locationCode": "LIBRARY",
+            "keywords": "双肩包",
+            "lostDate": "2026-12-10",
+            "status": "ACTIVE"
+          }
+        },
+        {
+          "type": "AUDIT_APPROVE",
+          "itemId": "I1"
+        }
+      ],
+      "expected": {
+        "evaluations": [
+          {
+            "event": "CREATE_REPORT",
+            "reportId": "R6",
+            "result": "REJECTED_LIMIT"
+          },
+          {
+            "event": "AUDIT_APPROVE",
+            "itemId": "I1",
+            "reportId": "R1",
+            "category": 40,
+            "location": 25,
+            "keyword": 25,
+            "date": 10,
+            "total": 100,
+            "keywordHits": [
+              "双肩包"
+            ],
+            "dateDiffDays": 0,
+            "itemResolvedLocation": "LIBRARY",
+            "result": "NOTIFY"
+          },
+          {
+            "event": "AUDIT_APPROVE",
+            "itemId": "I1",
+            "reportId": "R2",
+            "category": 40,
+            "location": 25,
+            "keyword": 25,
+            "date": 10,
+            "total": 100,
+            "keywordHits": [
+              "双肩包"
+            ],
+            "dateDiffDays": 0,
+            "itemResolvedLocation": "LIBRARY",
+            "result": "NOTIFY"
+          },
+          {
+            "event": "AUDIT_APPROVE",
+            "itemId": "I1",
+            "reportId": "R3",
+            "category": 40,
+            "location": 25,
+            "keyword": 25,
+            "date": 10,
+            "total": 100,
+            "keywordHits": [
+              "双肩包"
+            ],
+            "dateDiffDays": 0,
+            "itemResolvedLocation": "LIBRARY",
+            "result": "NOTIFY"
+          },
+          {
+            "event": "AUDIT_APPROVE",
+            "itemId": "I1",
+            "reportId": "R4",
+            "category": 40,
+            "location": 25,
+            "keyword": 25,
+            "date": 10,
+            "total": 100,
+            "keywordHits": [
+              "双肩包"
+            ],
+            "dateDiffDays": 0,
+            "itemResolvedLocation": "LIBRARY",
+            "result": "NOTIFY"
+          },
+          {
+            "event": "AUDIT_APPROVE",
+            "itemId": "I1",
+            "reportId": "R5",
+            "category": 40,
+            "location": 25,
+            "keyword": 25,
+            "date": 10,
+            "total": 100,
+            "keywordHits": [
+              "双肩包"
+            ],
+            "dateDiffDays": 0,
+            "itemResolvedLocation": "LIBRARY",
+            "result": "NOTIFY"
+          }
+        ],
+        "notifications": [
+          {
+            "userId": "U2",
+            "reportId": "R1",
+            "itemId": "I1",
+            "notifyType": "MATCH_FOUND"
+          },
+          {
+            "userId": "U2",
+            "reportId": "R2",
+            "itemId": "I1",
+            "notifyType": "MATCH_FOUND"
+          },
+          {
+            "userId": "U2",
+            "reportId": "R3",
+            "itemId": "I1",
+            "notifyType": "MATCH_FOUND"
+          },
+          {
+            "userId": "U2",
+            "reportId": "R4",
+            "itemId": "I1",
+            "notifyType": "MATCH_FOUND"
+          },
+          {
+            "userId": "U2",
+            "reportId": "R5",
+            "itemId": "I1",
+            "notifyType": "MATCH_FOUND"
+          }
+        ],
+        "notificationCount": 5
+      }
+    },
+    {
+      "id": "M35",
+      "kind": "BND",
+      "title": "达到上限时重新开启被拒绝，关闭一条后可重新开启",
+      "covers": [
+        "订阅上限",
+        "重新开启"
+      ],
+      "note": "已有 5 条有效订阅时重新开启 R0 被拒绝；关闭 R1 后重新开启 R0 成功。本用例没有审核事件，不产生通知。",
+      "users": {
+        "U1": {
+          "account": "2023123456",
+          "name": "小李",
+          "accountStatus": "ACTIVE"
+        },
+        "U2": {
+          "account": "2023123457",
+          "name": "小王",
+          "accountStatus": "ACTIVE"
+        },
+        "U3": {
+          "account": "2023123458",
+          "name": "陈同学",
+          "accountStatus": "ACTIVE"
+        },
+        "U6": {
+          "account": "2023123461",
+          "name": "小吴",
+          "accountStatus": "LIMITED"
+        }
+      },
+      "reports": [
+        {
+          "id": "R1",
+          "userId": "U2",
+          "category": "生活用品",
+          "locationCode": "LIBRARY",
+          "keywords": "双肩包",
+          "lostDate": "2026-12-10",
+          "status": "ACTIVE"
+        },
+        {
+          "id": "R2",
+          "userId": "U2",
+          "category": "生活用品",
+          "locationCode": "LIBRARY",
+          "keywords": "双肩包",
+          "lostDate": "2026-12-10",
+          "status": "ACTIVE"
+        },
+        {
+          "id": "R3",
+          "userId": "U2",
+          "category": "生活用品",
+          "locationCode": "LIBRARY",
+          "keywords": "双肩包",
+          "lostDate": "2026-12-10",
+          "status": "ACTIVE"
+        },
+        {
+          "id": "R4",
+          "userId": "U2",
+          "category": "生活用品",
+          "locationCode": "LIBRARY",
+          "keywords": "双肩包",
+          "lostDate": "2026-12-10",
+          "status": "ACTIVE"
+        },
+        {
+          "id": "R5",
+          "userId": "U2",
+          "category": "生活用品",
+          "locationCode": "LIBRARY",
+          "keywords": "双肩包",
+          "lostDate": "2026-12-10",
+          "status": "ACTIVE"
+        },
+        {
+          "id": "R0",
+          "userId": "U2",
+          "category": "生活用品",
+          "locationCode": "LIBRARY",
+          "keywords": "双肩包",
+          "lostDate": "2026-12-10",
+          "status": "CLOSED"
+        }
+      ],
+      "items": [],
+      "events": [
+        {
+          "type": "REOPEN_REPORT",
+          "reportId": "R0"
+        },
+        {
+          "type": "CLOSE_REPORT",
+          "reportId": "R1"
+        },
+        {
+          "type": "REOPEN_REPORT",
+          "reportId": "R0"
+        }
+      ],
+      "expected": {
+        "evaluations": [
+          {
+            "event": "REOPEN_REPORT",
+            "reportId": "R0",
+            "result": "REJECTED_LIMIT"
+          }
+        ],
+        "notifications": [],
+        "notificationCount": 0
+      }
+    },
+    {
+      "id": "M36",
+      "kind": "BND",
+      "title": "编辑订阅不回溯匹配已上架物品",
+      "covers": [
+        "不回溯"
+      ],
+      "note": "审核时 0 分不通知；之后把订阅改成完全匹配，也不对已上架的 I1 补发。",
+      "users": {
+        "U1": {
+          "account": "2023123456",
+          "name": "小李",
+          "accountStatus": "ACTIVE"
+        },
+        "U2": {
+          "account": "2023123457",
+          "name": "小王",
+          "accountStatus": "ACTIVE"
+        },
+        "U3": {
+          "account": "2023123458",
+          "name": "陈同学",
+          "accountStatus": "ACTIVE"
+        },
+        "U6": {
+          "account": "2023123461",
+          "name": "小吴",
+          "accountStatus": "LIMITED"
+        }
+      },
+      "reports": [
+        {
+          "id": "R1",
+          "userId": "U2",
+          "category": "衣物",
+          "locationCode": "NORTH_GATE",
+          "keywords": "雨伞",
+          "lostDate": "2026-12-10",
+          "status": "ACTIVE"
+        }
+      ],
+      "items": [
+        {
+          "id": "I1",
+          "publisherId": "U1",
+          "title": "藏蓝色双肩包",
+          "category": "生活用品",
+          "locationCode": "LIBRARY",
+          "pickupPlace": "图书馆一楼",
+          "pickupDate": "2026-12-10",
+          "description": "靠窗座位旁，拉链上有挂饰。",
+          "itemStatus": "PENDING_AUDIT"
+        }
+      ],
+      "events": [
+        {
+          "type": "AUDIT_APPROVE",
+          "itemId": "I1"
+        },
+        {
+          "type": "EDIT_REPORT",
+          "reportId": "R1",
+          "changes": {
+            "category": "生活用品",
+            "locationCode": "LIBRARY",
+            "keywords": "双肩包"
+          }
+        }
+      ],
+      "expected": {
+        "evaluations": [
+          {
+            "event": "AUDIT_APPROVE",
+            "itemId": "I1",
+            "reportId": "R1",
+            "category": 0,
+            "location": 0,
+            "keyword": 0,
+            "date": 10,
+            "total": 10,
+            "keywordHits": [],
+            "dateDiffDays": 0,
+            "itemResolvedLocation": "LIBRARY",
+            "result": "BELOW_THRESHOLD"
+          }
+        ],
+        "notifications": [],
+        "notificationCount": 0
+      }
+    },
+    {
+      "id": "M37",
+      "kind": "BND",
+      "title": "编辑已通知过的订阅后，重审仍不重发",
+      "covers": [
+        "重审不重发",
+        "编辑订阅"
+      ],
+      "note": "首次 100 分发送 1 条；编辑订阅后重审仍为 100 分，但去重记录仍在，跳过。",
+      "users": {
+        "U1": {
+          "account": "2023123456",
+          "name": "小李",
+          "accountStatus": "ACTIVE"
+        },
+        "U2": {
+          "account": "2023123457",
+          "name": "小王",
+          "accountStatus": "ACTIVE"
+        },
+        "U3": {
+          "account": "2023123458",
+          "name": "陈同学",
+          "accountStatus": "ACTIVE"
+        },
+        "U6": {
+          "account": "2023123461",
+          "name": "小吴",
+          "accountStatus": "LIMITED"
+        }
+      },
+      "reports": [
+        {
+          "id": "R1",
+          "userId": "U2",
+          "category": "生活用品",
+          "locationCode": "LIBRARY",
+          "keywords": "双肩包",
+          "lostDate": "2026-12-10",
+          "status": "ACTIVE"
+        }
+      ],
+      "items": [
+        {
+          "id": "I1",
+          "publisherId": "U1",
+          "title": "藏蓝色双肩包",
+          "category": "生活用品",
+          "locationCode": "LIBRARY",
+          "pickupPlace": "图书馆一楼",
+          "pickupDate": "2026-12-10",
+          "description": "靠窗座位旁，拉链上有挂饰。",
+          "itemStatus": "PENDING_AUDIT"
+        }
+      ],
+      "events": [
+        {
+          "type": "AUDIT_APPROVE",
+          "itemId": "I1"
+        },
+        {
+          "type": "EDIT_REPORT",
+          "reportId": "R1",
+          "changes": {
+            "keywords": "藏蓝,挂饰"
+          }
+        },
+        {
+          "type": "SET_ITEM_STATUS",
+          "itemId": "I1",
+          "status": "SENT_BACK"
+        },
+        {
+          "type": "SET_ITEM_STATUS",
+          "itemId": "I1",
+          "status": "PENDING_AUDIT"
+        },
+        {
+          "type": "AUDIT_APPROVE",
+          "itemId": "I1"
+        }
+      ],
+      "expected": {
+        "evaluations": [
+          {
+            "event": "AUDIT_APPROVE",
+            "itemId": "I1",
+            "reportId": "R1",
+            "category": 40,
+            "location": 25,
+            "keyword": 25,
+            "date": 10,
+            "total": 100,
+            "keywordHits": [
+              "双肩包"
+            ],
+            "dateDiffDays": 0,
+            "itemResolvedLocation": "LIBRARY",
+            "result": "NOTIFY"
+          },
+          {
+            "event": "AUDIT_APPROVE",
+            "itemId": "I1",
+            "reportId": "R1",
+            "category": 40,
+            "location": 25,
+            "keyword": 25,
+            "date": 10,
+            "total": 100,
+            "keywordHits": [
+              "藏蓝",
+              "挂饰"
+            ],
+            "dateDiffDays": 0,
+            "itemResolvedLocation": "LIBRARY",
+            "result": "SKIP_DUPLICATE"
+          }
+        ],
+        "notifications": [
+          {
+            "userId": "U2",
+            "reportId": "R1",
+            "itemId": "I1",
+            "notifyType": "MATCH_FOUND"
+          }
+        ],
+        "notificationCount": 1
+      }
+    }
+  ],
+  "summary": {
+    "total": 37,
+    "byKind": {
+      "POS": 13,
+      "NEG": 11,
+      "BND": 13
+    },
+    "notify": 26,
+    "noNotify": 11
+  }
+}

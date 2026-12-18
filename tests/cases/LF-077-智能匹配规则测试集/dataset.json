@@ -1,0 +1,24 @@
+{
+  "version": "LF-077",
+  "description": "F3 智能匹配规则测试数据集的公共定义：维度权重、阈值、日期分档、有效订阅上限、物品类别与测试用楼栋字典。楼栋字典为测试夹具，正式清单以 LF-071 落地的 shared/locations.json 为准。",
+  "weights": { "category": 40, "locationSame": 25, "locationSameZone": 10, "keyword": 25, "date": 10 },
+  "threshold": 60,
+  "activeLimitPerUser": 5,
+  "keywordMaxCount": 5,
+  "dateBuckets": [[1, 10], [3, 7], [7, 4], [14, 2], [null, 0]],
+  "categories": ["数码产品", "证件卡片", "生活用品", "书籍资料", "衣物", "其他"],
+  "locations": [
+    { "code": "LIBRARY", "name": "图书馆", "zone": "STUDY", "aliases": ["图书馆一楼", "图书馆三楼", "图书馆门口"] },
+    { "code": "TEACHING_1", "name": "第一教学楼", "zone": "TEACHING", "aliases": ["一教", "一教南门"] },
+    { "code": "TEACHING_EAST", "name": "教学楼东侧", "zone": "TEACHING", "aliases": ["教学楼"] },
+    { "code": "SCIENCE_BUILDING", "name": "理科楼", "zone": "TEACHING", "aliases": ["理科楼 204"] },
+    { "code": "COMPLEX_BUILDING", "name": "综合楼", "zone": "TEACHING", "aliases": ["综合楼自习室"] },
+    { "code": "INFO_BUILDING", "name": "信息楼", "zone": "TEACHING", "aliases": ["信息楼机房"] },
+    { "code": "CANTEEN_2", "name": "第二食堂", "zone": "LIFE", "aliases": ["二食堂", "第二食堂门口"] },
+    { "code": "STUDENT_CENTER", "name": "大学生活动中心", "zone": "LIFE", "aliases": ["活动中心"] },
+    { "code": "PLAYGROUND", "name": "操场", "zone": "SPORTS", "aliases": ["操场东侧看台"] },
+    { "code": "GYMNASIUM", "name": "体育馆", "zone": "SPORTS", "aliases": ["体育馆入口"] },
+    { "code": "NORTH_GATE", "name": "北门", "zone": "GATE", "aliases": ["北门自行车棚"] },
+    { "code": "OTHER", "name": "其他", "zone": null, "aliases": [] }
+  ]
+}
