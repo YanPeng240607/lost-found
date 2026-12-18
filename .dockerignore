@@ -1,0 +1,38 @@
+# 依赖与构建产物（镜像内重新安装、重新构建）
+node_modules
+**/node_modules
+frontend/dist
+dist
+
+# 运行期数据（数据库、密钥、上传图片）
+backend/data
+uploads
+tmp_uploads
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+*.db.key
+
+# 版本控制、测试与文档
+.git
+.gitignore
+.workbuddy
+tests
+docs
+
+# 环境变量与密钥
+.env
+.env.*
+**/.env
+**/.env.*
+
+# 日志与临时文件
+*.log
+logs
+tmp
+
+# 编辑器与系统
+.vscode
+.idea
+.DS_Store

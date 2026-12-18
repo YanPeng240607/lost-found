@@ -1,0 +1,14 @@
+# Render Blueprint：免费版 Docker Web 服务。在 Render 控制台选择 New > Blueprint 并连接本仓库即可。
+services:
+  - type: web
+    name: lost-found-campus
+    runtime: docker
+    branch: dev
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: NODE_ENV
+        value: production
