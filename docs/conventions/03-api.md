@@ -3,7 +3,7 @@
 ## 1. 基本风格
 
 - 前缀统一 `/api/v1`，资源名小写复数，动作用子路径而非动词式 URL。
-- `GET` 查询、`POST` 创建与动作、`PATCH` 局部修改、`DELETE` 仅用于草稿未提交的数据；业务记录不得物理删除（§05 红线）。
+- `GET` 查询、`POST` 创建与动作、`PATCH` 局部修改。业务记录禁止物理删除（§05 红线），二期寻物提醒的 `DELETE` 执行关闭。
 - 所有接口默认返回 JSON；上传图片用 `multipart/form-data`。
 - 登录成功后下发令牌，客户端统一发送 `Authorization: Bearer <token>`。服务端每次请求校验身份、角色和归属。
 
@@ -288,6 +288,45 @@
 
 管理员取证可见异常另一方的 `peerName`、`statement` 与 `statementAt`。站内消息不附申请材料和交接码。接口的操作角色与验收证据见 [服务端检查说明](../delivery/服务端权限与状态校验说明.md)。
 
+### 3.8 二期 R3 联调接口
+
+当前字段按 LF-070、LF-077 实现，供 LF-071 联调。[共享楼栋字典](../../shared/locations.json) 是由 `{ code, name, zone, aliases, x, y }` 组成的数组，坐标对应 `viewBox="0 0 1000 520"`。`OTHER` 的分区和坐标为 `null`。
+
+#### 拾物地点与大厅
+
+- `POST /items` 和退回后的 `PATCH /items/:id` 可传 `locationCode`。`pickupPlace` 继续保存地点文字，最多 30 字。旧客户端新建或改动了地点文字但未传楼栋时，服务端按别名推断。待审核状态仍按 §3.2 回填图片。
+- `GET /items` 支持 `location`、`category`、`keyword`、`pickupDateFrom`、`pickupDateTo` 与分页同时生效。`q` 可作为 `keyword` 的别名，两者均传时优先使用 `keyword`。`itemStatus=AVAILABLE` 可用于核对地图计数，也可筛选 `CLAIMING` 或 `PENDING_HANDOVER`。
+- 不传地点或传空串时查询全部公开地点，非法编码返回 `10001`。`GET /items`、`GET /items/:id` 和 `GET /items/mine` 增加 `locationCode`、`locationName`。
+
+#### 寻物提醒
+
+所有操作限学生本人。未登录返回 `20001`，角色错误返回 `20002`，其他学生访问已有订阅返回 `20003`。
+
+| 方法 | 路径 | 请求与响应 |
+| --- | --- | --- |
+| GET | `/lost-reports` | 本人订阅分页列表，可传 `status=ACTIVE` 或 `CLOSED` |
+| GET | `/lost-reports/:id` | 本人单条订阅 |
+| POST | `/lost-reports` | 创建有效订阅，HTTP 201，响应订阅 |
+| PATCH | `/lost-reports/:id` | 局部编辑有效订阅，响应更新后的订阅 |
+| POST | `/lost-reports/:id/close` | 关闭订阅，已关闭则返回现有订阅 |
+| DELETE | `/lost-reports/:id` | 与关闭操作等价 |
+| POST | `/lost-reports/:id/reopen` | 重开订阅，已开启则返回现有订阅 |
+
+写入参数为 `category`、`locationCode`、`keywords`、`lostDate`。类别和关键词至少填一项。楼栋可用字典编码或 `OTHER`，丢失日期为不晚于当天的 `YYYY-MM-DD`。编辑时允许用 `null` 清空可选字段。关键词传字符串，可用空白或逗号分隔。服务端归一并去重后保存为空格分隔的字符串，最多 5 项，每项最多 20 字。订阅响应含这四个字段以及 `id`、`status`、`createdAt`、`updatedAt`，时间戳为 `+08:00`。第 6 条有效订阅的创建或重开返回 `10001`。
+
+#### 站内通知
+
+| `notifyType` | 数据 | 前端跳转 |
+| --- | --- | --- |
+| `MEETING_SOON` | `itemId`、`appointmentId`，`content` 含北京时间和预约地点，仅当次预约双方收到 | 预约页 `/appointments/<itemId>` 的路由参数是物品 ID，`appointmentId` 可用于定位对应预约 |
+| `MATCH_FOUND` | `itemId`，`content` 含物品名称、类别和公开拾得地点 | 物品详情 `/items/<itemId>` |
+
+通知沿用 `GET /notifications` 和 `POST /notifications/:id/read`。
+
+#### 校园地图
+
+`GET /map/items` 公开可读。与大厅共用 `category`、`keyword`（或 `q`）、`location` 和拾得日期过滤口径，只取 `AVAILABLE` 物品。响应 `data` 为 `{ locations, other }`，`locations` 包含字典中的 27 个预置点，`other` 汇总兜底地点。每组为 `{ code, name, zone, x, y, count, items }`，保留 `count=0` 的预置点。`other.x` 和 `other.y` 为 `null`。物品按大厅相同顺序返回，字段为 `id`、`title`、`category`、`pickupPlace`、`locationCode`、`pickupDate`、`coverImageUrl`、`itemStatus`。
+
 ## 4. 错误码
 
 | code | 含义 | HTTP |
@@ -313,7 +352,7 @@
 
 - 分页参数 `page`（从 1 开始）、`size`（暂定默认 12，上限 50，配置见 `06-copy-and-config.md`）。
 - 列表响应：`{ "list": [], "total": 0, "page": 1, "size": 12 }`。
-- 大厅筛选仅做 `category`、`keyword`、`pickupDateFrom/To`，不添加原文未裁定的强制筛选维度。
+- 大厅筛选和地图筛选见 §3.8。大厅分页的 `total` 为符合全部条件的物品数。
 - 时间入参出参一律 ISO 8601 带偏移（`+08:00`），数据库存 UTC；展示层按浏览器本地时区格式化。
 - 日期型字段（拾得日期）用 `YYYY-MM-DD`，不参与时区换算。
 

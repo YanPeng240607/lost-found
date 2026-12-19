@@ -8,6 +8,7 @@ const { transaction } = require('../db/database');
 const { ROLE, ITEM_STATUS, PUBLIC_STATES } = require('../constants/status');
 const { PHOTO_MASK_CONFIRM } = require('../constants/messages');
 const { nowIso, isDateString } = require('../utils/time');
+const { locations, locationByCode, OTHER_LOCATION, inferLocation } = require('../utils/locations');
 const { valid, allowed, found, text, pastDate } = require('../utils/validate');
 const { parsePagination, pageResult } = require('../utils/pagination');
 const { normalizedImage } = require('../middlewares/upload');
@@ -17,21 +18,36 @@ const { record } = require('./operation-log.service');
 const { notifyAdmins, notifyUser } = require('./notifications.service');
 const views = require('./views');
 
-const keys = ['title', 'category', 'pickupPlace', 'pickupDate', 'description', 'hiddenFeature'];
+const v1Keys = ['title', 'category', 'pickupPlace', 'pickupDate', 'description', 'hiddenFeature'];
+const keys = [...v1Keys, 'locationCode'];
+
 function itemFields(body) {
+  const pickupPlace = text(body.pickupPlace, '拾得地点', config.ITEM_PLACE_MAX);
+  const locationCode = body.locationCode === undefined ? inferLocation(pickupPlace) : body.locationCode;
+  valid(locationByCode.has(locationCode), '请选择有效的地点');
   return {
     title: text(body.title, '物品名称', config.ITEM_TITLE_MAX),
     category: text(body.category, '物品类别', config.itemCategoryMax),
-    pickupPlace: text(body.pickupPlace, '拾得地点', config.ITEM_PLACE_MAX),
+    pickupPlace, locationCode,
     pickupDate: pastDate(body.pickupDate, '拾得日期'),
     description: text(body.description, '简要描述', config.ITEM_DESCRIPTION_MAX),
     hiddenFeature: text(body.hiddenFeature, '隐藏核验信息', config.ITEM_HIDDEN_FEATURE_MAX)
   };
 }
 
-function contentHash(item) {
-  const content = [...keys.map((key) => item[key]), item.images];
+function hashFields(item, fields) {
+  const content = [...fields.map((key) => item[key]), item.images];
   return crypto.createHash('sha256').update(JSON.stringify(content)).digest('hex');
+}
+
+function contentHash(item) {
+  return 'v2:' + hashFields(item, keys);
+}
+
+function changedAfterSendBack(item) {
+  if (!item.sentBackHash || item.sentBackHash.startsWith('v2:')) return contentHash(item) !== item.sentBackHash;
+  return hashFields(item, v1Keys) !== item.sentBackHash ||
+    (item.locationCode ?? OTHER_LOCATION) !== inferLocation(item.pickupPlace);
 }
 
 function rejectOriginal(body) {
@@ -61,17 +77,40 @@ function getItemDetail(actor, itemId) {
   return detail;
 }
 
-function listHall(query) {
-  const page = parsePagination(query);
+function publicFilters(query) {
   const category = text(query.category, '类别', config.itemCategoryMax, false);
-  const keyword = text(query.keyword, '关键词', config.ITEM_DESCRIPTION_MAX, false);
+  const keyword = text(query.keyword ?? query.q, '关键词', config.ITEM_DESCRIPTION_MAX, false);
+  const locationCode = query.location;
+  valid(locationCode == null || locationCode === '' || locationByCode.has(locationCode), '请选择有效的地点');
   const { pickupDateFrom, pickupDateTo } = query;
   for (const date of [pickupDateFrom, pickupDateTo]) {
     valid(date == null || date === '' || isDateString(date), '拾得日期应为 YYYY-MM-DD');
   }
   valid(!pickupDateFrom || !pickupDateTo || pickupDateFrom <= pickupDateTo, '开始日期不能晚于结束日期');
-  const result = items.list({ scope: 'hall', category, keyword, pickupDateFrom, pickupDateTo }, page);
+  return { category, keyword, locationCode, pickupDateFrom, pickupDateTo };
+}
+
+function listHall(query) {
+  const page = parsePagination(query);
+  const filters = publicFilters(query);
+  const status = query.itemStatus;
+  valid(status == null || status === '' || PUBLIC_STATES.includes(status), '请选择可公开的物品状态');
+  const result = items.list({ scope: 'hall', ...filters, statuses: status ? [status] : undefined }, page);
   return pageResult(result.list.map(views.publicItem), result.total, page);
+}
+
+function listMapItems(query) {
+  const grouped = new Map(locations.map(({ code, name, zone, x, y }) => [
+    code, { code, name, zone, x, y, count: 0, items: [] }
+  ]));
+  const other = grouped.get(OTHER_LOCATION);
+  for (const row of items.listMapItems(publicFilters(query))) {
+    const group = grouped.get(row.locationCode) ?? other;
+    group.items.push(views.mapItem(row));
+    group.count++;
+  }
+  grouped.delete(OTHER_LOCATION);
+  return { locations: [...grouped.values()], other };
 }
 
 function listMyItems(actor, query) {
@@ -154,8 +193,12 @@ function updateItem(actor, itemId, body) {
       }
       valid(items.applyImages(itemId, paths), '图片尚未上传或不属于本条发布，请重新上传');
     }
-    const changes = pending ? {} : itemFields({ ...item, ...body });
-    items.update(itemId, { ...changes, updatedAt: nowIso() });
+    const changes = { ...item, ...body };
+    if (!Object.hasOwn(body, 'locationCode') &&
+        (item.locationCode == null || (typeof body.pickupPlace === 'string' && body.pickupPlace.trim() !== item.pickupPlace))) {
+      delete changes.locationCode;
+    }
+    items.update(itemId, { ...(pending ? {} : itemFields(changes)), updatedAt: nowIso() });
     record({ entityType: 'ITEM', entityId: itemId, action: pending ? 'ATTACH_IMAGES' : 'EDIT',
       operatorId: actor.id, reason: pending ? '完成处理图回填' : '按退回意见修改拾物信息' });
     if (pending) notifyAdmins({ itemId, type: 'ITEM_SUBMITTED', content: '有新的拾物信息待审核，请检查图片和描述。' });
@@ -168,7 +211,7 @@ function resubmitItem(actor, itemId) {
     const item = getItem(itemId);
     publisher(actor, item);
     allowed(item.itemStatus === 'SENT_BACK', '只有已退回的发布可以重新提交');
-    allowed(contentHash(item) !== item.sentBackHash, '请按退回意见修改后再提交');
+    allowed(changedAfterSendBack(item), '请按退回意见修改后再提交');
     valid(item.images.length && item.maskConfirmed, '请先上传并确认处理图');
     moveItem(item, 'PENDING_AUDIT', actor, 'RESUBMIT', '按退回意见修改后重新送审',
       { sendBackReason: null, sentBackHash: null, submittedAt: nowIso() });
@@ -212,5 +255,5 @@ function closeItem(actor, itemId, body) {
   });
 }
 
-module.exports = { listHall, listMyItems, getItemDetail, createItem, uploadItemImages, readImage,
+module.exports = { listHall, listMapItems, listMyItems, getItemDetail, createItem, uploadItemImages, readImage,
   updateItem, resubmitItem, contentHash, closeItem, finishItem };

@@ -6,11 +6,11 @@ const usersRepo = require('../repos/users.repo');
 const { AppError } = require('../utils/app-error');
 const { ERROR_CODE } = require('../constants/error-code');
 
-function notifyUser(userId, { itemId = null, type, content }) {
+function notifyUser(userId, { itemId = null, appointmentId = null, type, content }) {
   if (!userId) {
     return;
   }
-  notificationsRepo.insert({ userId, itemId, notifyType: type, content, createdAt: nowIso() });
+  notificationsRepo.insert({ userId, itemId, appointmentId, notifyType: type, content, createdAt: nowIso() });
 }
 
 function notifyAdmins({ itemId = null, type, content }) {
@@ -23,8 +23,9 @@ function listMine(user, query) {
   const unreadOnly = query.unreadOnly === 'true' || query.unreadOnly === '1';
   const { page, size, offset } = parsePagination(query);
   const results = notificationsRepo.listByUser({ userId: user.id, unreadOnly, offset, limit: size });
-  return { ...results, page, size, list: results.list.map((entry) => ({
-    ...entry, isRead: Boolean(entry.isRead), createdAt: localTime(entry.createdAt)
+  return { ...results, page, size, list: results.list.map(({ appointmentId, ...entry }) => ({
+    ...entry, appointmentId: appointmentId ?? undefined,
+    isRead: Boolean(entry.isRead), createdAt: localTime(entry.createdAt)
   })) };
 }
 

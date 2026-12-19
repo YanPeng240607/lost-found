@@ -9,6 +9,10 @@ const hall = asyncHandler((req, res) => {
   res.ok(itemsService.listHall(req.query));
 });
 
+const campusMap = asyncHandler((req, res) => {
+  res.ok(itemsService.listMapItems(req.query));
+});
+
 const mine = asyncHandler((req, res) => {
   res.ok(itemsService.listMyItems(req.user, req.query));
 });
@@ -62,6 +66,7 @@ const listReports = asyncHandler((req, res) => {
 
 module.exports = {
   hall,
+  campusMap,
   mine,
   detail,
   create,

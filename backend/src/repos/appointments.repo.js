@@ -1,7 +1,7 @@
 const { one, all, writer } = require('../utils/sql');
 
 const { insert, update } = writer('appointments', `itemId claimId proposerId startAt endAt place note
-  appointmentStatus replacesAppointmentId cancelReason respondedAt remindedAt createdAt updatedAt`);
+  appointmentStatus replacesAppointmentId cancelReason respondedAt remindedAt preRemindedAt createdAt updatedAt`);
 const query = `SELECT a.*,i.title AS item_title,i.publisher_id,c.user_id AS applicant_id,h.id AS handover_id
   FROM appointments a JOIN items i ON i.id=a.item_id JOIN claims c ON c.id=a.claim_id
   LEFT JOIN handovers h ON h.appointment_id=a.id AND h.voided_at IS NULL`;
@@ -21,4 +21,11 @@ function due(now, cutoff) {
      (a.appointment_status='CONFIRMED' AND a.end_at<=? AND a.reminded_at IS NULL))`,
     cutoff, now, now);
 }
-module.exports = { insert, update, findById, findPending, findConfirmed, listByItem, due };
+
+function dueForPreReminder(now, windowEnd) {
+  return all(query + ` WHERE i.item_status='PENDING_HANDOVER' AND c.claim_status='SELECTED'
+    AND a.appointment_status='CONFIRMED' AND a.pre_reminded_at IS NULL
+    AND a.start_at>? AND a.start_at<=? AND h.disputed_at IS NULL`, now, windowEnd);
+}
+
+module.exports = { insert, update, findById, findPending, findConfirmed, listByItem, due, dueForPreReminder };

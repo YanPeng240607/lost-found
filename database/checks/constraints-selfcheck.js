@@ -23,7 +23,8 @@ async function main() {
 
   section('初始化与演示数据');
   check('在空库完成建表、种子写入', await seed());
-  check('按序重复执行 12 个 SQL 脚本无冲突', applySchema().length === 12);
+  check('按序重复执行增量迁移无冲突', applySchema().includes('014_create_lost_reports.sql') &&
+    scalar('PRAGMA user_version') === 2);
   const total = scalar('SELECT count(*) FROM operation_logs');
   check('再次初始化不重复生成或重置记录', !(await seed()) && total > 0 &&
     total === scalar('SELECT count(*) FROM operation_logs'));
@@ -34,6 +35,13 @@ async function main() {
     scalar('SELECT count(DISTINCT claim_status) FROM claims') === 8);
   check('外键强制开启，参照完整性检查无异常', scalar('PRAGMA foreign_keys') === 1 && none('PRAGMA foreign_key_check'));
   check('SQLite 完整性检查返回 ok', scalar('PRAGMA integrity_check') === 'ok');
+  check('演示物品已归类，模糊地点保留原始文本',
+    scalar('SELECT location_code FROM items WHERE id=1') === 'LIBRARY' &&
+    scalar("SELECT location_code FROM items WHERE pickup_place='理科楼 204'") === 'OTHER' &&
+    none('SELECT id FROM items WHERE location_code IS NULL'));
+  check('演示订阅与匹配通知均已写入',
+    scalar("SELECT count(*) FROM lost_reports WHERE status='ACTIVE'") === 2 &&
+    scalar("SELECT count(*) FROM notifications WHERE notify_type='MATCH_FOUND' AND item_id=4") === 1);
   check('每件物品都有已确认且已关联的 JPEG 处理图',
     none(`SELECT i.id FROM items i WHERE mask_confirmed<>1 OR NOT EXISTS
       (SELECT 1 FROM item_images m WHERE m.item_id=i.id AND m.position=0 AND hex(substr(m.image,1,2))='FFD8')`));
@@ -46,6 +54,11 @@ async function main() {
     none('SELECT id FROM idempotency_keys WHERE length(key_hash)<>64 OR length(request_hash)<>64'));
 
   section('基础约束');
+  blocked('寻物订阅拒绝非法状态', "UPDATE lost_reports SET status='INVALID'", /CHECK constraint failed/);
+  blocked('寻物订阅必须至少有类别或关键词', 'UPDATE lost_reports SET category=NULL, keywords=NULL', /CHECK constraint failed/);
+  blocked('同一订阅与物品拒绝重复写入匹配去重记录',
+    'INSERT INTO match_notifications SELECT * FROM match_notifications',
+    /UNIQUE constraint failed: match_notifications.lost_report_id, match_notifications.item_id/);
   blocked('无效角色不能入库', "UPDATE users SET role='OWNER' WHERE id=2", /CHECK constraint failed/);
   blocked('重复学号不能注册', "UPDATE users SET username='2023123456' WHERE id=3", /UNIQUE constraint failed: users.username/);
   blocked('不允许不存在的发布者', 'UPDATE items SET publisher_id=999 WHERE id=3', /FOREIGN KEY constraint failed/);

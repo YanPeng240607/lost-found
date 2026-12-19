@@ -11,7 +11,7 @@ const { cancelClaim } = require('./claims.service');
 const { notifyUser } = require('./notifications.service');
 const { record } = require('./operation-log.service');
 const { allowed, ensure, text, reason, owner, valid } = require('../utils/validate');
-const { nowIso, addHoursIso, isPast, localTime, utcInstant } = require('../utils/time');
+const { nowIso, addMinutesIso, isPast, localTime, utcInstant } = require('../utils/time');
 const views = require('./views');
 
 function fields(body) {
@@ -31,9 +31,8 @@ function notifyOther(row, actor, type, content) {
 
 // 请求前与定时扫描共用。只让提案失效、提醒双方，绝不代替交接核销。
 // 已经开始的交接可能实际交了物，不能因预约过点就让仍在核销的码失效。
-function processDue() {
-  const now = nowIso();
-  const cutoff = addHoursIso(-config.APPOINTMENT_REPLY_HOURS);
+function processExpired(now) {
+  const cutoff = addMinutesIso(-config.APPOINTMENT_REPLY_HOURS * 60, now);
   if (!appointments.due(now, cutoff).length) return;
   transaction(() => {
     for (const row of appointments.due(now, cutoff)) {
@@ -52,6 +51,24 @@ function processDue() {
       for (const id of [row.publisherId, row.applicantId]) {
         notifyUser(id, { itemId: row.itemId, type: pending ? 'REPLY_EXPIRED' : 'MEETING_OVERDUE', content });
       }
+    }
+  });
+}
+
+function processDue(referenceTime) {
+  const now = referenceTime ?? nowIso();
+  processExpired(now);
+  const windowEnd = addMinutesIso(config.APPOINTMENT_PRE_REMIND_MINUTES, now);
+  if (!appointments.dueForPreReminder(now, windowEnd).length) return;
+  transaction(() => {
+    const checkedAt = referenceTime ?? nowIso();
+    const checkedWindowEnd = addMinutesIso(config.APPOINTMENT_PRE_REMIND_MINUTES, checkedAt);
+    for (const row of appointments.dueForPreReminder(checkedAt, checkedWindowEnd)) {
+      const content = `「${row.itemTitle}」即将交接。时间：${localTime(row.startAt)}，地点：${row.place}。`;
+      for (const id of [row.publisherId, row.applicantId]) {
+        notifyUser(id, { itemId: row.itemId, appointmentId: row.id, type: 'MEETING_SOON', content });
+      }
+      appointments.update(row.id, { preRemindedAt: checkedAt });
     }
   });
 }
@@ -121,7 +138,7 @@ function rescheduleAppointment(actor, id, body) {
 }
 
 function acceptAppointment(actor, id) {
-  processDue();
+  processExpired(nowIso());
   return transaction(() => {
     const row = getAppointment(id);
     const item = checkCurrent(actor, row);
@@ -149,7 +166,7 @@ function acceptAppointment(actor, id) {
 }
 
 function cancelAppointment(actor, id, body) {
-  processDue();
+  processExpired(nowIso());
   return transaction(() => {
     const row = getAppointment(id);
     owner(party(actor, row), '只有本次预约双方可以操作');
@@ -171,7 +188,7 @@ function cancelAppointment(actor, id, body) {
 }
 
 function abandonClaim(actor, id, body) {
-  processDue();
+  processExpired(nowIso());
   return transaction(() => {
     const row = getAppointment(id);
     owner(actor.id === row.applicantId, '只能由被选定的申请人放弃认领');
