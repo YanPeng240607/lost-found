@@ -1,14 +1,16 @@
 const { one, all, run, writer } = require('../utils/sql');
 const { PUBLIC_STATES } = require('../constants/status');
+const { OTHER_LOCATION } = require('../utils/locations');
 
-const { insert, update } = writer('items', `publisherId title category pickupPlace pickupDate description
+const { insert, update } = writer('items', `publisherId title category pickupPlace locationCode pickupDate description
   hiddenFeature itemStatus maskConfirmed sendBackReason sentBackHash closeReason publisherDeclaredReturned
   custodyConfirmed submittedAt createdAt updatedAt`);
 
 const cover = `(SELECT path FROM item_images img WHERE img.item_id = i.id AND img.position = 0) AS cover_image_url`;
 const disputed = `EXISTS (SELECT 1 FROM handovers h WHERE h.item_id=i.id
   AND h.voided_at IS NULL AND h.disputed_at IS NOT NULL) AS handover_disputed`;
-const summary = `i.id,i.title,i.category,i.pickup_place,i.pickup_date,i.description,i.item_status,i.created_at,${cover}`;
+const mapSummary = `i.id,i.title,i.category,i.pickup_place,i.location_code,i.pickup_date,i.item_status,${cover}`;
+const summary = `${mapSummary},i.description,i.created_at`;
 
 function imagePaths(itemId) {
   return all('SELECT path FROM item_images WHERE item_id = ? AND position IS NOT NULL ORDER BY position', itemId)
@@ -22,30 +24,39 @@ function findById(id) {
   return item;
 }
 
-// 三种列表共用分页条件。大厅在 SQL 层只取公开摘要，不能通过关键词推断隐藏信息。
-function list({ scope, publisherId, statuses, category, keyword, pickupDateFrom, pickupDateTo }, { limit, offset }) {
+function listFilters({ statuses, category, keyword, locationCode, pickupDateFrom, pickupDateTo }) {
   const where = [];
   const args = [];
   const add = (clause, ...values) => { where.push(clause); args.push(...values); };
-  let projection = summary;
-  if (scope === 'hall') {
-    statuses = PUBLIC_STATES;
-  } else if (scope === 'mine') {
-    add('i.publisher_id = ?', publisherId);
-    projection += `, i.send_back_reason, ${disputed},
-      (SELECT id FROM handovers h WHERE h.item_id = i.id AND h.voided_at IS NULL) AS handover_id`;
-  } else if (scope === 'admin') {
-    add(`EXISTS (SELECT 1 FROM item_images m WHERE m.item_id = i.id AND m.position = 0)`);
-    projection = `i.*, ${cover}, ${disputed}, (SELECT display_name FROM users WHERE id=i.publisher_id) AS publisher_name`;
-  } else {
-    throw new Error('未指定列表范围');
-  }
   if (statuses?.length) add(`i.item_status IN (${statuses.map(() => '?')})`, ...statuses);
   if (category) add('i.category = ?', category);
+  if (locationCode) {
+    add(locationCode === OTHER_LOCATION ? '(i.location_code = ? OR i.location_code IS NULL)' : 'i.location_code = ?',
+      locationCode);
+  }
   if (pickupDateFrom) add('i.pickup_date >= ?', pickupDateFrom);
   if (pickupDateTo) add('i.pickup_date <= ?', pickupDateTo);
   if (keyword) {
     add(`instr(lower(i.title || ' ' || i.category || ' ' || i.pickup_place || ' ' || i.description), lower(?)) > 0`, keyword);
+  }
+  return { where, args };
+}
+
+// 大厅和地图共用检索条件，查询和响应都只使用公开字段。
+function list({ scope, publisherId, statuses, ...filters }, { limit, offset }) {
+  if (scope === 'hall') statuses = statuses?.length ? statuses : PUBLIC_STATES;
+  const { where, args } = listFilters({ statuses, ...filters });
+  let projection = summary;
+  if (scope === 'mine') {
+    where.push('i.publisher_id = ?');
+    args.push(publisherId);
+    projection += `, i.send_back_reason, ${disputed},
+      (SELECT id FROM handovers h WHERE h.item_id = i.id AND h.voided_at IS NULL) AS handover_id`;
+  } else if (scope === 'admin') {
+    where.push(`EXISTS (SELECT 1 FROM item_images m WHERE m.item_id = i.id AND m.position = 0)`);
+    projection = `i.*, ${cover}, ${disputed}, (SELECT display_name FROM users WHERE id=i.publisher_id) AS publisher_name`;
+  } else if (scope !== 'hall') {
+    throw new Error('未指定列表范围');
   }
   const clause = 'FROM items i WHERE ' + where.join(' AND ');
   const order = scope === 'admin' && statuses?.[0] === 'PENDING_AUDIT' ? 'ASC' : 'DESC';
@@ -59,11 +70,17 @@ function list({ scope, publisherId, statuses, category, keyword, pickupDateFrom,
   return { list, total: one('SELECT count(*) AS n ' + clause, ...args).n };
 }
 
+function listMapItems(filters) {
+  const { where, args } = listFilters({ ...filters, statuses: ['AVAILABLE'] });
+  return all(`SELECT ${mapSummary} FROM items i WHERE ${where.join(' AND ')}
+    ORDER BY i.created_at DESC, i.id DESC`, ...args);
+}
+
 function recentDuplicate(userId, fields, cutoff) {
   return one(`SELECT id FROM items WHERE publisher_id=? AND title=? AND category=? AND pickup_place=?
-    AND pickup_date=? AND description=? AND hidden_feature=? AND item_status='PENDING_AUDIT'
+    AND location_code=? AND pickup_date=? AND description=? AND hidden_feature=? AND item_status='PENDING_AUDIT'
     AND created_at>=? ORDER BY id DESC LIMIT 1`, userId, fields.title, fields.category, fields.pickupPlace,
-    fields.pickupDate, fields.description, fields.hiddenFeature, cutoff);
+    fields.locationCode, fields.pickupDate, fields.description, fields.hiddenFeature, cutoff);
 }
 
 function stageImage(itemId, image, limit) {
@@ -93,4 +110,4 @@ function readImage(path) {
     FROM item_images m JOIN items i ON i.id=m.item_id WHERE m.path=?`, path);
 }
 
-module.exports = { insert, update, findById, list, recentDuplicate, stageImage, applyImages, readImage };
+module.exports = { insert, update, findById, list, listMapItems, recentDuplicate, stageImage, applyImages, readImage };

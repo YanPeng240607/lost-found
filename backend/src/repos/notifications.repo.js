@@ -1,10 +1,11 @@
 const { getDb } = require('../db/database');
 const { rowToCamel, rowsToCamel } = require('../utils/sql');
 
-function insert({ userId, itemId, notifyType, content, createdAt }) {
+function insert({ userId, itemId, appointmentId, notifyType, content, createdAt }) {
   getDb()
-    .prepare('INSERT INTO notifications (user_id, item_id, notify_type, content, created_at) VALUES (?, ?, ?, ?, ?)')
-    .run(userId, itemId || null, notifyType, content, createdAt);
+    .prepare(`INSERT INTO notifications (user_id, item_id, appointment_id, notify_type, content, created_at)
+      VALUES (?, ?, ?, ?, ?, ?)`)
+    .run(userId, itemId || null, appointmentId ?? null, notifyType, content, createdAt);
 }
 
 function listByUser({ userId, unreadOnly = false, offset = 0, limit = 20 }) {

@@ -2,13 +2,20 @@
 const config = require('../config/app.config');
 const { localTime } = require('../utils/time');
 const { PUBLIC_STATES } = require('../constants/status');
+const { locationByCode, OTHER_LOCATION } = require('../utils/locations');
 
-function publicItem(row) {
+function mapItem(row) {
   return {
     id: row.id, title: row.title, category: row.category, pickupPlace: row.pickupPlace,
-    pickupDate: row.pickupDate, description: row.description, itemStatus: row.itemStatus,
-    coverImageUrl: row.coverImageUrl, createdAt: localTime(row.createdAt)
+    locationCode: locationByCode.has(row.locationCode) ? row.locationCode : OTHER_LOCATION,
+    pickupDate: row.pickupDate, itemStatus: row.itemStatus, coverImageUrl: row.coverImageUrl
   };
+}
+
+function publicItem(row) {
+  const item = mapItem(row);
+  return { ...item, locationName: locationByCode.get(item.locationCode).name,
+    description: row.description, createdAt: localTime(row.createdAt) };
 }
 
 function mineItem(row) {
@@ -93,4 +100,4 @@ function log(row) {
   };
 }
 
-module.exports = { publicItem, mineItem, itemDetail, claim, appointment, handover, report, log };
+module.exports = { publicItem, mapItem, mineItem, itemDetail, claim, appointment, handover, report, log };

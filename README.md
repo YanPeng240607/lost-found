@@ -19,6 +19,10 @@ node start-demo.cjs
 
 仅做前端练习时可使用 [模拟数据模式](frontend/README.md)。课程联调和验收请使用上述一体化命令，或采用运行说明中的双终端方式。
 
+## 二期 R3 联调
+
+服务启动时将 v1 SQLite 增量升级到 v2。二期后端提供地点筛选、交接前 30 分钟提醒、寻物订阅与规则匹配，以及公开地图聚合接口。用 `npm --prefix backend run test:v2` 在临时库运行自检。接口参数和演示步骤见 [二期 API](docs/conventions/03-api.md#38-二期-r3-联调接口)与[运行说明](docs/delivery/运行说明.md#二期-r3-演示与自检)。
+
 ## 目录与分工
 
 | 分工 | 目录 | 放什么 |

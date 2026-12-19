@@ -1,8 +1,10 @@
 const { idOf } = require('../utils/validate');
 const notificationsService = require('../services/notifications.service');
+const { processDue } = require('../services/appointments.service');
 const { asyncHandler } = require('../utils/async-handler');
 
 const list = asyncHandler((req, res) => {
+  processDue();
   res.ok(notificationsService.listMine(req.user, req.query));
 });
 

@@ -2,7 +2,7 @@
 const { applySchema, resetDatabase } = require('../../backend/src/db/migrate');
 const { getDb, closeDb, transaction } = require('../../backend/src/db/database');
 const { hashPassword } = require('../../backend/src/utils/password');
-const { nowIso, localTime } = require('../../backend/src/utils/time');
+const { nowIso, addMinutesIso, localTime } = require('../../backend/src/utils/time');
 const { seedPhoto } = require('../../backend/scripts/seed-photos');
 const users = require('../../backend/src/repos/users.repo');
 const images = require('../../backend/src/repos/items.repo');
@@ -12,6 +12,7 @@ const appointments = require('../../backend/src/services/appointments.service');
 const handovers = require('../../backend/src/services/handovers.service');
 const reports = require('../../backend/src/services/reports.service');
 const admin = require('../../backend/src/services/admin.service');
+const lostReports = require('../../backend/src/services/lost-reports.service');
 
 const objects = [
   ['藏蓝色双肩包', '生活用品', '图书馆一楼', '靠窗座位旁，拉链上有挂饰。', '内袋有蓝色书签'],
@@ -43,6 +44,8 @@ function addUsers() {
 function populate(photos) {
   const [manager, li, wang, chen, zhou, ning] = addUsers();
   const date = (days) => localTime(new Date(Date.now() + days * 86400000).toISOString()).slice(0, 10);
+  lostReports.create(chen, { category: '生活用品', locationCode: 'COMPLEX_BUILDING', keywords: '保温杯' });
+  lostReports.create(chen, { category: '生活用品', locationCode: 'LIBRARY', keywords: '双肩包' });
   const owners = [li, li, li, li, li, li, li, li, wang, zhou, wang, ning];
   const ids = objects.map(([title, category, pickupPlace, description, hiddenFeature], index) => {
     const actor = owners[index];
@@ -60,7 +63,11 @@ function populate(photos) {
   });
   const plan = { place: '图书馆一楼服务台旁', startAt: date(1) + 'T14:00:00+08:00',
     endAt: date(1) + 'T15:00:00+08:00', note: '请带上能证明归属的材料' };
-  // 现场异常和历史交接用初始化当天的时段。留给同学操作的预约排到次日，便于复现。
+  const soonStart = localTime(addMinutesIso(20));
+  const soonEnd = localTime(addMinutesIso(50));
+  const soon = soonStart.slice(0, 10) === soonEnd.slice(0, 10)
+    ? { ...plan, startAt: soonStart, endAt: soonEnd } : plan;
+  // 现场异常和历史交接使用当日时段，科学计算器使用即将开始的预约。
   const localNow = localTime(nowIso());
   const session = {
     ...plan,
@@ -71,7 +78,8 @@ function populate(photos) {
     const publisher = owners[number - 1];
     const selected = claim(number, applicant, objects[number - 1][4]);
     claims.approveClaim(publisher, selected.id);
-    const when = [7,8,10].includes(number) && Date.parse(session.endAt) > Date.now() + 5000 ? session : plan;
+    let when = number === 6 ? soon : plan;
+    if ([7, 8, 10].includes(number) && Date.parse(session.endAt) > Date.now() + 5000) when = session;
     const row = appointments.proposeAppointment(publisher, ids[number - 1], when);
     return accept ? appointments.acceptAppointment(applicant, row.id).handoverId : row.id;
   }

@@ -20,7 +20,7 @@ function resetDatabase() {
 function applySchema() {
   const files = fs
     .readdirSync(config.schemaDir)
-    .filter((name) => name.endsWith('.sql'))
+    .filter((name) => /^\d{3}_.+\.(sql|js)$/.test(name))
     .sort();
   const db = getDb();
   const existing = db.prepare("PRAGMA table_info('items')").all();
@@ -29,9 +29,16 @@ function applySchema() {
   }
   transaction(() => {
     for (const file of files) {
-      db.exec(fs.readFileSync(path.join(config.schemaDir, file), 'utf8'));
+      const migration = path.join(config.schemaDir, file);
+      if (file.endsWith('.sql')) {
+        db.exec(fs.readFileSync(migration, 'utf8'));
+      } else {
+        require(migration)(db);
+      }
     }
-    db.exec('PRAGMA user_version = 1');
+    if (db.prepare('PRAGMA user_version').get().user_version < 2) {
+      db.exec('PRAGMA user_version = 2');
+    }
   });
   return files;
 }
