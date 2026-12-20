@@ -21,11 +21,12 @@ import { appointmentMockRoutes } from './appointments.mock'
 import { handoverMockRoutes } from './handovers.mock'
 import { reportMockRoutes } from './reports.mock'
 import { adminMockRoutes } from './admin.mock'
+import { notificationMockRoutes } from './notifications.mock'
 
 export type HttpMethod = 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE'
 
 /** mock 模块名，与 api 目录下资源文件一一对应 */
-export type MockModuleKey = 'items' | 'auth' | 'claims' | 'appointments' | 'handovers' | 'reports' | 'admin'
+export type MockModuleKey = 'items' | 'auth' | 'claims' | 'appointments' | 'handovers' | 'reports' | 'admin' | 'notifications'
 
 /** 模块级开关：联调某模块时把它置 false，其余保持 mock */
 const MODULE_SWITCH: Record<MockModuleKey, boolean> = {
@@ -36,6 +37,7 @@ const MODULE_SWITCH: Record<MockModuleKey, boolean> = {
   handovers: true,
   reports: true,
   admin: true,
+  notifications: true,
 }
 
 export interface MockRequestContext {
@@ -69,6 +71,7 @@ const mockRoutes: MockRoute[] = [
   ...handoverMockRoutes,
   ...reportMockRoutes,
   ...adminMockRoutes,
+  ...notificationMockRoutes,
 ]
 
 interface CompiledPath {

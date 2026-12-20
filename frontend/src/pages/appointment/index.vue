@@ -18,9 +18,6 @@
         <h1 class="appt__title">{{ MESSAGES.APPOINTMENT_TITLE }}</h1>
         <p class="appt__desc">{{ MESSAGES.APPOINTMENT_DESC }}</p>
       </div>
-      <RouterLink class="appt__link" :to="`/items/${itemId}`">
-        {{ MESSAGES.APPOINTMENT_BACK }}
-      </RouterLink>
     </header>
 
     <p v-if="loading" class="appt__state">{{ MESSAGES.APPOINTMENT_LOADING }}</p>
@@ -41,7 +38,7 @@
           </RouterLink>
           <StatusTag v-if="item" :status="item.itemStatus" />
         </div>
-        <p v-if="!arrangeable" class="appt__locked">{{ MESSAGES.APPOINTMENT_LOCKED }}</p>
+        <p v-if="!arrangeable && !current" class="appt__locked">{{ MESSAGES.APPOINTMENT_LOCKED }}</p>
       </section>
 
       <!-- 状态条：一行说清「现在等谁」 -->
@@ -86,65 +83,70 @@
       </section>
 
       <!-- 操作区：按角色与状态给，规则都在 mock/后端再校验一次 -->
-      <div v-if="actions.length > 0 || formOpen || canReportAbnormal" class="appt__actions">
-        <button
-          v-if="actions.includes('propose')"
-          class="appt__btn appt__btn--primary"
-          type="button"
-          @click="openForm('propose')"
-        >
-          {{ MESSAGES.APPOINTMENT_FORM_PROPOSE }}
-        </button>
-        <button
-          v-if="actions.includes('reschedule')"
-          class="appt__btn"
-          type="button"
-          @click="openForm('reschedule')"
-        >
-          {{ MESSAGES.APPOINTMENT_FORM_RESCHEDULE }}
-        </button>
-        <button
-          v-if="actions.includes('accept')"
-          class="appt__btn appt__btn--primary"
-          type="button"
-          @click="openDialog('accept')"
-        >
-          {{ MESSAGES.APPOINTMENT_ACCEPT }}
-        </button>
-        <button
-          v-if="actions.includes('cancel')"
-          class="appt__btn appt__btn--danger"
-          type="button"
-          @click="openDialog('cancel')"
-        >
-          {{ MESSAGES.APPOINTMENT_CANCEL_ACTION }}
-        </button>
-        <button
-          v-if="actions.includes('abandon')"
-          class="appt__btn appt__btn--danger"
-          type="button"
-          @click="openDialog('abandon')"
-        >
-          {{ MESSAGES.APPOINTMENT_ABANDON_ACTION }}
-        </button>
-        <!-- 已生效：进入现场交接；时间地点在预约页已经看过，交接页会再带一次 -->
-        <RouterLink
-          v-if="handoverEntry"
-          class="appt__btn appt__btn--primary"
-          :to="`/handovers/${handoverEntry}`"
-        >
-          {{ MESSAGES.HANDOVER_ENTRY }}
+      <footer class="appt__footer">
+        <div v-if="actions.length > 0 || formOpen || canReportAbnormal" class="appt__actions">
+          <button
+            v-if="actions.includes('propose')"
+            class="appt__btn appt__btn--primary"
+            type="button"
+            @click="openForm('propose')"
+          >
+            {{ MESSAGES.APPOINTMENT_FORM_PROPOSE }}
+          </button>
+          <button
+            v-if="actions.includes('reschedule')"
+            class="appt__btn"
+            type="button"
+            @click="openForm('reschedule')"
+          >
+            {{ MESSAGES.APPOINTMENT_FORM_RESCHEDULE }}
+          </button>
+          <button
+            v-if="actions.includes('accept')"
+            class="appt__btn appt__btn--primary"
+            type="button"
+            @click="openDialog('accept')"
+          >
+            {{ MESSAGES.APPOINTMENT_ACCEPT }}
+          </button>
+          <button
+            v-if="actions.includes('cancel')"
+            class="appt__btn appt__btn--danger"
+            type="button"
+            @click="openDialog('cancel')"
+          >
+            {{ MESSAGES.APPOINTMENT_CANCEL_ACTION }}
+          </button>
+          <button
+            v-if="actions.includes('abandon')"
+            class="appt__btn appt__btn--danger"
+            type="button"
+            @click="openDialog('abandon')"
+          >
+            {{ MESSAGES.APPOINTMENT_ABANDON_ACTION }}
+          </button>
+          <!-- 已生效：进入现场交接；时间地点在预约页已经看过，交接页会再带一次 -->
+          <RouterLink
+            v-if="handoverEntry"
+            class="appt__btn appt__btn--primary"
+            :to="`/handovers/${handoverEntry}`"
+          >
+            {{ MESSAGES.HANDOVER_ENTRY }}
+          </RouterLink>
+          <!-- LF-029：交接双方也能从预约页上报异常，提交后本单与预约一并冻结 -->
+          <button
+            v-if="canReportAbnormal"
+            class="appt__btn appt__btn--warning"
+            type="button"
+            @click="reportDialog = true"
+          >
+            {{ MESSAGES.HANDOVER_ABNORMAL_ENTRY }}
+          </button>
+        </div>
+        <RouterLink class="appt__btn appt__btn--back" :to="backRoute">
+          {{ backText }}
         </RouterLink>
-        <!-- LF-029：交接双方也能从预约页上报异常，提交后本单与预约一并冻结 -->
-        <button
-          v-if="canReportAbnormal"
-          class="appt__btn"
-          type="button"
-          @click="reportDialog = true"
-        >
-          {{ MESSAGES.HANDOVER_ABNORMAL_ENTRY }}
-        </button>
-      </div>
+      </footer>
 
       <!-- 表单：提出与改约共用，改约时用当前方案回填 -->
       <section v-if="formOpen" class="appt__form">
@@ -403,6 +405,14 @@ const myRole = computed<'publisher' | 'finder' | 'other'>(() => {
   return 'other'
 })
 
+/** 返回入口：寻找者回我的认领，发布者/管理员回认领核验申请页 */
+const backRoute = computed(() =>
+  myRole.value === 'finder' ? MY_CLAIMS_ROUTE : `/my/items/${itemId.value}/claims`,
+)
+const backText = computed(() =>
+  myRole.value === 'finder' ? MESSAGES.APPOINTMENT_BACK_MY_CLAIMS : MESSAGES.APPOINTMENT_BACK,
+)
+
 /** 提出预约只给发布者，且当前没有待回复方案（有的话应走改约） */
 const canPropose = computed(
   () => myRole.value === 'publisher' && !current.value && arrangeable.value,
@@ -429,7 +439,7 @@ const canReportAbnormal = computed(
 
 /** 按角色与状态给出可用操作；服务端仍会再校验一次，这里只负责不显示无效按钮 */
 const actions = computed<Action[]>(() => {
-  if (!arrangeable.value || myRole.value === 'other' || disputed.value) return []
+  if (myRole.value === 'other' || disputed.value) return []
   const result: Action[] = []
   const state = current.value?.appointmentStatus
 
@@ -660,6 +670,11 @@ onMounted(() => {
 
 <style scoped>
 .appt {
+  --lf-font-size-sm: 15px;
+  --lf-font-size-base: 16px;
+  --lf-font-size-md: 17px;
+  --lf-font-size-lg: 18px;
+  --lf-font-size-xl: 24px;
   display: flex;
   flex-direction: column;
   gap: var(--lf-spacing-lg);
@@ -687,12 +702,21 @@ onMounted(() => {
   line-height: 1.6;
 }
 
-.appt__link {
-  flex: none;
-  padding: 6px 14px;
-  border: 1px solid var(--lf-color-border);
-  border-radius: var(--lf-radius-sm);
-  font-size: var(--lf-font-size-sm);
+.appt__footer {
+  display: flex;
+  gap: var(--lf-spacing-sm);
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: var(--lf-spacing-sm);
+}
+
+.appt__actions {
+  justify-self: center;
+}
+
+.appt__btn--back {
+  text-decoration: none;
 }
 
 .appt__state {
@@ -860,13 +884,15 @@ onMounted(() => {
 }
 
 .appt__btn {
-  padding: 8px 16px;
+  padding: 12px 20px;
   border: 1px solid var(--lf-color-border);
   border-radius: var(--lf-radius-sm);
   background: var(--lf-color-surface);
   color: var(--lf-color-text);
   font-size: var(--lf-font-size-sm);
+  line-height: 1.4;
   cursor: pointer;
+  text-decoration: none;
 }
 
 .appt__btn:hover:not(:disabled) {
@@ -893,6 +919,12 @@ onMounted(() => {
 .appt__btn--danger:hover:not(:disabled) {
   border-color: var(--lf-color-danger);
   color: var(--lf-color-danger);
+}
+
+.appt__btn--warning {
+  border-color: var(--lf-color-warning);
+  background: var(--lf-color-warning);
+  color: #fff;
 }
 
 .appt__btn:disabled {

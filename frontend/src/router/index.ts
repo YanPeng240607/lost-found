@@ -10,7 +10,7 @@
  */
 import { createRouter, createWebHistory } from 'vue-router'
 import type { RouteLocationNormalized, RouteLocationRaw, RouteRecordRaw } from 'vue-router'
-import { HALL_ROUTE } from '@/constants/config'
+import { HALL_ROUTE, MESSAGES_ROUTE } from '@/constants/config'
 import { MESSAGES } from '@/constants/messages'
 import {
   isAdminArea,
@@ -87,6 +87,12 @@ const routes: RouteRecordRaw[] = [
     name: 'handover',
     component: () => import('@/pages/handover/index.vue'),
     meta: { title: '交接码确认', requiresAuth: true },
+  },
+  {
+    path: MESSAGES_ROUTE,
+    name: 'messages',
+    component: () => import('@/pages/messages/index.vue'),
+    meta: { title: '站内消息', requiresAuth: true },
   },
   {
     path: '/login',

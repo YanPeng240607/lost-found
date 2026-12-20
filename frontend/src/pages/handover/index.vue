@@ -18,9 +18,6 @@
         <h1 class="hdv__title">{{ MESSAGES.HANDOVER_TITLE }}</h1>
         <p class="hdv__desc">{{ MESSAGES.HANDOVER_DESC }}</p>
       </div>
-      <RouterLink class="hdv__link" :to="`/items/${handover?.itemId ?? ''}`">
-        {{ MESSAGES.HANDOVER_BACK }}
-      </RouterLink>
     </header>
 
     <p v-if="loading" class="hdv__state">{{ MESSAGES.HANDOVER_LOADING }}</p>
@@ -67,9 +64,6 @@
           </div>
         </dl>
         <div class="hdv__actions">
-          <button class="hdv__btn" type="button" :disabled="submitting" @click="load">
-            {{ MESSAGES.HANDOVER_REFRESH }}
-          </button>
           <button
             v-if="role !== 'other' && !USE_MOCK"
             class="hdv__btn"
@@ -125,9 +119,6 @@
           >
             {{ submitting ? MESSAGES.HANDOVER_CODE_REFRESHING : MESSAGES.HANDOVER_CODE_REFRESH }}
           </button>
-          <button class="hdv__btn" type="button" :disabled="submitting" @click="load">
-            {{ MESSAGES.HANDOVER_REFRESH }}
-          </button>
         </div>
       </section>
 
@@ -173,33 +164,20 @@
             >
               {{ submitting ? MESSAGES.HANDOVER_SUBMITTING : MESSAGES.HANDOVER_SUBMIT }}
             </button>
-            <button class="hdv__btn" type="button" :disabled="submitting" @click="load">
-              {{ MESSAGES.HANDOVER_REFRESH }}
-            </button>
           </div>
         </template>
       </section>
 
-      <!-- 交接异常（LF-029）：双方可提交，提交后本单冻结；已完成或旁观者不给入口 -->
-      <section
-        v-if="disputed || ((role === 'publisher' || role === 'finder') && !redeemed)"
-        class="hdv__panel"
-      >
+      <footer class="hdv__footer">
+        <RouterLink class="hdv__btn hdv__btn--back" :to="`/appointments/${handover.itemId}`">
+          {{ MESSAGES.HANDOVER_BACK }}
+        </RouterLink>
+      </footer>
+
+      <!-- 争议冻结：必须直接展示，不能折叠 -->
+      <section v-if="disputed" class="hdv__panel">
         <h2 class="hdv__section-title">{{ MESSAGES.HANDOVER_ABNORMAL_TITLE }}</h2>
-        <template v-if="!disputed">
-          <p class="hdv__hint">{{ MESSAGES.HANDOVER_ABNORMAL_DESC }}</p>
-          <div class="hdv__actions">
-            <button
-              class="hdv__btn"
-              type="button"
-              :disabled="submitting"
-              @click="reportDialog = true"
-            >
-              {{ MESSAGES.HANDOVER_ABNORMAL_ENTRY }}
-            </button>
-          </div>
-        </template>
-        <p v-else class="hdv__hint">{{ MESSAGES.HANDOVER_DISPUTED_TIP }}</p>
+        <p class="hdv__hint">{{ MESSAGES.HANDOVER_DISPUTED_TIP }}</p>
         <form v-if="handover.statementReportId" class="hdv__field" @submit.prevent="submitStatement">
           <label for="statement">{{ MESSAGES.STATEMENT_LABEL }}</label>
           <textarea id="statement" v-model="statement" class="hdv__input" :maxlength="REPORT_DESCRIPTION_MAX" rows="3" required />
@@ -209,6 +187,42 @@
           </button>
         </form>
       </section>
+
+      <!-- 交接异常（LF-029）：双方可提交，默认收起，点击后展开；已完成或旁观者不给入口 -->
+      <template v-else-if="(role === 'publisher' || role === 'finder') && !redeemed">
+        <div v-if="!showAbnormal" class="hdv__actions hdv__actions--center">
+          <button
+            class="hdv__btn hdv__btn--warning"
+            type="button"
+            :disabled="submitting"
+            @click="showAbnormal = true"
+          >
+            {{ MESSAGES.HANDOVER_ABNORMAL_ENTRY }}
+          </button>
+        </div>
+        <section v-else class="hdv__panel">
+          <h2 class="hdv__section-title">{{ MESSAGES.HANDOVER_ABNORMAL_TITLE }}</h2>
+          <p class="hdv__hint">{{ MESSAGES.HANDOVER_ABNORMAL_DESC }}</p>
+          <div class="hdv__actions">
+            <button
+              class="hdv__btn hdv__btn--warning"
+              type="button"
+              :disabled="submitting"
+              @click="reportDialog = true"
+            >
+              {{ MESSAGES.HANDOVER_ABNORMAL_ENTRY }}
+            </button>
+          </div>
+          <form v-if="handover.statementReportId" class="hdv__field" @submit.prevent="submitStatement">
+            <label for="statement">{{ MESSAGES.STATEMENT_LABEL }}</label>
+            <textarea id="statement" v-model="statement" class="hdv__input" :maxlength="REPORT_DESCRIPTION_MAX" rows="3" required />
+            <p v-if="statementError" class="hdv__error" role="alert">{{ statementError }}</p>
+            <button class="hdv__btn" type="submit" :disabled="submitting || !statement.trim()">
+              {{ MESSAGES.STATEMENT_SUBMIT }}
+            </button>
+          </form>
+        </section>
+      </template>
     </template>
 
     <!-- 提交交接异常：与核销二次确认互不干扰，不会同时打开 -->
@@ -286,6 +300,8 @@ const dialog = ref(false)
 const dialogError = ref('')
 /** 提交交接异常弹层；核销二次确认仍用上面的 dialog */
 const reportDialog = ref(false)
+/** 非争议异常区默认收起，点击「提交交接异常」后展开 */
+const showAbnormal = ref(false)
 
 const myId = computed(() => sessionState.value?.user.id ?? 0)
 
@@ -495,6 +511,12 @@ onMounted(() => {
 
 <style scoped>
 .hdv {
+  --lf-font-size-xs: 14px;
+  --lf-font-size-sm: 15px;
+  --lf-font-size-base: 16px;
+  --lf-font-size-md: 17px;
+  --lf-font-size-lg: 18px;
+  --lf-font-size-xl: 24px;
   display: flex;
   flex-direction: column;
   gap: var(--lf-spacing-lg);
@@ -522,12 +544,18 @@ onMounted(() => {
   line-height: 1.6;
 }
 
-.hdv__link {
-  flex: none;
-  padding: 6px 14px;
-  border: 1px solid var(--lf-color-border);
-  border-radius: var(--lf-radius-sm);
-  font-size: var(--lf-font-size-sm);
+.hdv__footer {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--lf-spacing-xs);
+}
+
+.hdv__actions--center {
+  justify-content: center;
+}
+
+.hdv__btn--back {
+  text-decoration: none;
 }
 
 .hdv__state {
@@ -569,6 +597,7 @@ onMounted(() => {
 }
 
 .hdv__item-title {
+  font-size: 19px;
   font-weight: 600;
 }
 
@@ -602,7 +631,7 @@ onMounted(() => {
 .hdv__appointment {
   margin: 0;
   color: var(--lf-color-text-secondary);
-  font-size: var(--lf-font-size-sm);
+  font-size: var(--lf-font-size-base);
 }
 
 .hdv__appointment-label {
@@ -736,18 +765,26 @@ onMounted(() => {
 }
 
 .hdv__btn {
-  padding: 8px 16px;
+  padding: 12px 20px;
   border: 1px solid var(--lf-color-border);
   border-radius: var(--lf-radius-sm);
   background: var(--lf-color-surface);
   color: var(--lf-color-text);
   font-size: var(--lf-font-size-sm);
+  line-height: 1.4;
   cursor: pointer;
+  text-decoration: none;
 }
 
 .hdv__btn--primary {
   border-color: var(--lf-color-primary);
   background: var(--lf-color-primary);
+  color: #fff;
+}
+
+.hdv__btn--warning {
+  border-color: var(--lf-color-warning);
+  background: var(--lf-color-warning);
   color: #fff;
 }
 

@@ -1,8 +1,8 @@
-<!-- 应用根组件：只做路由出口，不承载任何业务布局 -->
+<!-- 应用根组件：只承载全局布局壳，业务页面由路由出口渲染 -->
 <template>
-  <RouterView />
+  <AppLayout />
 </template>
 
 <script setup lang="ts">
-import { RouterView } from 'vue-router'
+import AppLayout from '@/components/AppLayout.vue'
 </script>

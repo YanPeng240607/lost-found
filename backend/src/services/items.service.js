@@ -65,12 +65,15 @@ function listHall(query) {
   const page = parsePagination(query);
   const category = text(query.category, '类别', config.itemCategoryMax, false);
   const keyword = text(query.keyword, '关键词', config.ITEM_DESCRIPTION_MAX, false);
+  const statusFilter = text(query.itemStatus, '物品状态', 30, false);
+  const statuses = statusFilter ? [statusFilter] : [];
+  if (statuses.length) valid(PUBLIC_STATES.includes(statuses[0]), '物品状态不合法');
   const { pickupDateFrom, pickupDateTo } = query;
   for (const date of [pickupDateFrom, pickupDateTo]) {
     valid(date == null || date === '' || isDateString(date), '拾得日期应为 YYYY-MM-DD');
   }
   valid(!pickupDateFrom || !pickupDateTo || pickupDateFrom <= pickupDateTo, '开始日期不能晚于结束日期');
-  const result = items.list({ scope: 'hall', category, keyword, pickupDateFrom, pickupDateTo }, page);
+  const result = items.list({ scope: 'hall', statuses, category, keyword, pickupDateFrom, pickupDateTo }, page);
   return pageResult(result.list.map(views.publicItem), result.total, page);
 }
 

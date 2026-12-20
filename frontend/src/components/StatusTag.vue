@@ -90,7 +90,7 @@ const tone = computed(() => TONE[props.status] ?? 'muted')
 
 .status-tag--info {
   color: var(--lf-color-primary);
-  background: rgb(37 99 235 / 8%);
+  background: var(--lf-color-primary-soft);
 }
 
 .status-tag--done {

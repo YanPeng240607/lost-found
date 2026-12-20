@@ -140,7 +140,6 @@
           <section class="adm__logs">
             <div class="adm__logs-head">
               <h3 class="adm__logs-title">{{ MESSAGES.ADMIN_LOGS_TITLE }}</h3>
-              <span class="adm__logs-tip">{{ MESSAGES.ADMIN_LOGS_TIP }}</span>
             </div>
             <p v-if="logsLoading" class="adm__logs-state">{{ MESSAGES.ADMIN_LOADING }}</p>
             <p v-else-if="logs.length === 0" class="adm__logs-state">{{ MESSAGES.ADMIN_LOGS_EMPTY }}</p>
@@ -407,6 +406,14 @@ onMounted(load)
 </script>
 
 <style scoped>
+.adm-items {
+  --lf-font-size-xs: 14px;
+  --lf-font-size-sm: 15px;
+  --lf-font-size-base: 16px;
+  --lf-font-size-md: 17px;
+  --lf-font-size-lg: 18px;
+}
+
 .adm__head {
   display: flex;
   flex-wrap: wrap;
@@ -608,7 +615,7 @@ onMounted(load)
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: var(--lf-spacing-sm) var(--lf-spacing-md);
-  margin: 0;
+  margin: var(--lf-spacing-lg) 0 0;
 }
 
 .adm__dl dt {

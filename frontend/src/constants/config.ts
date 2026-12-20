@@ -18,10 +18,13 @@ export const HALL_ROUTE = '/'
 export const PUBLISH_ROUTE = '/publish'
 export const MY_ITEMS_ROUTE = '/my/items'
 export const MY_CLAIMS_ROUTE = '/my/claims'
+export const MESSAGES_ROUTE = '/messages'
 
 /** 分页（03-api.md §5） */
 export const PAGE_SIZE_DEFAULT = limits.PAGE_SIZE_DEFAULT
 export const PAGE_SIZE_MAX = limits.PAGE_SIZE_MAX
+/** 大厅列表每页条数：侧栏三列布局下按四行展示，剩余物品翻到下一页 */
+export const HALL_PAGE_SIZE = 12
 
 /** 上传（暂定值） */
 export const UPLOAD_MAX_COUNT = limits.UPLOAD_MAX_COUNT

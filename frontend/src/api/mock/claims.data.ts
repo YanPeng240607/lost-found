@@ -27,14 +27,14 @@ import { ClaimStatus, CLAIM_STATUS_EFFECTIVE } from '@/constants/status'
 const SEED_CLAIMS: readonly Claim[] = [
   {
     id: 401,
-    itemId: 19,
+    itemId: 26,
     applicantId: 1001,
     applicantName: '小李',
     claimStatus: ClaimStatus.COMPLETED,
     createdAt: '2026-11-25T10:20:00+08:00',
     completedAt: '2026-11-27T16:40:00+08:00',
     lostDate: '2026-11-24',
-    lostPlace: '体育馆篮球场',
+    lostPlace: '东操场篮球场',
     description: '球身用黑色马克笔写了班级简称',
   },
   {
@@ -45,8 +45,8 @@ const SEED_CLAIMS: readonly Claim[] = [
     claimStatus: ClaimStatus.SELECTED,
     createdAt: '2026-12-05T19:00:00+08:00',
     lostDate: '2026-12-05',
-    lostPlace: '东操场看台第三排',
-    description: '杯底有一张蓝色卡通贴纸，杯盖内侧刻了两个字母',
+    lostPlace: '综合楼一楼长椅',
+    description: '包内笔记本写有姓名班级',
   },
   {
     id: 403,
@@ -113,8 +113,8 @@ const SEED_CLAIMS: readonly Claim[] = [
     claimStatus: ClaimStatus.SELECTED,
     createdAt: '2026-11-28T09:30:00+08:00',
     lostDate: '2026-11-28',
-    lostPlace: '西球场',
-    description: '护腕内侧绣了球衣号码',
+    lostPlace: '西操场跑道边',
+    description: '包内口袋有一张学生卡',
   },
   {
     id: 409,

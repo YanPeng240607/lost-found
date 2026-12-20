@@ -29,7 +29,7 @@ function list({ scope, publisherId, statuses, category, keyword, pickupDateFrom,
   const add = (clause, ...values) => { where.push(clause); args.push(...values); };
   let projection = summary;
   if (scope === 'hall') {
-    statuses = PUBLIC_STATES;
+    statuses = statuses?.length ? statuses : PUBLIC_STATES;
   } else if (scope === 'mine') {
     add('i.publisher_id = ?', publisherId);
     projection += `, i.send_back_reason, ${disputed},

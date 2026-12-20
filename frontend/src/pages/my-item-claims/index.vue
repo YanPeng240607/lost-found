@@ -15,7 +15,6 @@
         <h1 class="verify__title">{{ MESSAGES.VERIFY_TITLE }}</h1>
         <p class="verify__desc">{{ MESSAGES.VERIFY_DESC }}</p>
       </div>
-      <RouterLink class="verify__link" :to="`/items/${itemId}`">{{ MESSAGES.VERIFY_BACK }}</RouterLink>
     </header>
 
     <p v-if="loading" class="verify__state">{{ MESSAGES.VERIFY_LOADING }}</p>
@@ -36,7 +35,8 @@
         </div>
         <p v-if="item.hiddenFeature" class="verify__hidden">
           <span class="verify__hidden-label">{{ MESSAGES.DETAIL_HIDDEN_TITLE }}</span>
-          {{ item.hiddenFeature }}
+          <span class="verify__hidden-scope">{{ MESSAGES.DETAIL_HIDDEN_SCOPE }}</span>
+          <span class="verify__hidden-text">{{ item.hiddenFeature }}</span>
         </p>
         <p v-if="!canOperate" class="verify__locked">{{ lockedTip }}</p>
         <!-- 已选定认领人：从这里去约定交接，核验页不再重复预约表单 -->
@@ -125,6 +125,10 @@
           </div>
         </li>
       </ul>
+
+      <div class="verify__footer">
+        <RouterLink class="verify__link" :to="MY_ITEMS_ROUTE">{{ MESSAGES.VERIFY_BACK }}</RouterLink>
+      </div>
     </template>
 
     <!-- 弹层：要求补充 / 拒绝填原因，通过二次确认 -->
@@ -190,7 +194,7 @@ import StatusTag from '@/components/StatusTag.vue'
 import { approveClaim, cancelClaim, fetchItemClaims, rejectClaim, requestClaimSupplement } from '@/api/claims'
 import { fetchItemDetail } from '@/api/items'
 import type { Claim, ItemDetail } from '@/api/types'
-import { CLAIM_REASON_MAX, USE_MOCK } from '@/constants/config'
+import { CLAIM_REASON_MAX, MY_ITEMS_ROUTE, USE_MOCK } from '@/constants/config'
 import { MESSAGES, formatCharCount } from '@/constants/messages'
 import { ItemStatus, ClaimStatus } from '@/constants/status'
 import { ApiError } from '@/utils/request'
@@ -388,23 +392,40 @@ onMounted(() => {
 }
 
 .verify__title {
-  margin: 0 0 var(--lf-spacing-xs);
-  font-size: var(--lf-font-size-xl);
+  margin: 0 0 var(--lf-spacing-sm);
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.4;
 }
 
 .verify__desc {
   margin: 0;
   color: var(--lf-color-text-muted);
-  font-size: var(--lf-font-size-sm);
+  font-size: 16px;
   line-height: 1.6;
+}
+
+.verify__footer {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--lf-spacing-lg);
 }
 
 .verify__link {
   flex: none;
-  padding: 6px 14px;
-  border: 1px solid var(--lf-color-border);
+  padding: 12px 22px;
+  border: 1px solid var(--lf-color-primary);
   border-radius: var(--lf-radius-sm);
-  font-size: var(--lf-font-size-sm);
+  background: var(--lf-color-primary);
+  color: #fff;
+  font-size: 16px;
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+.verify__link:hover {
+  background: var(--lf-color-primary-hover);
+  border-color: var(--lf-color-primary-hover);
 }
 
 .verify__state {
@@ -412,6 +433,8 @@ onMounted(() => {
   border: 1px solid var(--lf-color-border);
   border-radius: var(--lf-radius-lg);
   background: var(--lf-color-surface);
+  color: var(--lf-color-text);
+  font-size: 16px;
   text-align: center;
 }
 
@@ -439,29 +462,47 @@ onMounted(() => {
 }
 
 .verify__item-title {
+  font-size: 20px;
   font-weight: 600;
 }
 
 .verify__hidden {
+  display: block;
   margin: 0;
-  padding: var(--lf-spacing-sm) 10px;
+  padding: var(--lf-spacing-sm) 12px;
   border-radius: var(--lf-radius-sm);
   background: rgb(183 121 31 / 8%);
   color: var(--lf-color-text-secondary);
-  font-size: var(--lf-font-size-sm);
+  font-size: 17px;
   line-height: 1.7;
 }
 
 .verify__hidden-label {
+  display: inline;
   margin-right: 6px;
   color: var(--lf-color-warning);
   font-weight: 600;
 }
 
+.verify__hidden-scope {
+  display: inline;
+  margin-right: 8px;
+  color: var(--lf-color-warning);
+  font-size: 17px;
+}
+
+.verify__hidden-text {
+  display: inline;
+  color: var(--lf-color-text);
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.6;
+}
+
 .verify__locked {
   margin: 0;
   color: var(--lf-color-text-muted);
-  font-size: var(--lf-font-size-sm);
+  font-size: 16px;
 }
 
 /* RouterLink 用按钮样式时去掉下划线，与相邻 button 视觉一致 */
@@ -498,13 +539,13 @@ onMounted(() => {
 }
 
 .verify__applicant {
-  font-size: var(--lf-font-size-md);
+  font-size: 17px;
 }
 
 .verify__meta {
   margin: 0;
   color: var(--lf-color-text-muted);
-  font-size: var(--lf-font-size-sm);
+  font-size: 16px;
 }
 
 .verify__detail {
@@ -516,11 +557,13 @@ onMounted(() => {
 
 .verify__detail dt {
   color: var(--lf-color-text-muted);
-  font-size: var(--lf-font-size-sm);
+  font-size: 16px;
 }
 
 .verify__detail dd {
   margin: 0;
+  color: var(--lf-color-text);
+  font-size: 17px;
 }
 
 .verify__answer {
@@ -534,11 +577,13 @@ onMounted(() => {
 
 .verify__answer-label {
   color: var(--lf-color-text-muted);
-  font-size: var(--lf-font-size-sm);
+  font-size: 16px;
 }
 
 .verify__answer-text {
   margin: 0;
+  color: var(--lf-color-text);
+  font-size: 17px;
   line-height: 1.7;
   white-space: pre-wrap;
 }
@@ -549,7 +594,7 @@ onMounted(() => {
   border-radius: var(--lf-radius-sm);
   background: rgb(192 57 43 / 5%);
   color: var(--lf-color-danger);
-  font-size: var(--lf-font-size-sm);
+  font-size: 16px;
   line-height: 1.6;
 }
 
@@ -566,12 +611,13 @@ onMounted(() => {
 }
 
 .verify__btn {
-  padding: 8px 16px;
+  padding: 12px 20px;
   border: 1px solid var(--lf-color-border);
   border-radius: var(--lf-radius-sm);
   background: var(--lf-color-surface);
   color: var(--lf-color-text);
-  font-size: var(--lf-font-size-sm);
+  font-size: 16px;
+  line-height: 1.4;
   cursor: pointer;
 }
 
@@ -630,19 +676,21 @@ onMounted(() => {
 
 .verify__dialog-title {
   margin: 0;
-  font-size: var(--lf-font-size-md);
+  font-size: 18px;
+  font-weight: 600;
 }
 
 .verify__dialog-text {
   margin: 0;
   color: var(--lf-color-text-secondary);
-  font-size: var(--lf-font-size-sm);
+  font-size: 16px;
   line-height: 1.7;
 }
 
 .verify__dialog-applicant {
   margin: 0;
   font-weight: 600;
+  font-size: 17px;
 }
 
 .verify__field {
@@ -653,7 +701,7 @@ onMounted(() => {
 
 .verify__label {
   color: var(--lf-color-text-secondary);
-  font-size: var(--lf-font-size-sm);
+  font-size: 16px;
 }
 
 .verify__textarea {
@@ -678,7 +726,7 @@ onMounted(() => {
   gap: var(--lf-spacing-sm);
   justify-content: space-between;
   color: var(--lf-color-text-muted);
-  font-size: var(--lf-font-size-sm);
+  font-size: 16px;
   line-height: 1.5;
 }
 
@@ -692,7 +740,7 @@ onMounted(() => {
   border: 1px solid var(--lf-color-danger-border);
   border-radius: var(--lf-radius-sm);
   color: var(--lf-color-danger);
-  font-size: var(--lf-font-size-sm);
+  font-size: 16px;
   line-height: 1.5;
 }
 

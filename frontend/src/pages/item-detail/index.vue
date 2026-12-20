@@ -7,6 +7,11 @@
 -->
 <template>
   <main class="page detail" data-page="item-detail">
+    <!-- 装饰层：右上纸飞机（书本沿用页面壳右下角），纯装饰不参与读屏 -->
+    <div class="detail__decor" aria-hidden="true">
+      <img class="detail__plane" :src="paperPlane" alt="" />
+    </div>
+
     <RouterLink class="detail__back" :to="HALL_ROUTE">← {{ MESSAGES.DETAIL_BACK }}</RouterLink>
 
     <div v-if="loading" class="detail__state" aria-busy="true">
@@ -48,7 +53,7 @@
             <dt>{{ MESSAGES.FIELD_PICKUP_DATE }}</dt>
             <dd>{{ formatDate(detail.pickupDate) }}</dd>
           </div>
-          <div class="detail__meta-row">
+          <div class="detail__meta-row detail__meta-row--secondary">
             <dt>{{ MESSAGES.FIELD_CREATED_AT }}</dt>
             <dd>{{ formatDateTime(detail.createdAt) }}</dd>
           </div>
@@ -61,8 +66,11 @@
 
         <!-- 隐藏核验信息：只在发布者视角出现，且提醒不要在公开场合透露 -->
         <section v-if="isPublisher && detail.hiddenFeature" class="detail__hidden">
-          <h2 class="detail__section-title">{{ MESSAGES.DETAIL_HIDDEN_TITLE }}</h2>
-          <p class="detail__text">{{ detail.hiddenFeature }}</p>
+          <p class="detail__hidden-main">
+            <span class="detail__section-title">{{ MESSAGES.DETAIL_HIDDEN_TITLE }}</span>
+            <span class="detail__hidden-scope">{{ MESSAGES.DETAIL_HIDDEN_SCOPE }}</span>
+            <span class="detail__hidden-text">{{ detail.hiddenFeature }}</span>
+          </p>
           <p class="detail__hint">{{ MESSAGES.DETAIL_HIDDEN_HINT }}</p>
         </section>
 
@@ -221,7 +229,7 @@
           </button>
           <button
             v-if="canReport"
-            class="detail__btn"
+            class="detail__btn detail__btn--brown"
             type="button"
             @click="reportDialog = 'report'"
           >
@@ -266,6 +274,7 @@ import { getSession, sessionState } from '@/utils/session'
 import { ApiError } from '@/utils/request'
 import { toast } from '@/utils/toast'
 import { formatDate, formatDateTime } from '@/utils/time'
+import paperPlane from '@/assets/decor/paper-plane.webp'
 import {
   emptyClaimForm,
   toClaimPayload,
@@ -462,15 +471,37 @@ onMounted(() => {
 
 <style scoped>
 .detail {
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   gap: var(--lf-spacing-md);
 }
 
+/* 装饰层：纸飞机定位层，始终在卡片后方 */
+.detail__decor {
+  position: absolute;
+  inset: -24px;
+  z-index: -1;
+  overflow: hidden;
+  border-radius: 24px;
+  pointer-events: none;
+}
+
+.detail__plane {
+  position: absolute;
+  top: 10px;
+  right: 7%;
+  width: clamp(72px, 8vw, 108px);
+  opacity: 0.2;
+  transform: rotate(-10deg);
+}
+
 .detail__back {
   align-self: flex-start;
   color: var(--lf-color-text-secondary);
-  font-size: var(--lf-font-size-sm);
+  font-size: 20px;
+  font-weight: 500;
 }
 
 .detail__back:hover {
@@ -491,12 +522,13 @@ onMounted(() => {
 .detail__state-title {
   margin: 0;
   color: var(--lf-color-danger);
-  font-size: var(--lf-font-size-lg);
+  font-size: 18px;
 }
 
 .detail__state-desc {
   margin: 0;
   color: var(--lf-color-text-secondary);
+  font-size: 14px;
 }
 
 .detail__state-actions {
@@ -506,17 +538,22 @@ onMounted(() => {
 
 .detail__card {
   display: grid;
-  gap: var(--lf-spacing-lg);
-  grid-template-columns: minmax(260px, 380px) 1fr;
+  gap: 28px;
+  grid-template-columns: minmax(360px, 500px) 1fr;
   align-items: start;
-  padding: var(--lf-spacing-lg);
-  border: 1px solid var(--lf-color-border);
+  padding: 28px;
+  border: 1px solid rgb(107 81 56 / 12%);
   border-radius: var(--lf-radius-lg);
   background: var(--lf-color-surface);
+  box-shadow: 0 18px 44px rgb(107 81 56 / 9%), 0 2px 8px rgb(107 81 56 / 5%);
 }
 
 @media (max-width: 720px) {
   .detail__card {
+    grid-template-columns: 1fr;
+  }
+
+  .detail__meta {
     grid-template-columns: 1fr;
   }
 }
@@ -530,13 +567,16 @@ onMounted(() => {
 
 .detail__head {
   display: flex;
-  flex-direction: column;
-  gap: var(--lf-spacing-sm);
+  flex-wrap: wrap;
+  gap: var(--lf-spacing-sm) var(--lf-spacing-md);
+  align-items: center;
+  justify-content: space-between;
 }
 
 .detail__title {
   margin: 0;
-  font-size: var(--lf-font-size-xl);
+  font-size: 22px;
+  font-weight: 600;
   line-height: 1.4;
 }
 
@@ -547,54 +587,87 @@ onMounted(() => {
   flex-wrap: wrap;
 }
 
+.detail__tags :deep(.status-tag) {
+  padding: 3px 12px;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
 .detail__badge {
-  padding: 1px 8px;
+  padding: 3px 10px;
   border-radius: 999px;
   background: rgb(37 99 235 / 10%);
   color: var(--lf-color-primary);
-  font-size: var(--lf-font-size-sm);
+  font-size: 13px;
 }
 
 .detail__meta {
   display: grid;
-  gap: var(--lf-spacing-sm);
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+  grid-template-columns: 1fr;
   margin: 0;
-  padding: var(--lf-spacing-md);
+  padding: 20px 18px;
   border-radius: var(--lf-radius-md);
   background: var(--lf-color-bg);
 }
 
 .detail__meta-row {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: baseline;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--lf-color-border);
 }
 
 .detail__meta-row dt {
+  flex: none;
+  width: 72px;
   color: var(--lf-color-text-muted);
-  font-size: var(--lf-font-size-sm);
+  font-size: 14px;
 }
 
 .detail__meta-row dd {
   margin: 0;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--lf-color-text);
+  font-size: 16px;
+  line-height: 1.5;
+  text-overflow: ellipsis;
+}
+
+.detail__meta-row--secondary {
+  gap: 4px 12px;
+  padding-top: 4px;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.detail__meta-row--secondary dd {
+  color: var(--lf-color-text-secondary);
+  font-size: 14px;
 }
 
 .detail__section {
   display: flex;
   flex-direction: column;
-  gap: var(--lf-spacing-xs);
+  gap: var(--lf-spacing-sm);
 }
 
 .detail__section-title {
   margin: 0;
   color: var(--lf-color-text-secondary);
-  font-size: var(--lf-font-size-sm);
+  font-size: 15px;
   font-weight: 600;
 }
 
 .detail__text {
   margin: 0;
+  color: var(--lf-color-text);
+  font-size: 15px;
   line-height: 1.7;
   white-space: pre-wrap;
 }
@@ -607,6 +680,34 @@ onMounted(() => {
   border: 1px solid rgb(183 121 31 / 35%);
   border-radius: var(--lf-radius-md);
   background: rgb(183 121 31 / 6%);
+}
+
+.detail__hidden-main {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin: 0;
+}
+
+.detail__hidden-main .detail__section-title {
+  margin-right: 6px;
+  font-size: 17px;
+}
+
+.detail__hidden-scope {
+  display: inline;
+  margin: 0 8px 0 0;
+  color: var(--lf-color-warning);
+  font-size: 17px;
+}
+
+.detail__hidden-text {
+  display: inline;
+  margin: 0;
+  color: var(--lf-color-text);
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.6;
 }
 
 .detail__reason {
@@ -622,7 +723,7 @@ onMounted(() => {
 .detail__hint {
   margin: 0;
   color: var(--lf-color-text-muted);
-  font-size: var(--lf-font-size-sm);
+  font-size: 14px;
 }
 
 /* ---------- 内联认领申请表单 ---------- */
@@ -650,13 +751,13 @@ onMounted(() => {
 
 .detail__claim-label {
   color: var(--lf-color-text-secondary);
-  font-size: var(--lf-font-size-sm);
+  font-size: 13px;
 }
 
 .detail__claim-input {
   width: 100%;
-  height: 36px;
-  padding: 0 10px;
+  height: 38px;
+  padding: 0 12px;
   border: 1px solid var(--lf-color-border);
   border-radius: var(--lf-radius-sm);
   background: var(--lf-color-surface);
@@ -687,7 +788,7 @@ onMounted(() => {
   border: 1px solid var(--lf-color-danger-border);
   border-radius: var(--lf-radius-sm);
   color: var(--lf-color-danger);
-  font-size: var(--lf-font-size-sm);
+  font-size: 13px;
   line-height: 1.5;
 }
 
@@ -707,14 +808,14 @@ onMounted(() => {
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  padding-top: var(--lf-spacing-sm);
+  padding-top: var(--lf-spacing-md);
   border-top: 1px solid var(--lf-color-border);
 }
 
 .detail__claim-hint {
   margin: 0;
   color: var(--lf-color-success);
-  font-size: var(--lf-font-size-sm);
+  font-size: 14px;
 }
 
 .detail__claim-hint--paused {
@@ -722,12 +823,25 @@ onMounted(() => {
 }
 
 .detail__btn {
-  padding: 8px 16px;
+  padding: 10px 18px;
   border: 1px solid var(--lf-color-border);
   border-radius: var(--lf-radius-sm);
   background: var(--lf-color-surface);
   color: var(--lf-color-text);
-  font-size: var(--lf-font-size-sm);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.detail__btn--brown {
+  border-color: var(--lf-color-line);
+  background: var(--lf-color-line);
+  color: #fffaf1;
+}
+
+.detail__btn--brown:hover {
+  border-color: #57412e;
+  background: #57412e;
+  color: #fffaf1;
 }
 
 .detail__btn:hover {

@@ -163,6 +163,7 @@ export interface ItemDetail extends ItemSummary {
 export interface ItemListQuery extends PageQuery {
   category?: string
   keyword?: string
+  itemStatus?: string
   pickupDateFrom?: string
   pickupDateTo?: string
 }
