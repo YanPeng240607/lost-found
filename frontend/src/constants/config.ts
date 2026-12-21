@@ -18,13 +18,14 @@ export const HALL_ROUTE = '/'
 export const PUBLISH_ROUTE = '/publish'
 export const MY_ITEMS_ROUTE = '/my/items'
 export const MY_CLAIMS_ROUTE = '/my/claims'
+export const LOST_REPORTS_ROUTE = '/my/lost-reports'
 export const MESSAGES_ROUTE = '/messages'
 
 /** 分页（03-api.md §5） */
 export const PAGE_SIZE_DEFAULT = limits.PAGE_SIZE_DEFAULT
 export const PAGE_SIZE_MAX = limits.PAGE_SIZE_MAX
-/** 大厅列表每页条数：侧栏三列布局下按四行展示，剩余物品翻到下一页 */
-export const HALL_PAGE_SIZE = 12
+/** 大厅列表每页条数：一行四列、四行共 16 件，剩余物品翻到下一页 */
+export const HALL_PAGE_SIZE = 16
 
 /** 上传（暂定值） */
 export const UPLOAD_MAX_COUNT = limits.UPLOAD_MAX_COUNT
@@ -109,6 +110,14 @@ export const CLOSE_NOTE_MAX = limits.CLOSE_NOTE_MAX
 export const ADMIN_PAGE_SIZE = limits.ADMIN_PAGE_SIZE
 /** 后台动作说明上限（退回、下架、异常关闭、处理举报共用）：一句话写清依据 */
 export const ADMIN_REASON_MAX = limits.ADMIN_REASON_MAX
+
+/** 寻物提醒（订阅） */
+/** 同一用户生效中订阅上限 */
+export const LOST_REPORT_ACTIVE_LIMIT = limits.LOST_REPORT_ACTIVE_LIMIT_PER_USER
+/** 单条订阅关键词个数上限 */
+export const LOST_REPORT_KEYWORD_MAX_COUNT = limits.LOST_REPORT_KEYWORD_MAX_COUNT
+/** 单个关键词字数上限 */
+export const LOST_REPORT_KEYWORD_MAX_LENGTH = limits.LOST_REPORT_KEYWORD_MAX_LENGTH
 
 /** 请求层默认值 */
 export const REQUEST_TIMEOUT_MS = 15_000

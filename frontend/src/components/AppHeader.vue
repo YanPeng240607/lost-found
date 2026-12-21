@@ -33,6 +33,7 @@
               <path d="M12 22a2.5 2.5 0 0 0 2.45-2H9.55A2.5 2.5 0 0 0 12 22Z" />
               <path d="M18 16.2V11a6 6 0 0 0-4.5-5.82V4.5a1.5 1.5 0 0 0-3 0v.68A6 6 0 0 0 6 11v5.2L4.6 17.8a1 1 0 0 0 .75 1.65h13.3a1 1 0 0 0 .75-1.65L18 16.2Z" />
             </svg>
+            <span v-if="unreadCount" class="app-header__bell-badge">{{ unreadCount }}</span>
           </RouterLink>
           <RouterLink v-if="sessionState?.user.role === UserRole.ADMIN" class="app-header__account-btn" :to="ADMIN_HOME_ROUTE">
             {{ MESSAGES.ADMIN_NAV_ITEMS }}
@@ -61,7 +62,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import brandIcon from '@/assets/lf.svg'
 import { UserRole } from '@/constants/enums'
@@ -69,6 +70,7 @@ import { logout } from '@/api/auth'
 import {
   ADMIN_HOME_ROUTE,
   HALL_ROUTE,
+  LOST_REPORTS_ROUTE,
   MESSAGES_ROUTE,
   MY_CLAIMS_ROUTE,
   MY_ITEMS_ROUTE,
@@ -78,6 +80,7 @@ import {
 } from '@/constants/config'
 import { MESSAGES } from '@/constants/messages'
 import { clearSession, sessionState } from '@/utils/session'
+import { resetUnread, refreshUnread, unreadCount } from '@/utils/notification-badge'
 import { toast } from '@/utils/toast'
 
 const route = useRoute()
@@ -92,6 +95,7 @@ const navItems = computed(() => [
   { to: PUBLISH_ROUTE, label: MESSAGES.NAV_PUBLISH },
   { to: MY_ITEMS_ROUTE, label: MESSAGES.HALL_MY_ITEMS },
   { to: MY_CLAIMS_ROUTE, label: MESSAGES.HALL_MY_CLAIMS },
+  { to: LOST_REPORTS_ROUTE, label: MESSAGES.LOST_REPORTS_NAV },
 ])
 
 function isActive(to: string): boolean {
@@ -109,6 +113,7 @@ async function onLogout(): Promise<void> {
     // 服务端不可达不阻塞退出，本地会话照清
   } finally {
     clearSession()
+    resetUnread()
     loggingOut.value = false
   }
 
@@ -117,6 +122,10 @@ async function onLogout(): Promise<void> {
     void router.replace(HALL_ROUTE)
   }
 }
+
+// 进入前台壳与切换页面时拉取未读数；通知页标已读后会回写共享计数，这里不重复覆盖
+onMounted(() => { void refreshUnread() })
+watch(() => route.path, () => { if (logged.value) void refreshUnread() })
 </script>
 
 <style scoped>
@@ -222,6 +231,24 @@ async function onLogout(): Promise<void> {
 
 .app-header__bell:hover {
   background: var(--lf-color-primary-soft);
+}
+
+.app-header__bell-badge {
+  position: absolute;
+  top: 4px;
+  right: 2px;
+  min-width: 16px;
+  padding: 0 4px;
+  border-radius: 10px;
+  background: var(--lf-color-primary);
+  color: #fff;
+  font-size: 11px;
+  line-height: 16px;
+  text-align: center;
+}
+
+.app-header__bell {
+  position: relative;
 }
 
 .app-header__nick {

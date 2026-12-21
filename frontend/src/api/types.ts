@@ -10,6 +10,7 @@ import type { AppointmentStatus, ClaimStatus, ItemStatus } from '@/constants/sta
 import type {
   HandoverAbnormalReason,
   ItemCloseReason,
+  LostReportStatus,
   ReportHandleAction,
   ReportType,
   UserRole,
@@ -40,12 +41,31 @@ export interface PageResult<T> {
   size: number
 }
 
+/** 地图楼栋分组（GET /map/items 聚合项）：坐标来自 shared/locations.json，count 为该楼栋可公开物品数 */
+export interface MapLocationGroup {
+  code: string
+  name: string
+  zone: string | null
+  x: number | null
+  y: number | null
+  count: number
+  items: ItemSummary[]
+}
+
+/** 地图聚合响应：locations 为有坐标的预置楼栋；other 为未归入楼栋的兜底分组（可能为空） */
+export interface CampusMapResult {
+  locations: MapLocationGroup[]
+  other: MapLocationGroup | null
+}
+
 export interface Notice {
   id: number
   itemId: number | null
   itemTitle: string | null
   userId: number
   notifyType: string
+  /** 关联预约 id（MEETING_SOON 等交接提醒携带）；无关联预约为空 */
+  appointmentId?: number | null
   content: string
   isRead: boolean
   createdAt: string
@@ -53,6 +73,31 @@ export interface Notice {
 
 export interface NotificationPage extends PageResult<Notice> {
   unreadCount: number
+}
+
+/** 寻物提醒（我的寻物提醒，03-api §3.7）：订阅命中达标物品后推送 MATCH_FOUND */
+export interface LostReport {
+  id: number
+  category: string | null
+  locationCode: string | null
+  /** 关键词，后端以空格拼接存储；前端展示时再拆分回输入框 */
+  keywords: string | null
+  lostDate: string | null
+  status: LostReportStatus
+  createdAt: string
+  updatedAt: string
+}
+
+/** 订阅新建/编辑入参；分类与关键词至少填一项（后端兜底校验） */
+export interface LostReportPayload {
+  category?: string | null
+  locationCode?: string | null
+  keywords?: string | null
+  lostDate?: string | null
+}
+
+export interface LostReportQuery extends PageQuery {
+  status?: LostReportStatus
 }
 
 /** 当前登录用户（只展示昵称，不收集真实姓名） */
@@ -97,6 +142,10 @@ export interface ItemSummary {
   title: string
   category: string
   pickupPlace: string
+  /** 楼栋编码（shared/locations.json）；旧数据可能为空，展示回退 pickupPlace 文本 */
+  locationCode?: string | null
+  /** 楼栋中文名，随 locationCode 带出 */
+  locationName?: string | null
   /** YYYY-MM-DD，不参与时区换算 */
   pickupDate: string
   itemStatus: ItemStatus
@@ -159,10 +208,12 @@ export interface ItemDetail extends ItemSummary {
   publisherName?: string
 }
 
-/** 大厅列表查询：只允许 category / keyword / pickupDateFrom / pickupDateTo */
+/** 大厅列表查询：category / keyword / location / pickupDateFrom / pickupDateTo 组合，条件为「与」 */
 export interface ItemListQuery extends PageQuery {
   category?: string
   keyword?: string
+  /** 楼栋编码（shared/locations.json 的 code）；不传表示不按地点筛选 */
+  location?: string
   itemStatus?: string
   pickupDateFrom?: string
   pickupDateTo?: string
@@ -368,6 +419,8 @@ export interface CreateItemPayload {
   title: string
   category: string
   pickupPlace: string
+  /** 楼栋编码；未传时服务端按 pickupPlace 文本推断回填 */
+  locationCode?: string
   pickupDate: string
   description: string
   /** 隐藏核验信息，仅发布者与管理员可见 */
@@ -403,6 +456,8 @@ export interface ItemFormFields {
   title: string
   category: string
   pickupPlace: string
+  /** 楼栋编码；详细位置补充文本仍落在 pickupPlace */
+  locationCode: string
   pickupDate: string
   description: string
   hiddenFeature: string

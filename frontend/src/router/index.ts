@@ -77,6 +77,13 @@ const routes: RouteRecordRaw[] = [
     meta: { title: '我的认领申请', requiresAuth: true },
   },
   {
+    // 我的寻物提醒（订阅）：LF-080
+    path: '/my/lost-reports',
+    name: 'lost-reports',
+    component: () => import('@/pages/lost-reports/index.vue'),
+    meta: { title: '寻物提醒', requiresAuth: true },
+  },
+  {
     path: '/appointments/:id',
     name: 'appointment',
     component: () => import('@/pages/appointment/index.vue'),

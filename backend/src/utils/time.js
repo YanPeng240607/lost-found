@@ -4,7 +4,7 @@ const offsetMs = (Number(COLLEGE_TIMEZONE.slice(1, 3)) * 60 + Number(COLLEGE_TIM
   (COLLEGE_TIMEZONE.startsWith('-') ? -1 : 1) * 60_000;
 
 const nowIso = () => new Date().toISOString();
-const addMinutesIso = (minutes) => new Date(Date.now() + minutes * 60_000).toISOString();
+const addMinutesIso = (minutes, now = nowIso()) => new Date(Date.parse(now) + minutes * 60_000).toISOString();
 const addHoursIso = (hours) => addMinutesIso(hours * 60);
 const isPast = (iso) => Boolean(iso) && Date.parse(iso) <= Date.now();
 

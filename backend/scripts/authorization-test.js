@@ -20,7 +20,9 @@ const student = [
   'POST /claims/:id/reject', 'POST /claims/:id/appeal', 'POST /claims/:id/cancel',
   'POST /appointments/:id/accept', 'POST /appointments/:id/reschedule', 'POST /appointments/:id/cancel',
   'POST /appointments/:id/abandon', 'POST /handovers/:id/start', 'POST /handovers/:id/code',
-  'POST /handovers/redeem', 'POST /reports', 'POST /reports/:id/statement'
+  'POST /handovers/redeem', 'POST /reports', 'POST /reports/:id/statement',
+  'POST /lost-reports', 'PATCH /lost-reports/:id', 'POST /lost-reports/:id/close',
+  'DELETE /lost-reports/:id', 'POST /lost-reports/:id/reopen'
 ];
 const manager = [
   'POST /admin/items/:id/approve', 'POST /admin/items/:id/send-back', 'POST /admin/items/:id/takedown',
@@ -31,6 +33,7 @@ const adminReads = [
   'GET /admin/items', 'GET /admin/items/:id', 'GET /admin/items/:id/logs', 'GET /admin/claims',
   'GET /admin/reports', 'GET /admin/logs', 'GET /admin/users'
 ];
+const studentReads = ['GET /lost-reports', 'GET /lost-reports/:id'];
 
 function declaredRoutes() {
   // 项目使用 Express 4。只用路由定义核对清单覆盖率，实际鉴权结果来自下方的 HTTP 响应。
@@ -41,7 +44,7 @@ function declaredRoutes() {
     for (const { route } of require(path.join(folder, file)).stack) {
       if (!route) continue;
       for (const method of Object.keys(route.methods)) {
-        if (method === 'get' && prefix !== '/admin') continue;
+        if (method === 'get' && !['/admin', '/lost-reports'].includes(prefix)) continue;
         routes.push(method.toUpperCase() + ' ' + prefix + (route.path === '/' ? '' : route.path));
       }
     }
@@ -50,9 +53,9 @@ function declaredRoutes() {
 }
 let server;
 async function main() {
-  section('写接口与后台读取清单');
-  const expected = [...publicWrites, ...signedIn, ...student, ...manager, ...adminReads].sort();
-  check('35 个写接口和 7 个后台读取接口与独立权限清单一致',
+  section('写接口与受限读取清单');
+  const expected = [...publicWrites, ...signedIn, ...student, ...manager, ...adminReads, ...studentReads].sort();
+  check('写接口、后台读取与寻物订阅读取均列入独立权限清单',
     JSON.stringify(expected) === JSON.stringify(declaredRoutes().sort()));
   await seed();
   server = createApp().listen(0, '127.0.0.1');
@@ -64,7 +67,7 @@ async function main() {
   const before = changes();
   for (const [title, routes, other] of [
     ['需登录', signedIn, null],
-    ['仅学生', student, admin],
+    ['仅学生', [...student, ...studentReads], admin],
     ['仅管理员写入', manager, publisher],
     ['仅管理员读取', adminReads, publisher]
   ]) {

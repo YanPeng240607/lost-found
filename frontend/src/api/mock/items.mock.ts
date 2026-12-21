@@ -16,12 +16,14 @@ import type {
   CloseItemPayload,
   ItemDetail,
   ItemSummary,
+  MapLocationGroup,
   MyItemSummary,
   PageResult,
 } from '@/api/types'
 import { ClaimStatus, ITEM_STATUS_VISIBLE_IN_HALL, ItemStatus } from '@/constants/status'
 import { ErrorCode } from '@/constants/error-code'
 import { CLOSE_NOTE_MAX, PAGE_SIZE_DEFAULT, PAGE_SIZE_MAX } from '@/constants/config'
+import { getLocationByCode, OTHER_LOCATION_CODE, resolveLocationCode } from '@/constants/locations'
 import {
   ITEM_CLOSE_REASON_LABEL,
   ITEM_CLOSE_REASON_OPTIONS,
@@ -413,15 +415,21 @@ const seeds: SeedItem[] = [
   },
 ]
 
-/** 补齐未在种子里写的字段，避免每处重复 */
-const items: ItemDetail[] = seeds.map((seed) => ({
-  custodyConfirmed: true,
-  publisherDeclaredReturned: false,
-  sendBackReason: null,
-  closeReason: null,
-  images: seed.coverImageUrl ? [seed.coverImageUrl] : [],
-  ...seed,
-}))
+/** 补齐未在种子里写的字段，避免每处重复；旧文本地点按名称/别名反查楼栋编码 */
+const items: ItemDetail[] = seeds.map((seed) => {
+  const locationCode = seed.locationCode ?? resolveLocationCode(seed.pickupPlace)
+  const locationName = locationCode ? (getLocationByCode(locationCode)?.name ?? null) : null
+  return {
+    custodyConfirmed: true,
+    publisherDeclaredReturned: false,
+    sendBackReason: null,
+    closeReason: null,
+    images: seed.coverImageUrl ? [seed.coverImageUrl] : [],
+    ...seed,
+    locationCode,
+    locationName,
+  }
+})
 
 /**
  * 物品状态覆盖层：种子太长，不整体落盘，只把接口改过的状态记下来。
@@ -511,8 +519,32 @@ for (const item of items) {
 
 /** 列表卡片只带公开字段，避免把隐藏核验信息带到大厅 */
 function toSummary(item: ItemDetail): ItemSummary {
-  const { id, title, category, pickupPlace, pickupDate, itemStatus, coverImageUrl, description, createdAt } = item
-  return { id, title, category, pickupPlace, pickupDate, itemStatus, coverImageUrl, description, createdAt }
+  const {
+    id,
+    title,
+    category,
+    pickupPlace,
+    locationCode,
+    locationName,
+    pickupDate,
+    itemStatus,
+    coverImageUrl,
+    description,
+    createdAt,
+  } = item
+  return {
+    id,
+    title,
+    category,
+    pickupPlace,
+    locationCode,
+    locationName,
+    pickupDate,
+    itemStatus,
+    coverImageUrl,
+    description,
+    createdAt,
+  }
 }
 
 /** 我的发布行：在摘要基础上补本人可见的退回原因与交接单入口 */
@@ -592,24 +624,38 @@ function isHallVisible(status: ItemStatus): boolean {
   return ITEM_STATUS_VISIBLE_IN_HALL.includes(status)
 }
 
-function listItems(ctx: { query: Record<string, string> }) {
+/** 大厅可见且命中筛选条件的明细（列表与地图聚合共用同一套筛选口径） */
+function visibleFiltered(ctx: { query: Record<string, string> }): ItemDetail[] {
   const category = readString(ctx.query.category)
   const keyword = readString(ctx.query.keyword)
+  const location = readString(ctx.query.location)
   const itemStatus = readString(ctx.query.itemStatus)
   const pickupDateFrom = readString(ctx.query.pickupDateFrom)
   const pickupDateTo = readString(ctx.query.pickupDateTo)
 
-  const filtered = items
+  return items
     .filter((item) => isHallVisible(item.itemStatus))
     .filter((item) => {
       if (category && item.category !== category) return false
       if (keyword && !`${item.title}${item.description}`.includes(keyword)) return false
+      if (location) {
+        if (location === OTHER_LOCATION_CODE) {
+          // 选「其他」：只落未归入任何预置楼栋的物品；已归入具体楼栋的不出现
+          if (item.locationCode && item.locationCode !== OTHER_LOCATION_CODE) return false
+        } else if (item.locationCode !== location) {
+          return false
+        }
+      }
       if (itemStatus && item.itemStatus !== itemStatus) return false
       if (pickupDateFrom && item.pickupDate < pickupDateFrom) return false
       if (pickupDateTo && item.pickupDate > pickupDateTo) return false
       return true
     })
     .sort((a, b) => (a.pickupDate === b.pickupDate ? b.id - a.id : b.pickupDate.localeCompare(a.pickupDate)))
+}
+
+function listItems(ctx: { query: Record<string, string> }) {
+  const filtered = visibleFiltered(ctx)
 
   const page = parsePositiveInt(ctx.query.page, 1)
   const size = Math.min(parsePositiveInt(ctx.query.size, PAGE_SIZE_DEFAULT), PAGE_SIZE_MAX)
@@ -622,6 +668,35 @@ function listItems(ctx: { query: Record<string, string> }) {
     size,
   }
   return ok(result)
+}
+
+/** 地图聚合：按楼栋分组返回物品与数量，坐标来自楼栋字典（对齐后端 GET /map/items） */
+function listMapItems(ctx: { query: Record<string, string> }) {
+  const byCode = new Map<string, MapLocationGroup>()
+  const otherItems: ItemSummary[] = []
+
+  for (const detail of visibleFiltered(ctx)) {
+    const summary = toSummary(detail)
+    const code = summary.locationCode
+    const loc = code ? getLocationByCode(code) : undefined
+    if (!code || code === OTHER_LOCATION_CODE || !loc) {
+      otherItems.push(summary)
+      continue
+    }
+    let group = byCode.get(code)
+    if (!group) {
+      group = { code: loc.code, name: loc.name, zone: loc.zone, x: loc.x, y: loc.y, count: 0, items: [] }
+      byCode.set(code, group)
+    }
+    group.items.push(summary)
+    group.count += 1
+  }
+
+  const other = otherItems.length
+    ? { code: OTHER_LOCATION_CODE, name: '其他', zone: null, x: null, y: null, count: otherItems.length, items: otherItems }
+    : null
+
+  return ok({ locations: [...byCode.values()], other })
 }
 
 /**
@@ -809,6 +884,10 @@ function updateItem(ctx: { params: Record<string, string>; body?: unknown }) {
   if (typeof payload.title === 'string') item.title = payload.title
   if (typeof payload.category === 'string') item.category = payload.category
   if (typeof payload.pickupPlace === 'string') item.pickupPlace = payload.pickupPlace
+  if (typeof payload.locationCode === 'string') {
+    item.locationCode = payload.locationCode || null
+    item.locationName = payload.locationCode ? (getLocationByCode(payload.locationCode)?.name ?? null) : null
+  }
   if (typeof payload.pickupDate === 'string') item.pickupDate = payload.pickupDate
   if (typeof payload.description === 'string') item.description = payload.description
   if (typeof payload.hiddenFeature === 'string') item.hiddenFeature = payload.hiddenFeature
@@ -954,6 +1033,13 @@ export const itemMockRoutes: MockRoute[] = [
   {
     module: 'items',
     method: 'GET',
+    path: '/map/items',
+    description: '校园地图聚合：GET /api/v1/map/items（按楼栋分组物品与数量）',
+    handler: listMapItems,
+  },
+  {
+    module: 'items',
+    method: 'GET',
     path: '/items/mine',
     description: '我的发布：GET /api/v1/items/mine（仅本人，含未进大厅的状态）',
     handler: listMyItems,
@@ -974,11 +1060,14 @@ export const itemMockRoutes: MockRoute[] = [
       // 只演示写接口如何返回；必填校验、涂抹确认校验由后端负责
       const payload = (ctx.body ?? {}) as Partial<ItemSummary & { hiddenFeature?: string }>
       const owner = getSession()?.user.id ?? 1001
+      const createdCode = payload.locationCode || resolveLocationCode(payload.pickupPlace)
       const created: ItemDetail = {
         id: Math.max(...items.map((item) => item.id)) + 1,
         title: payload.title ?? '待填写标题',
         category: payload.category ?? '其他',
         pickupPlace: payload.pickupPlace ?? '待填写',
+        locationCode: createdCode,
+        locationName: createdCode ? (getLocationByCode(createdCode)?.name ?? null) : null,
         pickupDate: payload.pickupDate ?? new Date().toISOString().slice(0, 10),
         itemStatus: ItemStatus.PENDING_AUDIT,
         coverImageUrl: null,

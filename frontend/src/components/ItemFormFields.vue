@@ -49,6 +49,25 @@
 
       <label class="item-form__row">
         <span class="item-form__label">{{ MESSAGES.FIELD_PLACE }}</span>
+        <select
+          class="item-form__input"
+          :disabled="locked"
+          data-field="locationCode"
+          :value="draft.locationCode"
+          @change="patch({ locationCode: ($event.target as HTMLSelectElement).value })"
+        >
+          <option value="">{{ MESSAGES.SELECT_PLACEHOLDER }}</option>
+          <optgroup v-for="group in LOCATION_GROUPS" :key="group.zone" :label="group.label">
+            <option v-for="option in group.children" :key="option.code" :value="option.code">
+              {{ option.name }}
+            </option>
+          </optgroup>
+          <option :value="OTHER_LOCATION_CODE">{{ OTHER_LOCATION.name }}</option>
+        </select>
+      </label>
+
+      <label class="item-form__row">
+        <span class="item-form__label">{{ MESSAGES.FIELD_PLACE_DETAIL }}</span>
         <input
           class="item-form__input"
           :disabled="locked"
@@ -127,6 +146,11 @@
 import { ref, watch } from 'vue'
 import type { ItemFormFields } from '@/api/types'
 import { ITEM_CATEGORIES } from '@/constants/categories'
+import {
+  LOCATION_GROUPS,
+  OTHER_LOCATION,
+  OTHER_LOCATION_CODE,
+} from '@/constants/locations'
 import { MESSAGES, formatCharCount } from '@/constants/messages'
 import { ITEM_FIELD_LIMITS } from '@/utils/item-form'
 import { getTodayDate } from '@/utils/time'

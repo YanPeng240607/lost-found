@@ -89,7 +89,7 @@ async function main() {
     ['AVAILABLE','CLAIMING','PENDING_HANDOVER'].includes(r.itemStatus)));
   check('公开列表逐字段白名单',
     hall.list.every((r) => Object.keys(r).sort().join(',') ===
-      'category,coverImageUrl,createdAt,description,id,itemStatus,pickupDate,pickupPlace,title'));
+      'category,coverImageUrl,createdAt,description,id,itemStatus,locationCode,locationName,pickupDate,pickupPlace,title'));
   check('公开封面全部是相对路径', hall.list.every((r) => r.coverImageUrl.startsWith('/uploads/items/')));
   check('搜索按地点匹配', (await visitor.get('/items?keyword=理科楼')).list[0].id === 6);
   check('搜索不匹配隐藏答案', (await visitor.get('/items?keyword=B17')).total === 0);

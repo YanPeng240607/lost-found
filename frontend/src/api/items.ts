@@ -7,6 +7,7 @@
 import { http } from '@/utils/request'
 import type { RequestOptions } from '@/utils/request'
 import type {
+  CampusMapResult,
   CloseItemPayload,
   CreateItemPayload,
   ItemDetail,
@@ -25,6 +26,14 @@ export function fetchItemList(
   options: RequestOptions = {},
 ): Promise<PageResult<ItemSummary>> {
   return http.get<PageResult<ItemSummary>>('/items', query, options)
+}
+
+/** 校园地图聚合：按楼栋分组返回可公开物品与数量，复用大厅同一套筛选条件（03-api §3.2 `/map/items`） */
+export function fetchCampusMap(
+  query: ItemListQuery = {},
+  options: RequestOptions = {},
+): Promise<CampusMapResult> {
+  return http.get<CampusMapResult>('/map/items', query, options)
 }
 
 /**

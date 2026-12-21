@@ -91,7 +91,7 @@ import { HALL_ROUTE, MY_ITEMS_ROUTE, UPLOAD_MAX_COUNT } from '@/constants/config
 import { ErrorCode } from '@/constants/error-code'
 import { MESSAGES } from '@/constants/messages'
 import { ItemStatus } from '@/constants/status'
-import { createEmptyItemFields, validateItemFields } from '@/utils/item-form'
+import { createEmptyItemFields, splitPickupPlace, validateItemFields, buildPickupPlace } from '@/utils/item-form'
 import { ApiError } from '@/utils/request'
 import { toast } from '@/utils/toast'
 
@@ -129,10 +129,12 @@ async function load(): Promise<void> {
   try {
     const item = await fetchItemDetail(itemId.value, 'publisher', { silent: true })
     detail.value = item
+    const place = splitPickupPlace(item.pickupPlace)
     fields.value = {
       title: item.title,
       category: item.category,
-      pickupPlace: item.pickupPlace,
+      pickupPlace: place.detailText,
+      locationCode: place.locationCode,
       pickupDate: item.pickupDate,
       description: item.description,
       hiddenFeature: item.hiddenFeature ?? '',
@@ -191,7 +193,8 @@ async function save(resubmit: boolean): Promise<void> {
     const payload: UpdateItemPayload = {
       title: fields.value.title.trim(),
       category: fields.value.category,
-      pickupPlace: fields.value.pickupPlace.trim(),
+      pickupPlace: buildPickupPlace(fields.value.locationCode, fields.value.pickupPlace),
+      locationCode: fields.value.locationCode || undefined,
       pickupDate: fields.value.pickupDate,
       description: fields.value.description.trim(),
       hiddenFeature: fields.value.hiddenFeature.trim(),
