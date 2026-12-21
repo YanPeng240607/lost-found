@@ -14,6 +14,7 @@ const { moveItem, moveClaim } = require('./state-machine');
 const { contentHash, finishItem } = require('./items.service');
 const { publicUser } = require('./auth.service');
 const { notifyUser } = require('./notifications.service');
+const { notifyForApprovedItem } = require('./matching.service');
 const { record } = require('./operation-log.service');
 const { nowIso } = require('../utils/time');
 const { ensure, idOf, valid, allowed, reason, text } = require('../utils/validate');
@@ -64,7 +65,9 @@ function audit(actor, id, body, approve) {
     });
     notifyUser(item.publisherId, { itemId: id, type: target,
       content: approve ? '你的发布已通过审核，可在失物大厅查看。' : '发布已退回。' + note });
-    return adminItem(getItem(id));
+    const updated = getItem(id);
+    if (approve) notifyForApprovedItem(updated);
+    return adminItem(updated);
   });
 }
 const approveItem = (actor, id) => audit(actor, id, {}, true);

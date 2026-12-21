@@ -4,7 +4,8 @@
   口径：
   - 登录后从顶栏响铃进入，只看本人收到的认领、预约交接、物品处理通知；
   - 未读消息可单条标已读，也可一键全部已读；
-  - 关联物品仍可点标题回到物品详情。
+  - MEETING_SOON 交接提醒显示时间与地点，点击直达预约页；MATCH_FOUND 与其余有关联物品的通知直达物品详情；
+  - 点击直达前先静默标为已读，顶栏未读计数同步刷新。
 -->
 <template>
   <main class="page messages" data-page="messages">
@@ -38,9 +39,32 @@
       </div>
 
       <ul class="messages__list">
-        <li v-for="notice in list" :key="notice.id" class="messages__card" :class="{ 'is-unread': !notice.isRead }">
+        <li
+          v-for="notice in list"
+          :key="notice.id"
+          class="messages__card"
+          :class="{
+            'is-unread': !notice.isRead,
+            'messages__card--meeting': isMeetingSoon(notice),
+            'messages__card--match': isMatchFound(notice),
+          }"
+        >
           <div class="messages__row">
-            <RouterLink v-if="notice.itemId" class="messages__item-title" :to="`/items/${notice.itemId}`">
+            <span
+              class="messages__type-tag"
+              :class="{
+                'messages__type-tag--meeting': isMeetingSoon(notice),
+                'messages__type-tag--match': isMatchFound(notice),
+              }"
+            >
+              {{ noticeTypeLabel(notice) }}
+            </span>
+            <RouterLink
+              v-if="noticeLink(notice)"
+              class="messages__item-title"
+              :to="noticeLink(notice)!"
+              @click.prevent="onOpen(notice)"
+            >
               {{ notice.itemTitle || MESSAGES.NOTICE_TITLE }}
             </RouterLink>
             <strong v-else class="messages__item-title">{{ notice.itemTitle || MESSAGES.NOTICE_TITLE }}</strong>
@@ -72,20 +96,31 @@
 
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import { RouterLink } from 'vue-router'
+import { RouterLink, useRouter } from 'vue-router'
 import { fetchNotifications, readAllNotifications, readNotification } from '@/api/notifications'
 import type { Notice } from '@/api/types'
 import { HALL_ROUTE, PAGE_SIZE_DEFAULT } from '@/constants/config'
 import { formatPageInfo, MESSAGES } from '@/constants/messages'
 import { ApiError } from '@/utils/request'
 import { formatDateTime } from '@/utils/time'
+import { isMatchFound, isMeetingSoon, noticeLink, noticeTypeLabel } from '@/utils/notification'
+import { syncUnread } from '@/utils/notification-badge'
 
+const router = useRouter()
 const loading = ref(false)
 const errorText = ref('')
 const list = ref<Notice[]>([])
 const page = ref(1)
 const pages = ref(1)
 const unread = ref(0)
+
+function applyResult(result: { list: Notice[]; total: number; page: number; size: number; unreadCount: number }): void {
+  list.value = result.list
+  page.value = result.page
+  pages.value = Math.max(1, Math.ceil(result.total / result.size))
+  unread.value = result.unreadCount
+  syncUnread(result.unreadCount)
+}
 
 async function load(target: number = page.value): Promise<void> {
   if (loading.value) return
@@ -94,15 +129,21 @@ async function load(target: number = page.value): Promise<void> {
 
   try {
     const result = await fetchNotifications(target, PAGE_SIZE_DEFAULT)
-    list.value = result.list
-    page.value = result.page
-    pages.value = Math.max(1, Math.ceil(result.total / result.size))
-    unread.value = result.unreadCount
+    applyResult(result)
   } catch (error) {
     errorText.value = error instanceof ApiError ? error.message : MESSAGES.UNKNOWN_ERROR
   } finally {
     loading.value = false
   }
+}
+
+/** 静默标单条已读并本地回写，返回更新后的未读数 */
+async function markOneLocal(notice: Notice): Promise<void> {
+  if (notice.isRead) return
+  await readNotification(notice.id)
+  notice.isRead = true
+  unread.value = Math.max(0, unread.value - 1)
+  syncUnread(unread.value)
 }
 
 async function mark(id: number | 'all'): Promise<void> {
@@ -115,19 +156,24 @@ async function mark(id: number | 'all'): Promise<void> {
       await readAllNotifications()
       list.value = list.value.map((notice) => ({ ...notice, isRead: true }))
       unread.value = 0
+      syncUnread(0)
     } else {
-      await readNotification(id)
       const notice = list.value.find((item) => item.id === id)
-      if (notice && !notice.isRead) {
-        notice.isRead = true
-        unread.value = Math.max(0, unread.value - 1)
-      }
+      if (notice) await markOneLocal(notice)
     }
   } catch (error) {
     errorText.value = error instanceof ApiError ? error.message : MESSAGES.UNKNOWN_ERROR
   } finally {
     loading.value = false
   }
+}
+
+/** 点击通知：先标已读，再跳转到对应预约/物品详情页 */
+async function onOpen(notice: Notice): Promise<void> {
+  const link = noticeLink(notice)
+  if (!link) return
+  if (!notice.isRead) await markOneLocal(notice)
+  void router.push(link)
 }
 
 onMounted(() => { void load(1) })
@@ -216,12 +262,47 @@ onMounted(() => { void load(1) })
   background: var(--lf-color-primary-soft);
 }
 
+/* 交接提醒：醒目标记，与普通通知区分 */
+.messages__card--meeting {
+  border-color: var(--lf-color-primary);
+  background: color-mix(in srgb, var(--lf-color-primary-soft) 55%, var(--lf-color-surface));
+}
+
+/* 匹配到失物：淡色高亮，直达物品详情 */
+.messages__card--match {
+  border-color: var(--lf-color-primary-soft);
+  background: var(--lf-color-primary-soft);
+}
+
 .messages__row {
   display: flex;
   flex-wrap: wrap;
   gap: var(--lf-spacing-sm);
   align-items: center;
   justify-content: space-between;
+}
+
+.messages__type-tag {
+  flex: none;
+  padding: 2px 10px;
+  border-radius: var(--lf-radius-sm);
+  background: var(--lf-color-surface);
+  border: 1px solid var(--lf-color-border);
+  color: var(--lf-color-text-secondary);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.messages__type-tag--meeting {
+  border-color: var(--lf-color-primary);
+  background: var(--lf-color-primary);
+  color: #fff;
+}
+
+.messages__type-tag--match {
+  border-color: var(--lf-color-primary-soft);
+  background: var(--lf-color-primary-soft);
+  color: var(--lf-color-primary);
 }
 
 .messages__item-title {
@@ -231,9 +312,14 @@ onMounted(() => { void load(1) })
   text-decoration: none;
 }
 
+.messages__item-title:hover {
+  color: var(--lf-color-primary);
+}
+
 .messages__time {
   color: var(--lf-color-text-muted);
   font-size: 14px;
+  margin-left: auto;
 }
 
 .messages__content {

@@ -59,6 +59,17 @@ const SEED_NOTICES: Record<number, Notice[]> = {
       createdAt: '2026-12-19T14:32:57+08:00',
     },
     {
+      id: 203,
+      userId: 1003,
+      itemId: 3,
+      appointmentId: 12,
+      itemTitle: '综合楼捡到棕色帆布托特包',
+      notifyType: 'MEETING_SOON',
+      content: '「综合楼捡到棕色帆布托特包」即将交接。时间：2026-12-19 15:30，地点：综合楼一楼大厅。',
+      isRead: false,
+      createdAt: '2026-12-19T15:01:10+08:00',
+    },
+    {
       id: 202,
       userId: 1003,
       itemId: 3,

@@ -15,7 +15,8 @@
     "db:check": "node ../database/checks/constraints-selfcheck.js",
     "smoke": "node scripts/smoke-test.js",
     "roles": "node scripts/authorization-test.js",
-    "test": "npm run db:check && npm run smoke && npm run roles && npm run race",
+    "test": "npm run db:check && npm run smoke && npm run roles && npm run race && npm run test:v2",
+    "test:v2": "node scripts/v2-selfcheck.js",
     "demo": "npm run seed && npm start",
     "seed:reset": "node ../database/seed/seed.js --reset",
     "race": "node scripts/concurrency-test.js"

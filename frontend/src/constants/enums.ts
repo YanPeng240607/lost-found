@@ -166,3 +166,36 @@ export const REPORT_HANDLE_ACTIONS_BY_TYPE: Readonly<
     ReportHandleAction.RESTRICT_ACCOUNT,
   ],
 }
+
+/**
+ * 寻物订阅状态（03-api §3.7 / 04-status §7）。
+ * ACTIVE 参与匹配推送；CLOSED 不参与，可重新开启（受有效订阅上限约束）。
+ */
+export enum LostReportStatus {
+  ACTIVE = 'ACTIVE',
+  CLOSED = 'CLOSED',
+}
+
+export const LOST_REPORT_STATUS_LABEL: Record<LostReportStatus, string> = {
+  [LostReportStatus.ACTIVE]: '生效中',
+  [LostReportStatus.CLOSED]: '已关闭',
+}
+
+/**
+ * 站内通知类型（03-api §3.8 / 04-status §7）。
+ * 存储与接口用英文枚举，页面负责翻译；一期遗留类型不在此枚举内，按兜底文案处理。
+ */
+export enum NoticeType {
+  /** 交接前 30 分钟提醒：向预约双方推送时间与地点 */
+  MEETING_SOON = 'MEETING_SOON',
+  /** 智能匹配命中：失主订阅与新上架物品达标，直达物品详情 */
+  MATCH_FOUND = 'MATCH_FOUND',
+}
+
+export const NOTICE_TYPE_LABEL: Record<NoticeType, string> = {
+  [NoticeType.MEETING_SOON]: '交接提醒',
+  [NoticeType.MATCH_FOUND]: '匹配到失物',
+}
+
+/** 一期遗留类型的兜底标签：未登记类型统一按「站内消息」展示，避免空白徽标 */
+export const NOTICE_TYPE_FALLBACK_LABEL = '站内消息'

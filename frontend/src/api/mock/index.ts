@@ -22,6 +22,7 @@ import { handoverMockRoutes } from './handovers.mock'
 import { reportMockRoutes } from './reports.mock'
 import { adminMockRoutes } from './admin.mock'
 import { notificationMockRoutes } from './notifications.mock'
+import { lostReportMockRoutes } from './lost-reports.mock'
 
 export type HttpMethod = 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE'
 
@@ -72,6 +73,7 @@ const mockRoutes: MockRoute[] = [
   ...reportMockRoutes,
   ...adminMockRoutes,
   ...notificationMockRoutes,
+  ...lostReportMockRoutes,
 ]
 
 interface CompiledPath {

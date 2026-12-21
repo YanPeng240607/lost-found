@@ -66,6 +66,11 @@
 | `CLOSE_NOTE_MAX` | 100 | 关闭发布的补充说明上限（选「其他」时必填） | §5.1.10 要求写原因，长度未裁定 |
 | `ADMIN_PAGE_SIZE` | 10 | 后台列表每页条数 | 需求未规定；一屏要同时看隐藏核验信息与操作按钮，故比大厅少 |
 | `ADMIN_REASON_MAX` | 100 | 后台动作说明上限（退回 / 下架 / 异常关闭 / 处理举报共用） | §5.2 要求给出原因，长度未裁定 |
+| `APPOINTMENT_PRE_REMIND_MINUTES` | 30 | 交接前提醒的提前量（分钟） | §5.2：已生效预约开始前该分钟数内提醒双方；取值 LF-071/LF-077 确定 |
+| `LOST_REPORT_ACTIVE_LIMIT_PER_USER` | 5 | 单个学生有效（`ACTIVE`）寻物订阅上限 | §6.3：超出拒绝创建/重开；`CLOSED` 不计入 |
+| `LOST_REPORT_KEYWORD_MAX_COUNT` | 5 | 单条订阅去重后关键词个数上限 | §6.2：关键词切分后计数 |
+| `LOST_REPORT_KEYWORD_MAX_LENGTH` | 20 | 单个关键词归一化后长度上限 | §6.2：按归一化后字符计 |
+| `MATCH_SCORE_THRESHOLD` | 60 | 智能匹配触发阈值（含），总分 ≥ 阈值才发 `MATCH_FOUND` | §4.1：打分权重与边界见《智能匹配规则口径》 |
 
 前后端共同使用的暂定值统一维护在 [shared/limits.json](../../shared/limits.json)。页面专用值见 [前端配置](../../frontend/src/constants/config.ts)，服务端去重窗口和提醒频率见 [后端配置](../../backend/src/config/app.config.js)。
 

@@ -47,7 +47,7 @@
 
 | 方法 | 路径 | 说明 | 校验 |
 | --- | --- | --- | --- |
-| GET | `/items` | 大厅列表，仅返回 `AVAILABLE` 等公开状态 | 只返回公开字段 |
+| GET | `/items` | 大厅列表，仅返回 `AVAILABLE` 等公开状态；支持 `category`、`keyword`、`location`、`pickupDateFrom/To` 与分页组合筛选，条件之间为「与」关系 | 只返回公开字段 |
 | GET | `/items/mine` | 我的发布：本人发布的全部状态，含待审核、已退回、已关闭 | 登录 + 仅本人；`itemStatus` 可传逗号分隔多状态；按 `createdAt` 倒序，分页 |
 | GET | `/items/:id` | 详情；发布者/管理员额外返回隐藏核验信息 | 按角色裁剪字段 |
 | POST | `/items` | 提交拾物信息，进入 `PENDING_AUDIT` | 登录 + 必填项 + 涂抹确认 |
@@ -57,6 +57,13 @@
 | POST | `/items/:id/images` | 上传**处理后的**图片 | 拒绝原图标记、大小与数量按配置 |
 
 大厅不返回：隐藏核验信息、申请材料、预约时间地点（《规格》§5.1.2）。
+
+**地点筛选与楼栋编码（LF-071/LF-072）**
+
+- 楼栋字典唯一来源为 `shared/locations.json`（27 个预置地点 + `OTHER` 兜底），编码 `code`、中文名 `name`、分区 `zone`、别名 `aliases`、SVG 坐标 `x/y` 均以该文件为准；前端、后端、迁移回填与测试数据不得另写一份清单。
+- `GET /items` 查询参数 `location` 为楼栋 `code`：不传或为空表示不按地点筛选；传入字典中不存在的编码返回 `10001`，不静默返回全部。`OTHER` 物品在按具体楼栋筛选时不出现，不选地点时照常展示。
+- 发布（`POST /items`）与退回修改（`PATCH /items/:id`）接受 `locationCode`；取值必须是字典 `code` 或 `OTHER`，非法编码返回 `10001`。未传时服务端按 `pickupPlace` 文本推断回填，保证旧客户端仍可发布。
+- 大厅列表与公开详情在公开摘要之外返回 `locationCode` 与 `locationName`（楼栋中文名），属公开信息；不新增任何私有字段。`pickupPlace` 继续保存并展示地点文本（可含楼栋名与详细位置），长度仍受 `ITEM_PLACE_MAX = 30` 约束。
 
 **我的发布（LF-052 补，D1）：** `GET /items/mine` 只列 `publisher_id = 当前登录人` 的物品，与大厅的差别是**不按状态裁剪**——待审核、已退回、已关闭都要让发布者自己看得见，否则「我发布的东西去哪了」无从回答。返回在公开摘要之外多三个字段，且都只对本人返回：
 
@@ -286,7 +293,81 @@
 | GET | `/notifications` | 仅本人，支持 `unreadOnly=true` 和分页，附 `unreadCount` |
 | POST | `/notifications/:id/read`、`/notifications/read-all` | 标记本人一条或全部已读 |
 
+通知类型 `notifyType`（枚举以 04-status.md 为准）：一期沿用 `ITEM_SUBMITTED`、`ITEM_RESUBMITTED`、`ITEM_CLOSED`、`REPLY_EXPIRED`、`MEETING_OVERDUE` 等；二期新增两类：
+
+| 类型 | 触发 | 内容与跳转 |
+| --- | --- | --- |
+| `MEETING_SOON` | 已生效（`CONFIRMED`）预约开始前 `APPOINTMENT_PRE_REMIND_MINUTES` 分钟内，向发布者与认领人各发一次 | 含物品名称、`+08:00` 交接开始时间与交接地点；点击直达对应预约/交接详情并标记已读；只发双方，不进公开接口 |
+| `MATCH_FOUND` | 寻物订阅与新上架物品规则匹配达标（阈值 `MATCH_SCORE_THRESHOLD`），审核事务内发送 | `itemId` 为匹配物品；含物品名称、类别与公开拾得地点，不含隐藏核验信息、发布者身份或申请材料；点击直达物品详情并标记已读 |
+
 管理员取证可见异常另一方的 `peerName`、`statement` 与 `statementAt`。站内消息不附申请材料和交接码。接口的操作角色与验收证据见 [服务端检查说明](../delivery/服务端权限与状态校验说明.md)。
+
+### 3.8 寻物订阅（LF-071/LF-078/LF-080）
+
+> 订阅只对订阅人本人可见，不是公开的「寻物启事」列表；匹配结果只产生站内提醒，不创建认领申请、不改变物品或申请状态。打分口径与去重规则见 [智能匹配规则口径](../requirements/智能匹配规则口径.md)。
+
+| 方法 | 路径 | 说明 | 校验 |
+| --- | --- | --- | --- |
+| GET | `/lost-reports` | 本人订阅列表，分页，含 `ACTIVE` 与 `CLOSED` | 登录 + 仅本人；管理员访问返回 `20002` |
+| GET | `/lost-reports/:id` | 订阅详情 | 仅本人；非本人返回 `20003`，不存在返回 `30001` |
+| POST | `/lost-reports` | 创建订阅，默认 `ACTIVE` | 登录；`ACTIVE` 条数 < `LOST_REPORT_ACTIVE_LIMIT_PER_USER`；类别与关键词至少一项 |
+| PATCH | `/lost-reports/:id` | 编辑订阅条件 | 仅本人；编辑后仍须满足「类别与关键词至少一项」 |
+| POST | `/lost-reports/:id/close` | 关闭订阅，置 `CLOSED`（不物理删除） | 仅本人；幂等，已关闭再关闭返回成功 |
+| POST | `/lost-reports/:id/reopen` | 重新开启，置 `ACTIVE` | 仅本人；重新开启后有效订阅数不得超过上限，超限返回 `10001` |
+
+订阅字段：
+
+| 字段 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `id` | number | 系统生成 | 订阅 ID |
+| `category` | string \| null | 与 `keywords` 至少一项 | 物品类别，取值同现有类别清单（数码产品、证件卡片、生活用品、书籍资料、衣物、其他） |
+| `locationCode` | string \| null | 否 | 丢失楼栋编码，取 `shared/locations.json` 的 `code` 或 `OTHER`；为空表示不限地点 |
+| `locationName` | string \| null | 服务端回填 | 楼栋中文名，随 `locationCode` 带出 |
+| `keywords` | string[] | 与 `category` 至少一项 | 去重后 ≤ `LOST_REPORT_KEYWORD_MAX_COUNT` 个，每个归一化后 ≤ `LOST_REPORT_KEYWORD_MAX_LENGTH` 字；服务端按规则口径切分、归一化与去重 |
+| `lostDate` | string \| null | 否 | 丢失日期 `YYYY-MM-DD`，不得晚于提交当天 |
+| `status` | string | 系统写入 | `ACTIVE`（有效，参与匹配）/ `CLOSED`（已关闭，不参与匹配） |
+| `createdAt` / `updatedAt` | string | 系统写入 | UTC ISO，出参经 `localTime()` 转 `+08:00` |
+
+权限与约束：
+
+1. 未登录访问返回 `20001`；管理员访问学生订阅接口返回 `20002`；操作他人订阅返回 `20003`。
+2. 单个学生 `ACTIVE` 订阅上限取 `LOST_REPORT_ACTIVE_LIMIT_PER_USER`（暂定值 5）；超出上限的创建或重新开启返回 `10001`，提示先关闭已有订阅。`CLOSED` 订阅不计入上限。
+3. 业务记录不得物理删除（§1）；「删除」一律置 `CLOSED`。关闭不删除已发送的匹配通知与去重记录；重新开启后此前已通知过的（订阅，物品）仍不重发。
+4. 创建、编辑、重新开启订阅**不回溯**匹配已上架物品，只对之后审核通过的物品生效。
+5. 订阅响应与匹配通知中检索不到 `hiddenFeature` 等隐藏核验字段，也不返回发布者身份信息。
+
+### 3.9 校园地图聚合（LF-071/LF-082/LF-083）
+
+| 方法 | 路径 | 说明 | 校验 |
+| --- | --- | --- | --- |
+| GET | `/map/items` | 公开只读，按楼栋聚合 `AVAILABLE` 待认领物品，返回楼栋坐标、数量与精简物品列表 | 公开；不登录即可访问 |
+
+查询参数：
+
+| 参数 | 说明 |
+| --- | --- |
+| `category` | 按类别过滤，口径与大厅一致 |
+| `keyword` | 关键词过滤，口径与大厅 `keyword` 一致（契约统一用 `keyword`，不用 `q`） |
+
+响应按楼栋分组：
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `code` | string | 楼栋 `code`；兜底组为 `OTHER` |
+| `name` | string | 楼栋中文名 |
+| `zone` | string \| null | 分区编码，对齐字典 `zone`；`OTHER` 为 `null` |
+| `x` / `y` | number \| null | SVG 坐标，对齐字典；`OTHER` 为 `null`，不绘制 Pin |
+| `count` | number | 该楼栋当前 `AVAILABLE` 物品数 |
+| `items` | object[] | 精简物品列表，字段白名单见下 |
+
+精简物品字段（不超过大厅公开摘要）：`id`、`title`、`category`、`pickupPlace`、`locationCode`、`locationName`、`pickupDate`、`coverImageUrl`、`itemStatus`。
+
+约束：
+
+1. 仅聚合 `item_status = 'AVAILABLE'`；`CLAIMING`、`PENDING_HANDOVER`、`PENDING_AUDIT`、`SENT_BACK`、`RETURNED`、`CLOSED`、`CLOSED_ABNORMAL` 均不计入。地图数量口径是「待认领」，与大厅中状态为 `AVAILABLE` 且同楼栋的结果一致，与大厅默认列表（含认领处理中、待交接）不一定相等。
+2. 字段白名单之外一律不返回：隐藏核验信息、发布者身份、申请材料、预约时间地点、交接码与交接单号。
+3. `locationCode = OTHER` 或为空的待认领物品不绘制 Pin，以「其他地点」汇总入口单独列出数量。
+4. 地图为本地 SVG 平面简图，不加载外部地图脚本、瓦片或第三方 Key；断网时地图仍可显示。
 
 ## 4. 错误码
 
@@ -313,7 +394,7 @@
 
 - 分页参数 `page`（从 1 开始）、`size`（暂定默认 12，上限 50，配置见 `06-copy-and-config.md`）。
 - 列表响应：`{ "list": [], "total": 0, "page": 1, "size": 12 }`。
-- 大厅筛选仅做 `category`、`keyword`、`pickupDateFrom/To`，不添加原文未裁定的强制筛选维度。
+- 大厅筛选支持 `category`、`keyword`、`location`（楼栋 `code`）、`pickupDateFrom/To`，各条件按「与」组合；`location` 口径见 §3.2。
 - 时间入参出参一律 ISO 8601 带偏移（`+08:00`），数据库存 UTC；展示层按浏览器本地时区格式化。
 - 日期型字段（拾得日期）用 `YYYY-MM-DD`，不参与时区换算。
 

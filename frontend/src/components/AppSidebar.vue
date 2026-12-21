@@ -22,6 +22,19 @@
       </section>
 
       <section class="sidebar__group">
+        <label class="sidebar__label" for="sidebar-location">{{ MESSAGES.FIELD_PLACE }}</label>
+        <select id="sidebar-location" v-model="binding.filters.location" class="sidebar__input">
+          <option value="">{{ MESSAGES.HALL_LOCATION_ALL }}</option>
+          <optgroup v-for="group in LOCATION_GROUPS" :key="group.zone" :label="group.label">
+            <option v-for="option in group.children" :key="option.code" :value="option.code">
+              {{ option.name }}
+            </option>
+          </optgroup>
+          <option :value="OTHER_LOCATION_CODE">{{ OTHER_LOCATION.name }}</option>
+        </select>
+      </section>
+
+      <section class="sidebar__group">
         <span class="sidebar__label">{{ MESSAGES.FIELD_PICKUP_DATE }}</span>
         <label class="sidebar__date">
           <span>{{ MESSAGES.HALL_DATE_FROM }}</span>
@@ -68,6 +81,11 @@
 <script setup lang="ts">
 import type { HallSidebarBinding } from './layout-keys'
 import { ITEM_CATEGORIES } from '@/constants/categories'
+import {
+  LOCATION_GROUPS,
+  OTHER_LOCATION,
+  OTHER_LOCATION_CODE,
+} from '@/constants/locations'
 import { ITEM_STATUS_LABEL, ITEM_STATUS_VISIBLE_IN_HALL } from '@/constants/status'
 import { MESSAGES } from '@/constants/messages'
 import sidebarGate from '@/assets/decor/sidebar-gate.webp'

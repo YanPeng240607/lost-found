@@ -5,6 +5,9 @@
 docs/conventions/REVIEW-CHECKLIST.md
 docs/conventions/REVIEW-GUIDE-小白版.md
 
+# 地图方案过程草图（本地参考，体积大，不入库；前端实际使用的底图在 src/assets）
+docs/design/
+
 # 依赖与构建产物
 node_modules/
 dist/

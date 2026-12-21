@@ -2,6 +2,8 @@
 export interface HallSidebarFilters {
   keyword: string
   category: string
+  /** 楼栋编码（shared/locations.json）；空表示不按地点筛选 */
+  location: string
   itemStatus: string
   pickupDateFrom: string
   pickupDateTo: string
