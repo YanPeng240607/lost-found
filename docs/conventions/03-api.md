@@ -364,7 +364,7 @@
 
 约束：
 
-1. 仅聚合 `item_status = 'AVAILABLE'`；`CLAIMING`、`PENDING_HANDOVER`、`PENDING_AUDIT`、`SENT_BACK`、`RETURNED`、`CLOSED`、`CLOSED_ABNORMAL` 均不计入。地图数量口径是「待认领」，与大厅中状态为 `AVAILABLE` 且同楼栋的结果一致，与大厅默认列表（含认领处理中、待交接）不一定相等。
+1. 仅聚合 `item_status = 'AVAILABLE'`；`CLAIMING`、`PENDING_HANDOVER`、`PENDING_AUDIT`、`SENT_BACK`、`RETURNED`、`CLOSED`、`CLOSED_ABNORMAL` 均不计入。地图数量口径是「待认领」，与大厅默认列表中状态为 `AVAILABLE` 且同楼栋的结果一致；`CLAIMING`、`PENDING_HANDOVER` 为大厅可见状态，可在大厅状态筛选中单独查看，不计入地图聚合。
 2. 字段白名单之外一律不返回：隐藏核验信息、发布者身份、申请材料、预约时间地点、交接码与交接单号。
 3. `locationCode = OTHER` 或为空的待认领物品不绘制 Pin，以「其他地点」汇总入口单独列出数量。
 4. 地图为本地 SVG 平面简图，不加载外部地图脚本、瓦片或第三方 Key；断网时地图仍可显示。
