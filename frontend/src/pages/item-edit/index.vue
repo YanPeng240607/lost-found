@@ -110,6 +110,17 @@ const keptImages = ref<string[]>([])
 const newDrafts = ref<PhotoDraft[]>([])
 const confirmed = ref(false)
 const busy = ref(false)
+const pickupPlace = computed(() => {
+  const saved = detail.value
+  const edited = fields.value
+  if (saved) {
+    const place = splitPickupPlace(saved.pickupPlace, saved.locationCode)
+    if (place.locationCode === edited.locationCode && place.detailText === edited.pickupPlace.trim()) {
+      return saved.pickupPlace
+    }
+  }
+  return buildPickupPlace(edited.locationCode, edited.pickupPlace)
+})
 
 const isSentBack = computed(() => detail.value?.itemStatus === ItemStatus.SENT_BACK)
 // 若上次建单后中断，仅补交图片。原单未回填前不在管理员审核列表中。
@@ -129,7 +140,7 @@ async function load(): Promise<void> {
   try {
     const item = await fetchItemDetail(itemId.value, 'publisher', { silent: true })
     detail.value = item
-    const place = splitPickupPlace(item.pickupPlace)
+    const place = splitPickupPlace(item.pickupPlace, item.locationCode)
     fields.value = {
       title: item.title,
       category: item.category,
@@ -157,7 +168,7 @@ function removeImage(url: string): void {
 }
 
 function validate(): string | null {
-  const fieldError = validateItemFields(fields.value)
+  const fieldError = validateItemFields(fields.value, pickupPlace.value)
   if (fieldError) return fieldError
   if (!keptImages.value.length && !newDrafts.value.length) return MESSAGES.PUBLISH_IMAGE_REQUIRED
   if (newDrafts.value.some((draft) => !draft.masked)) return MESSAGES.PUBLISH_IMAGE_INCOMPLETE
@@ -193,14 +204,14 @@ async function save(resubmit: boolean): Promise<void> {
     const payload: UpdateItemPayload = {
       title: fields.value.title.trim(),
       category: fields.value.category,
-      pickupPlace: buildPickupPlace(fields.value.locationCode, fields.value.pickupPlace),
+      pickupPlace: pickupPlace.value,
       locationCode: fields.value.locationCode || undefined,
       pickupDate: fields.value.pickupDate,
       description: fields.value.description.trim(),
       hiddenFeature: fields.value.hiddenFeature.trim(),
       images,
     }
-    await updateItem(id, payload)
+    detail.value = await updateItem(id, payload)
     keptImages.value = images
     newDrafts.value = []
 

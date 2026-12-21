@@ -4,39 +4,60 @@
 -->
 <template>
   <div class="campus-map__stage">
-    <img class="campus-map__bg" :src="bgUrl" alt="" aria-hidden="true" />
-
-    <!-- 楼栋点位：按字典坐标叠加在背景图上 -->
-    <div class="campus-map__layer">
-      <div
+    <div class="campus-map__surface">
+      <img class="campus-map__bg" :src="bgUrl" alt="浙江工商大学下沙校区平面简图" />
+      <button
         v-for="group in groups"
         :key="group.code"
+        type="button"
         class="pin"
         :class="{ 'is-active': active?.code === group.code }"
         :style="pinStyle(group)"
+        :aria-label="groupLabel(group)"
+        :aria-pressed="active?.code === group.code"
+        aria-controls="map-results"
         @click="emit('select', group)"
       >
         <span class="pin__dot" :class="group.count > 0 ? 'is-hot' : 'is-empty'">
           {{ group.count || '' }}
         </span>
-        <span class="pin__name">{{ group.name }}</span>
-        <span class="pin__tip">{{ group.name }}（{{ group.count }} 件）</span>
-      </div>
-
-      <!-- 未归入预置楼栋的物品：收进右下角兜底分组 -->
-      <div
-        v-if="otherGroup && otherGroup.count > 0"
-        class="pin pin--other"
-        :style="otherStyle"
-        @click="emit('select', otherGroup)"
-      >
-        <span class="pin__dot is-hot">{{ otherGroup.count }}</span>
-        <span class="pin__name">{{ MESSAGES.MAP_OTHER }}</span>
+        <span class="pin__tip" aria-hidden="true">{{ groupLabel(group) }}</span>
+      </button>
+      <p v-if="loading" class="campus-map__state">{{ MESSAGES.MAP_LOADING }}</p>
+      <div v-else-if="errorText" class="campus-map__state campus-map__state--error" role="alert">
+        <p>{{ errorText }}</p>
+        <button class="campus-map__btn" type="button" @click="emit('reload')">{{ MESSAGES.HALL_RETRY }}</button>
       </div>
     </div>
 
-    <!-- 图例 -->
-    <div class="campus-map__legend" aria-hidden="true">
+    <div v-if="groups.length" class="campus-map__controls">
+      <label for="map-building">{{ MESSAGES.MAP_BUILDING }}</label>
+      <select
+        id="map-building"
+        :value="active?.code === otherGroup?.code ? '' : active?.code ?? ''"
+        aria-controls="map-results"
+        @change="selectGroup(($event.target as HTMLSelectElement).value)"
+      >
+        <option value="">{{ MESSAGES.MAP_ALL_ITEMS }}</option>
+        <optgroup v-for="zone in ZONE_META" :key="zone.zone" :label="zone.label">
+          <option v-for="group in groups.filter((entry) => entry.zone === zone.zone)" :key="group.code" :value="group.code">
+            {{ groupLabel(group) }}
+          </option>
+        </optgroup>
+      </select>
+      <button
+        v-if="otherGroup && otherGroup.count > 0"
+        class="campus-map__btn"
+        type="button"
+        :aria-pressed="active?.code === otherGroup.code"
+        aria-controls="map-results"
+        @click="emit('select', otherGroup)"
+      >
+        {{ groupLabel(otherGroup) }}
+      </button>
+    </div>
+
+    <div class="campus-map__legend">
       <div class="legend__zones">
         <span v-for="meta in ZONE_META" :key="meta.zone" class="legend__item">
           <span class="legend__swatch" :style="{ background: meta.color }" />{{ meta.label }}
@@ -52,21 +73,16 @@
       </div>
     </div>
 
-    <p v-if="loading" class="campus-map__state">{{ MESSAGES.MAP_LOADING }}</p>
-    <div v-else-if="errorText" class="campus-map__state campus-map__state--error" role="alert">
-      <p>{{ errorText }}</p>
-      <button class="campus-map__btn" type="button" @click="emit('reload')">{{ MESSAGES.HALL_RETRY }}</button>
-    </div>
-    <p v-else-if="totalCount === 0" class="campus-map__state">{{ MESSAGES.MAP_EMPTY }}</p>
+    <p v-if="!loading && !errorText && totalCount === 0">{{ MESSAGES.MAP_EMPTY }}</p>
   </div>
 </template>
 
 <script setup lang="ts">
 import type { MapLocationGroup } from '@/api/types'
 import { MESSAGES } from '@/constants/messages'
-import bgUrl from '@/assets/campus-map-bg.png'
+import bgUrl from '@/assets/campus-map.svg'
 
-defineProps<{
+const props = defineProps<{
   groups: MapLocationGroup[]
   otherGroup: MapLocationGroup | null
   active: MapLocationGroup | null
@@ -78,6 +94,7 @@ defineProps<{
 const emit = defineEmits<{
   select: [group: MapLocationGroup]
   reload: []
+  clear: []
 }>()
 
 /** 分区元数据：与背景图地块配色一致，仅用于图例展示 */
@@ -89,9 +106,9 @@ const ZONE_META = [
   { zone: 'COLLEGE', label: '学院楼群', color: '#9CC49A' },
 ] as const
 
-/** 字典坐标归一化范围：x 0~1000，y 0~750（与背景图 4:3 比例对应） */
+/** 与底图 viewBox 一致，楼栋坐标来自 API 返回的共享字典。 */
 const X_MAX = 1000
-const Y_MAX = 750
+const Y_MAX = 520
 
 function pinStyle(group: MapLocationGroup): Record<string, string> {
   const x = group.x ?? X_MAX / 2
@@ -102,43 +119,53 @@ function pinStyle(group: MapLocationGroup): Record<string, string> {
   }
 }
 
-const otherStyle: Record<string, string> = { left: '93%', top: '90%' }
+function groupLabel(group: MapLocationGroup): string {
+  const name = group.code === props.otherGroup?.code ? MESSAGES.MAP_OTHER : group.name
+  return `${name}（${group.count} 件）`
+}
+
+function selectGroup(code: string): void {
+  const group = props.groups.find((entry) => entry.code === code)
+  if (group) emit('select', group)
+  else emit('clear')
+}
 </script>
 
 <style scoped>
 .campus-map__stage {
-  position: relative;
   flex: 1 1 auto;
   min-width: 0;
+}
+
+.campus-map__surface {
+  position: relative;
+  border: 1px solid var(--lf-color-border);
+  border-radius: var(--lf-radius-lg);
 }
 
 .campus-map__bg {
   display: block;
   width: 100%;
   height: auto;
-  border: 1px solid var(--lf-color-border);
   border-radius: var(--lf-radius-lg);
-}
-
-.campus-map__layer {
-  position: absolute;
-  inset: 0;
 }
 
 .pin {
   position: absolute;
   transform: translate(-50%, -50%);
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
   cursor: pointer;
 }
 
 .pin__dot {
-  min-width: 28px;
-  height: 20px;
-  border-radius: 6px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 2px;
+  border-radius: 5px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -158,17 +185,6 @@ const otherStyle: Record<string, string> = { left: '93%', top: '90%' }
   border: 1px solid var(--lf-color-border);
 }
 
-.pin__name {
-  font-size: 10.5px;
-  line-height: 1.2;
-  color: var(--lf-color-text-secondary);
-  background: rgb(255 255 255 / 78%);
-  border-radius: 4px;
-  padding: 1px 4px;
-  white-space: nowrap;
-  pointer-events: none;
-}
-
 .pin__tip {
   position: absolute;
   left: 50%;
@@ -180,13 +196,24 @@ const otherStyle: Record<string, string> = { left: '93%', top: '90%' }
   background: rgb(40 40 40 / 88%);
   color: #fff;
   font-size: 11px;
-  white-space: nowrap;
+  width: max-content;
+  max-width: 120px;
+  text-align: center;
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.16s ease;
 }
 
+.pin:hover,
+.pin:focus-visible,
+.pin.is-active {
+  z-index: 1;
+  outline: 2px solid var(--lf-color-primary);
+  outline-offset: 1px;
+}
+
 .pin:hover .pin__tip,
+.pin:focus-visible .pin__tip,
 .pin.is-active .pin__tip {
   opacity: 1;
 }
@@ -196,27 +223,36 @@ const otherStyle: Record<string, string> = { left: '93%', top: '90%' }
   background: var(--lf-color-primary-hover);
 }
 
-.pin:hover .pin__dot.is-empty,
-.pin.is-active .pin__dot.is-empty {
-  stroke: var(--lf-color-primary);
+.campus-map__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: var(--lf-font-size-sm);
 }
 
-.pin--other {
-  cursor: pointer;
+.campus-map__controls select {
+  min-width: 0;
+  max-width: 100%;
+  min-height: 38px;
+  padding: 4px 8px;
+  border: 1px solid var(--lf-color-border);
+  border-radius: var(--lf-radius-sm);
+  background: var(--lf-color-surface);
+  color: var(--lf-color-text);
+  font: inherit;
 }
 
 .campus-map__legend {
-  position: absolute;
-  left: 14px;
-  bottom: 14px;
   display: flex;
   flex-wrap: wrap;
   gap: 10px 18px;
   align-items: center;
+  margin-top: 8px;
   padding: 8px 12px;
   border-radius: var(--lf-radius-md);
   background: rgb(255 255 255 / 82%);
-  pointer-events: none;
 }
 
 .legend__zones,
@@ -275,5 +311,20 @@ const otherStyle: Record<string, string> = { left: '93%', top: '90%' }
   border-radius: var(--lf-radius-sm);
   background: var(--lf-color-surface);
   color: var(--lf-color-text);
+}
+
+@media (max-width: 600px) {
+  .pin__dot {
+    min-width: 9px;
+    height: 12px;
+    padding: 0 1px;
+    font-size: 9px;
+  }
+
+  .pin__tip {
+    max-width: 76px;
+    padding: 2px 4px;
+    font-size: 10px;
+  }
 }
 </style>

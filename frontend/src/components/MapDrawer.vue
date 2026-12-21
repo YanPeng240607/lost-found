@@ -3,9 +3,9 @@
   未选中楼栋时展示全部待认领物品，选中后替换为该楼栋物品；底部保留教学楼装饰图。
 -->
 <template>
-  <aside class="map-drawer" aria-label="物品列表">
+  <aside id="map-results" class="map-drawer" aria-label="物品列表">
     <header class="map-drawer__head">
-      <div class="map-drawer__title">
+      <div class="map-drawer__title" aria-live="polite">
         <strong>{{ active ? active.name : MESSAGES.MAP_ALL_ITEMS }}</strong>
         <span class="map-drawer__count">{{ count }} {{ MESSAGES.MAP_COUNT_UNIT }}</span>
       </div>
@@ -57,7 +57,6 @@ const emit = defineEmits<{ close: [] }>()
   align-self: flex-start;
   position: sticky;
   top: 76px;
-  margin-left: -20px;
   max-height: calc(100vh - 160px);
   border: 1px solid var(--lf-color-border);
   border-radius: var(--lf-radius-lg);
@@ -139,9 +138,15 @@ const emit = defineEmits<{ close: [] }>()
 
 @media (max-width: 900px) {
   .map-drawer {
-    flex: 1 1 auto;
+    position: static;
+    order: 1;
+    flex: none;
     width: 100%;
     max-height: none;
+  }
+
+  .map-drawer__gate {
+    display: none;
   }
 }
 </style>

@@ -5,7 +5,7 @@
  * 字段长度上限来自 constants/config.ts（06 §3 暂定值）。
  *
  * 地点口径（二期 LF-073）：表单分「楼栋编码 locationCode」与「详细位置补充 pickupPlace」。
- * 落库文本由楼栋名 + 详细位置拼接；旧自由文本数据在回显时反查楼栋编码。
+ * 落库文本由楼栋名 + 详细位置拼接；没有楼栋编码的旧数据才按文本反查。
  */
 import type { CreateItemPayload, ItemFormFields } from '@/api/types'
 import {
@@ -41,17 +41,19 @@ export const ITEM_FIELD_LIMITS = {
 } as const
 
 /**
- * 拆分旧地点文本为楼栋编码与详细位置。
- * 匹配不到楼栋时编码留空，详细位置保留原文，兼容一期自由文本。
+ * 编辑回显以已保存的楼栋为准，同时保留一期的自由文本地点。
  */
-export function splitPickupPlace(placeText: string): { locationCode: string; detailText: string } {
+export function splitPickupPlace(
+  placeText: string,
+  savedCode?: string | null,
+): { locationCode: string; detailText: string } {
   const raw = placeText.trim()
-  if (!raw) return { locationCode: '', detailText: '' }
-  const code = resolveLocationCode(raw)
-  if (!code) return { locationCode: '', detailText: raw }
-  const location = getLocationByCode(code)
-  const detailText = location && raw !== location.name ? raw.replace(location.name, '').trim() : ''
-  return { locationCode: code, detailText }
+  const location = getLocationByCode(savedCode) ?? getLocationByCode(resolveLocationCode(raw))
+  if (!location || location.code === OTHER_LOCATION_CODE) {
+    return { locationCode: raw || location ? OTHER_LOCATION_CODE : '', detailText: raw }
+  }
+  const detailText = raw.startsWith(location.name) ? raw.slice(location.name.length).trim() : raw
+  return { locationCode: location.code, detailText }
 }
 
 /** 拼接落库地点文本：楼栋名在前，详细位置补充在后；选「其他」时只存详细位置 */
@@ -66,11 +68,15 @@ export function buildPickupPlace(locationCode: string, detailText: string): stri
  * 返回第一条校验失败的提示语，全部通过返回 null。
  * 提示语取自 messages.ts，页面不自己造句。
  */
-export function validateItemFields(fields: ItemFormFields): string | null {
+export function validateItemFields(
+  fields: ItemFormFields,
+  pickupPlace = buildPickupPlace(fields.locationCode, fields.pickupPlace),
+): string | null {
   if (!fields.category.trim()) return MESSAGES.PUBLISH_CATEGORY_REQUIRED
   if (!fields.title.trim()) return MESSAGES.PUBLISH_TITLE_REQUIRED
   // 楼栋必选；详细位置补充可选，选了楼栋但不填细节时楼栋名已足够定位
-  if (!fields.locationCode) return MESSAGES.PUBLISH_PLACE_REQUIRED
+  if (!fields.locationCode || !pickupPlace) return MESSAGES.PUBLISH_PLACE_REQUIRED
+  if (pickupPlace.length > ITEM_PLACE_MAX) return MESSAGES.PUBLISH_PLACE_TOO_LONG
   if (!fields.pickupDate.trim()) return MESSAGES.PUBLISH_DATE_REQUIRED
   // 填的是拾得日期，不可能晚于今天；后端同样会校验，前端先拦一次省一次往返
   if (fields.pickupDate > getTodayDate()) return MESSAGES.PUBLISH_DATE_INVALID

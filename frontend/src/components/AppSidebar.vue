@@ -103,7 +103,6 @@ defineProps<{ binding: HallSidebarBinding }>()
   width: 240px;
   flex: 0 0 240px;
   align-self: flex-start;
-  margin-left: -20px;
 }
 
 .sidebar__panel {
@@ -141,6 +140,8 @@ defineProps<{ binding: HallSidebarBinding }>()
 }
 
 .sidebar__input {
+  min-width: 0;
+  width: 100%;
   height: 34px;
   padding: 0 10px;
   border: 1px solid var(--lf-color-border);
@@ -198,5 +199,27 @@ defineProps<{ binding: HallSidebarBinding }>()
   mask-image: linear-gradient(180deg, transparent 0%, rgb(0 0 0 / 85%) 30%);
   -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgb(0 0 0 / 85%) 30%);
   pointer-events: none;
+}
+
+@media (max-width: 900px) {
+  .sidebar {
+    position: static;
+    flex: none;
+    width: 100%;
+  }
+
+  .sidebar__panel {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sidebar__group:first-child,
+  .sidebar__actions {
+    grid-column: 1 / -1;
+  }
+
+  .sidebar__gate {
+    display: none;
+  }
 }
 </style>

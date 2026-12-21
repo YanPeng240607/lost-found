@@ -123,15 +123,23 @@ async function main() {
   const admin = await newPage();
   section('游客大厅、注册与多身份');
   await go(other,'/');
-  await other.locator('.hall__total').waitFor();
-  await other.waitForFunction(() => document.images.length === 7 && [...document.images].every((img) => img.naturalWidth > 0));
-  check('桌面浏览器真实大厅加载七张公开处理图', (await other.locator('.hall__total').innerText()).includes('7'));
+  const publicItems = (await (await fetch(origin + '/api/v1/items?itemStatus=AVAILABLE')).json()).data.list;
+  const publicCards = other.locator('.hall__grid .item-card');
+  await publicCards.first().waitFor();
+  assert.ok(publicItems.length > 0);
+  for (const card of await publicCards.all()) await card.scrollIntoViewIfNeeded();
+  await other.waitForFunction(() => [...document.querySelectorAll('.hall__grid .item-card__img')]
+    .every((img) => img.naturalWidth > 0));
+  check('桌面浏览器真实大厅加载待认领物品与公开处理图',
+    await publicCards.count() === publicItems.length &&
+    await other.locator('.hall__grid .item-card__img').count() === publicItems.length);
   await layout(other,'桌面大厅');
   await shot(other,'01-hall');
-  await other.locator('.hall__input--search').fill('理科楼');
+  await other.locator('#sidebar-keyword').fill('理科楼');
+  await other.locator('#sidebar-status').selectOption('PENDING_HANDOVER');
   await click(other, '筛选');
-  await visible(other, '共 1 件');
-  check('按地点检索返回对应物品', await other.getByText('科学计算器',{ exact: true }).isVisible());
+  await other.locator('.hall__grid a[href="/items/6"]').waitFor();
+  check('按地点检索返回对应物品', await publicCards.count() === 1);
   await go(other, '/register');
   await other.locator('#register-account').fill('2099321654');
   await other.locator('#register-nickname').fill('周同学');
@@ -167,7 +175,8 @@ async function main() {
     });
   });
   await link(publisher,'发布拾物');
-  await publisher.locator('.item-form__row select').selectOption('生活用品');
+  await publisher.locator('[data-field=category]').selectOption('生活用品');
+  await publisher.locator('[data-field=locationCode]').selectOption('TEACHING_A');
   const fields = publisher.locator('.item-form__row input');
   await fields.nth(0).fill(title);
   await fields.nth(1).fill('一教门口');
@@ -203,6 +212,9 @@ async function main() {
   await go(publisher,'/my/items');
   const listing = publisher.locator('li.my-items__card').filter({ hasText: title });
   await link(listing,'去修改');
+  await publisher.locator('[data-field=locationCode]').waitFor();
+  check('退回修改回显发布时选择的楼栋',
+    await publisher.locator('[data-field=locationCode]').inputValue() === 'TEACHING_A');
   await publisher.locator('.item-form__row input').nth(1).fill('一教南门门口');
   await request(publisher, url + '/resubmit', () => click(publisher, '保存并重新提交'));
   check('修改后原物品编号不变并转回待审核', state(id) === 'PENDING_AUDIT');
@@ -296,7 +308,7 @@ async function main() {
   await link(finder,'查看核销记录');
   await finder.locator('.hdv__done').waitFor();
   await shot(finder,'02-returned-mobile');
-  await click(publisher,'刷新结果');
+  await publisher.reload();
   await publisher.locator('.hdv__done').waitFor();
   check('发布者刷新查看已完成结果，交接码消失', !await publisher.getByTestId('handover-code').count());
   await go(other,'/my/claims');
@@ -373,25 +385,25 @@ async function main() {
   check('核实保管后取消选定，暂挂同学恢复待核验', state(5) === 'AVAILABLE' &&
     getDb().prepare('SELECT claim_status FROM claims WHERE id=4').get().claim_status === 'PENDING_VERIFY');
   await go(finder,'/');
-  await finder.locator('.notice-badge').waitFor();
-  await finder.getByRole('button',{ name:/站内消息/ }).click();
-  const inbox = finder.locator('dialog.inbox[open]');
+  await finder.locator('.app-header__bell-badge').waitFor();
+  await link(finder, '站内消息');
+  const inbox = finder.locator('[data-page=messages]');
   await visible(inbox,'金属钥匙串');
   await click(inbox, '全部已读');
-  await finder.locator('.notice-badge').waitFor({state:'detached'});
+  await finder.locator('.app-header__bell-badge').waitFor({state:'detached'});
   await layout(finder,'手机消息列表');
   check('全部已读对当前账号生效', !getDb().prepare('SELECT id FROM notifications WHERE user_id=3 AND is_read=0').get());
-  await click(inbox,'关闭');
   await request(finder,'/auth/logout',() => click(finder, '退出登录'));
   await finder.getByRole('link',{name:'注册'}).waitFor();
-  check('退出后大厅恢复为访客身份', !await finder.locator('.notice-badge').count());
+  check('退出后大厅恢复为访客身份', !await finder.locator('.app-header__bell-badge').count());
 
   section('分步上传中断与恢复');
   // 模拟第二张处理图提交中断，第一次留在当前页面，第二次刷新并从「我的发布」恢复。
   for (const reload of [false, true]) {
     const name = reload ? '中断后继续上传' : '移除旧图后重试';
     await go(publisher,'/publish');
-    await publisher.locator('.item-form__row select').selectOption('生活用品');
+    await publisher.locator('[data-field=category]').selectOption('生活用品');
+    await publisher.locator('[data-field=locationCode]').selectOption('TEACHING_C');
     await fields.nth(0).fill(name);
     await fields.nth(1).fill('三教');
     await fields.nth(2).fill(today);
