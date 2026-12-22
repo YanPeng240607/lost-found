@@ -5,7 +5,7 @@
 <template>
   <div class="campus-map__stage">
     <div class="campus-map__surface">
-      <img class="campus-map__bg" :src="bgUrl" alt="浙江工商大学下沙校区平面简图" />
+      <img class="campus-map__bg" :src="bgUrl" alt="浙江工商大学下沙校区校园地图" />
       <button
         v-for="group in groups"
         :key="group.code"
@@ -80,7 +80,7 @@
 <script setup lang="ts">
 import type { MapLocationGroup } from '@/api/types'
 import { MESSAGES } from '@/constants/messages'
-import bgUrl from '@/assets/campus-map.svg'
+import bgUrl from '@/assets/campus-map-bg.png'
 
 const props = defineProps<{
   groups: MapLocationGroup[]
@@ -106,9 +106,9 @@ const ZONE_META = [
   { zone: 'COLLEGE', label: '学院楼群', color: '#9CC49A' },
 ] as const
 
-/** 与底图 viewBox 一致，楼栋坐标来自 API 返回的共享字典。 */
+/** 与 3D 底图 1000×750 坐标系一致，楼栋坐标来自 API 返回的共享字典。 */
 const X_MAX = 1000
-const Y_MAX = 520
+const Y_MAX = 750
 
 function pinStyle(group: MapLocationGroup): Record<string, string> {
   const x = group.x ?? X_MAX / 2

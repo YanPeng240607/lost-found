@@ -77,9 +77,20 @@ async function locationAndMap(width) {
   check(`${width}px 地图绘制 27 个楼栋点且地点筛选保留`,
     await pins.count() === locations.length - 1 && await library.count() === 1 &&
     new URL(page.url()).searchParams.get('location') === 'COMPLEX_BUILDING');
-  const svg = await page.locator('.campus-map__bg').evaluate(async (img) => (await fetch(img.src)).text());
-  check(`${width}px 本地 SVG 使用 1000×520 坐标且无嵌入位图`,
-    svg.includes('viewBox="0 0 1000 520"') && svg.includes('钱塘江') && !svg.includes('<image'));
+  const bg = await page.locator('.campus-map__bg').evaluate((img) => new Promise((resolve) => {
+    const done = () => resolve({
+      src: img.getAttribute('src') || '',
+      width: img.naturalWidth,
+      height: img.naturalHeight,
+    });
+    if (img.complete && img.naturalWidth) done();
+    else {
+      img.addEventListener('load', done, { once: true });
+      img.addEventListener('error', done, { once: true });
+    }
+  }));
+  check(`${width}px 本地 3D 底图使用 1000×750 坐标且为本地 PNG`,
+    bg.src.includes('campus-map-bg') && bg.src.endsWith('.png') && bg.width === 1773 && bg.height === 1330);
   await layout(page, width, '地图页');
   if (width === 1280 || width === 390) {
     await complex.click();
