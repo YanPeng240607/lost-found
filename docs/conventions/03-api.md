@@ -3,7 +3,7 @@
 ## 1. 基本风格
 
 - 前缀统一 `/api/v1`，资源名小写复数，动作用子路径而非动词式 URL。
-- `GET` 查询、`POST` 创建与动作、`PATCH` 局部修改、`DELETE` 仅用于草稿未提交的数据；业务记录不得物理删除（§05 红线）。
+- `GET` 查询、`POST` 创建与动作、`PATCH` 局部修改。业务记录禁止物理删除（§05 红线），二期寻物提醒的 `DELETE` 执行关闭。
 - 所有接口默认返回 JSON；上传图片用 `multipart/form-data`。
 - 登录成功后下发令牌，客户端统一发送 `Authorization: Bearer <token>`。服务端每次请求校验身份、角色和归属。
 
@@ -313,6 +313,7 @@
 | POST | `/lost-reports` | 创建订阅，默认 `ACTIVE` | 登录；`ACTIVE` 条数 < `LOST_REPORT_ACTIVE_LIMIT_PER_USER`；类别与关键词至少一项 |
 | PATCH | `/lost-reports/:id` | 编辑订阅条件 | 仅本人；编辑后仍须满足「类别与关键词至少一项」 |
 | POST | `/lost-reports/:id/close` | 关闭订阅，置 `CLOSED`（不物理删除） | 仅本人；幂等，已关闭再关闭返回成功 |
+| DELETE | `/lost-reports/:id` | 与关闭操作等价，置 `CLOSED`（不物理删除） | 同 `/lost-reports/:id/close` |
 | POST | `/lost-reports/:id/reopen` | 重新开启，置 `ACTIVE` | 仅本人；重新开启后有效订阅数不得超过上限，超限返回 `10001` |
 
 订阅字段：
