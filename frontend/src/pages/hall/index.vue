@@ -64,6 +64,7 @@
         :error-text="mapError"
         :total-count="mapTotalCount"
         @select="selectMapGroup"
+        @clear="closeMapDrawer"
         @reload="loadMap"
       />
 
@@ -349,8 +350,6 @@ watch(
   display: flex;
   gap: var(--lf-spacing-lg);
   align-items: flex-start;
-  /* 抵消外壳左内边距，让左侧栏贴近页面左边、减少多余空白 */
-  margin-left: -24px;
 }
 
 .hall {
@@ -434,7 +433,7 @@ watch(
   flex: 1 1 auto;
   min-width: 0;
   gap: var(--lf-spacing-md);
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   margin: 0;
   padding: 0;
   list-style: none;
@@ -553,5 +552,51 @@ watch(
 
 .hall__view-btn:hover:not(.is-active) {
   color: var(--lf-color-primary);
+}
+
+@media (max-width: 1100px) {
+  .hall__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .hall-body {
+    flex-direction: column;
+  }
+
+  .hall {
+    width: 100%;
+  }
+}
+
+@media (max-width: 600px) {
+  .hall__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--lf-spacing-sm);
+  }
+
+  .hall__banner {
+    align-items: center;
+    padding: 0;
+  }
+
+  .hall__banner-title {
+    font-size: clamp(22px, 7vw, 32px);
+  }
+
+  .hall__banner-title-line {
+    margin-left: 0;
+    white-space: normal;
+  }
+
+  .hall__banner-art {
+    flex: 1 1 35%;
+    height: 92px;
+  }
+
+  .hall__banner-plane {
+    width: min(56px, 70%);
+  }
 }
 </style>

@@ -298,4 +298,28 @@ watch(() => route.path, () => { if (logged.value) void refreshUnread() })
   border-color: transparent;
   background: transparent;
 }
+
+@media (max-width: 600px) {
+  .app-header__inner {
+    gap: var(--lf-spacing-xs) var(--lf-spacing-sm);
+    padding: var(--lf-spacing-sm);
+  }
+
+  .app-header__brand-name {
+    font-size: 21px;
+  }
+
+  .app-header__nav {
+    order: 1;
+    width: 100%;
+    gap: 4px;
+    margin: 0;
+  }
+
+  .app-header__link {
+    height: 30px;
+    padding: 0 5px;
+    font-size: var(--lf-font-size-sm);
+  }
+}
 </style>

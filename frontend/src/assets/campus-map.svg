@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 520">
+  <title>浙江工商大学下沙校区平面简图</title>
+  <rect width="1000" height="520" rx="12" fill="#f5f2e7"/>
+  <path d="M895 0h105v520H789l28-84 18-97 10-97 18-105Z" fill="#d6ebef"/>
+  <path d="M895 0l-32 137-18 105-10 97-18 97-28 84" fill="none" stroke="#a0cbd2" stroke-width="3"/>
+  <path d="M0 188c110 6 185-25 244-31 75-8 101 43 177 35 48-5 74-42 127-47 80-10 165 15 242 4l66-21" fill="none" stroke="#c3e0e6" stroke-width="23"/>
+  <path d="M0 188c110 6 185-25 244-31 75-8 101 43 177 35 48-5 74-42 127-47 80-10 165 15 242 4l66-21" fill="none" stroke="#deeff0" stroke-width="13"/>
+  <g stroke="#d8c58c" stroke-width="2" fill="#f1e5b9">
+    <path d="M65 100h120v40l-24 19-96 8Z"/>
+    <path d="M187 99h65v45l-65 19Z"/>
+    <path d="m542 167 68-7 119 11 93-10-13 58H542Z"/>
+  </g>
+  <g stroke="#d7ccad" stroke-width="2" fill="#fffdf5">
+    <path d="M0 231h850l-6 31H0Z"/>
+    <path d="M386 263h15v237h-15Z"/>
+    <path d="M227 488h574l-5 15H227Z"/>
+    <path d="M406 368h422v9H406Z"/>
+    <path d="M549 270h11v214h-11Z"/>
+  </g>
+  <g fill="#fffdf5" stroke="#b3cbd5" stroke-width="2">
+    <path d="M259 273h120v190H253Z" fill="#e1edf0"/>
+    <rect x="275" y="277" width="51" height="32" rx="4"/>
+    <rect x="278" y="327" width="43" height="63" rx="14"/>
+    <rect x="343" y="292" width="28" height="48" rx="10"/>
+    <rect x="279" y="409" width="48" height="37" rx="4"/>
+    <path d="M283 430h41M292 413v28m11-28v28m11-28v28" fill="none"/>
+  </g>
+  <g fill="#ebdece" stroke="#c9b49c" stroke-width="2">
+    <rect x="448" y="288" width="36" height="33" rx="4"/>
+    <rect x="471" y="335" width="30" height="26" rx="3"/>
+    <circle cx="522" cy="365" r="23"/>
+    <circle cx="522" cy="365" r="14" fill="#f5ece0"/>
+    <rect x="555" y="283" width="44" height="36" rx="4"/>
+    <path d="M463 384h37v33h-25l-12-11Z"/>
+    <rect x="666" y="345" width="40" height="28" rx="4"/>
+  </g>
+  <g fill="#e7e0f0" stroke="#b9abca" stroke-width="2">
+    <path d="M620 271h212l-8 73H613Z" fill="#ede8f3"/>
+    <rect x="630" y="317" width="27" height="23" rx="3"/>
+    <rect x="656" y="295" width="29" height="21" rx="3"/>
+    <rect x="646" y="271" width="27" height="18" rx="3"/>
+    <rect x="723" y="309" width="35" height="22" rx="3"/>
+    <rect x="759" y="288" width="34" height="22" rx="3"/>
+    <rect x="806" y="271" width="26" height="23" rx="3"/>
+  </g>
+  <g fill="#e1ebda" stroke="#aabe9e" stroke-width="2">
+    <rect x="401" y="294" width="30" height="24" rx="3"/>
+    <rect x="406" y="323" width="32" height="27" rx="3"/>
+    <path d="M442 398h20v20h-20Zm3 23h42v24h-42Z"/>
+    <rect x="552" y="395" width="32" height="24" rx="3"/>
+    <rect x="548" y="423" width="35" height="23" rx="3"/>
+    <rect x="608" y="423" width="39" height="26" rx="3"/>
+    <rect x="672" y="421" width="48" height="31" rx="3"/>
+  </g>
+  <g font-family="sans-serif" font-size="15" fill="#58706b" text-anchor="middle">
+    <text x="420" y="249">2 号大街</text>
+    <text x="393" y="424" transform="rotate(-90 393 424)">25 号大街</text>
+    <text x="600" y="499">南门</text>
+    <text x="913" y="301" fill="#44818e" font-size="24">钱塘江</text>
+    <text x="935" y="57">北</text>
+    <path d="m935 19-6 16h12Z" fill="#58706b"/>
+    <text x="598" y="279">北门</text>
+    <text x="308" y="492">西部运动区</text>
+    <text x="379" y="163" fill="#538792">河道</text>
+  </g>
+  <g font-family="sans-serif" font-size="12" fill="#716348" text-anchor="middle">
+    <text x="122" y="129">玉屏洲生活区</text>
+    <text x="219" y="125">金沙港生活区</text>
+    <text x="698" y="204">钱江湾生活区</text>
+    <text x="521" y="397">图书馆</text>
+    <text x="581" y="325">现教中心</text>
+  </g>
+</svg>

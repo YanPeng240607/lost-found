@@ -74,6 +74,21 @@ async function checkLocations(visitor, publisher, admin) {
   const cup = await visitor.get('/items?location=COMPLEX_BUILDING&category=生活用品&q=保温杯&size=1');
   check('大厅组合地点、分类、关键词与分页', cup.total === 1 && cup.list[0]?.id === 4 &&
     (await visitor.get('/items?location=COMPLEX_BUILDING&category=生活用品&q=保温杯&size=1&page=2')).list.length === 0);
+  const cupQuery = '/items?location=COMPLEX_BUILDING&category=生活用品&keyword=保温杯';
+  const cupDate = cup.list[0].pickupDate;
+  check('组合筛选与日期区间取交集，空地点等同于省略',
+    (await visitor.get(cupQuery + '&pickupDateFrom=' + cupDate + '&pickupDateTo=' + cupDate)).total === 1 &&
+    (await visitor.get(cupQuery + '&pickupDateFrom=' + todayLocalDate())).total === 0 &&
+    (await visitor.get('/items?location=')).total === (await visitor.get('/items')).total);
+  const legacyLocations = [
+    ['图书馆一楼', 'LIBRARY'], ['图书馆三楼', 'LIBRARY'],
+    ['综合楼自习室', 'COMPLEX_BUILDING'], ['大学生活动中心', 'STUDENT_ACTIVITY_CENTER'],
+    ['操场东侧看台', 'PLAYGROUND_1'], ['体育馆入口', 'SPORTS_CENTER'],
+    ...['一教南门', '教学楼东侧', '理科楼 204', '信息楼机房', '第二食堂门口', '北门自行车棚']
+      .map((place) => [place, 'OTHER']),
+  ];
+  check('F1-AC4 的全部历史地点都按二期规格归类',
+    legacyLocations.every(([place, expected]) => inferLocation(place) === expected));
   await visitor.get('/items?location=INVALID', 10001);
   const form = { title: '地点筛选自检', category: '生活用品', pickupPlace: 'A教学楼一楼',
     pickupDate: todayLocalDate(), description: '公开描述', hiddenFeature: '私密核验信息', photoMaskConfirmed: true };

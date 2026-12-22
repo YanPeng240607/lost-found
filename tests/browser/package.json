@@ -3,7 +3,8 @@
   "private": true,
   "version": "1.0.0",
   "scripts": {
-    "test": "node real-flow.cjs"
+    "test": "node real-flow.cjs",
+    "test:v2": "node v2-flow.cjs"
   },
   "devDependencies": {
     "playwright": "1.62.1"
