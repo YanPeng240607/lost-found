@@ -60,7 +60,7 @@
 
 **地点筛选与楼栋编码（LF-071/LF-072）**
 
-- 楼栋字典唯一来源为 `shared/locations.json`（27 个预置地点 + `OTHER` 兜底），编码 `code`、中文名 `name`、分区 `zone`、别名 `aliases`、SVG 坐标 `x/y` 均以该文件为准；前端、后端、迁移回填与测试数据不得另写一份清单。
+- 楼栋字典唯一来源为 `shared/locations.json`（27 个预置地点 + `OTHER` 兜底），编码 `code`、中文名 `name`、分区 `zone`、别名 `aliases`、底图坐标 `x/y` 均以该文件为准；前端、后端、迁移回填与测试数据不得另写一份清单。
 - `GET /items` 查询参数 `location` 为楼栋 `code`：不传或为空表示不按地点筛选；传入字典中不存在的编码返回 `10001`，不静默返回全部。`OTHER` 物品在按具体楼栋筛选时不出现，不选地点时照常展示。
 - 发布（`POST /items`）与退回修改（`PATCH /items/:id`）接受 `locationCode`；取值必须是字典 `code` 或 `OTHER`，非法编码返回 `10001`。未传时服务端按 `pickupPlace` 文本推断回填，保证旧客户端仍可发布。
 - 大厅列表与公开详情在公开摘要之外返回 `locationCode` 与 `locationName`（楼栋中文名），属公开信息；不新增任何私有字段。`pickupPlace` 继续保存并展示地点文本（可含楼栋名与详细位置），长度仍受 `ITEM_PLACE_MAX = 30` 约束。
@@ -343,7 +343,7 @@
 | --- | --- | --- | --- |
 | GET | `/map/items` | 公开只读，按楼栋聚合 `AVAILABLE` 待认领物品，返回楼栋坐标、数量与精简物品列表 | 公开；不登录即可访问 |
 
-楼栋坐标取 [共享字典](../../shared/locations.json)，以校园 SVG 的 `viewBox="0 0 1000 520"` 为准。艺术设计学院和文科实验楼的点位按二期需求 §3.1.2 允许范围微调以便区分，楼栋编码和分区沿用原约定。
+楼栋坐标取 [共享字典](../../shared/locations.json)，以本地 3D 校园底图的 `1000×750` 坐标系为准；楼栋编码、分区与坐标沿用二期需求 §3.1.2。
 
 查询参数：
 
@@ -359,7 +359,7 @@
 | `code` | string | 楼栋 `code`；兜底组为 `OTHER` |
 | `name` | string | 楼栋中文名 |
 | `zone` | string \| null | 分区编码，对齐字典 `zone`；`OTHER` 为 `null` |
-| `x` / `y` | number \| null | SVG 坐标，对齐字典；`OTHER` 为 `null`，不绘制 Pin |
+| `x` / `y` | number \| null | 底图坐标，对齐字典；`OTHER` 为 `null`，不绘制 Pin |
 | `count` | number | 该楼栋当前 `AVAILABLE` 物品数 |
 | `items` | object[] | 精简物品列表，字段白名单见下 |
 
@@ -370,7 +370,7 @@
 1. 仅聚合 `item_status = 'AVAILABLE'`；`CLAIMING`、`PENDING_HANDOVER`、`PENDING_AUDIT`、`SENT_BACK`、`RETURNED`、`CLOSED`、`CLOSED_ABNORMAL` 均不计入。地图数量口径是「待认领」，与大厅默认列表中状态为 `AVAILABLE` 且同楼栋的结果一致；`CLAIMING`、`PENDING_HANDOVER` 为大厅可见状态，可在大厅状态筛选中单独查看，不计入地图聚合。
 2. 字段白名单之外一律不返回：隐藏核验信息、发布者身份、申请材料、预约时间地点、交接码与交接单号。
 3. `locationCode = OTHER` 或为空的待认领物品不绘制 Pin，以「其他地点」汇总入口单独列出数量。
-4. 地图为本地 SVG 平面简图，不加载外部地图脚本、瓦片或第三方 Key；断网时地图仍可显示。
+4. 地图为本地打包的 3D 等轴测校园底图（PNG），不加载外部地图脚本、瓦片或第三方 Key；断网时地图仍可显示。
 
 ## 4. 错误码
 
